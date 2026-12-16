@@ -19,6 +19,7 @@ public partial class App : Application
             Shutdown(Core.WindhawkPreview.RunHelper(e.Args[1]));
             return;
         }
+        if (Core.Snapshot.RecoverIsolatedData() > 0) Core.FolderIcons.RefreshExplorerIcons();
         new MainWindow().Show();
     }
 }

@@ -190,19 +190,15 @@ public static class IconMaker
     {
         var dir = Path.Combine(Snapshot.DataDir, "icones");
         Directory.CreateDirectory(dir);
-        var name = $"pasta-{style}-{c.R:X2}{c.G:X2}{c.B:X2}-{(symbol.Glyph == "" ? "simples" : ((int)symbol.Glyph[0]).ToString("X4"))}-{tint}.ico".ToLowerInvariant();
+        var name = $"pasta2-{style}-{c.R:X2}{c.G:X2}{c.B:X2}-{(symbol.Glyph == "" ? "simples" : ((int)symbol.Glyph[0]).ToString("X4"))}-{tint}.ico".ToLowerInvariant();
         var path = Path.Combine(dir, name);
         if (File.Exists(path)) return path;
 
         int[] sizes = [16, 24, 32, 48, 64, 256];
-        var images = sizes.Select(s =>
-        {
-            var enc = new PngBitmapEncoder();
-            enc.Frames.Add(BitmapFrame.Create(Render(c, symbol.Glyph, s, style, tint)));
-            using var ms = new MemoryStream();
-            enc.Save(ms);
-            return ms.ToArray();
-        }).ToList();
+        // Tamanhos pequenos no formato clássico (o Explorador nem sempre aceita PNG neles); 256 em PNG.
+        var images = sizes.Select(s => s >= 256
+            ? Png(Render(c, symbol.Glyph, s, style, tint))
+            : Dib(Render(c, symbol.Glyph, s, style, tint), s)).ToList();
 
         // Formato .ico: cabeçalho, uma ficha por tamanho e as imagens PNG.
         using var fs = File.Create(path);
@@ -221,5 +217,32 @@ public static class IconMaker
         }
         foreach (var img in images) w.Write(img);
         return path;
+    }
+
+    static byte[] Png(BitmapSource img)
+    {
+        var enc = new PngBitmapEncoder();
+        enc.Frames.Add(BitmapFrame.Create(img));
+        using var ms = new MemoryStream();
+        enc.Save(ms);
+        return ms.ToArray();
+    }
+
+    /// <summary>Imagem de ícone clássica: cabeçalho BMP, pixels BGRA de baixo para cima e máscara vazia.</summary>
+    static byte[] Dib(BitmapSource img, int s)
+    {
+        var bgra = new FormatConvertedBitmap(img, PixelFormats.Bgra32, null, 0);
+        var px = new byte[s * s * 4];
+        bgra.CopyPixels(px, s * 4, 0);
+        int maskStride = ((s + 31) / 32) * 4;
+        using var ms = new MemoryStream();
+        using var w = new BinaryWriter(ms);
+        w.Write(40); w.Write(s); w.Write(s * 2);         // tamanho do cabeçalho, largura, altura (cor + máscara)
+        w.Write((short)1); w.Write((short)32); w.Write(0); // planos, bits, sem compressão
+        w.Write(s * s * 4 + maskStride * s); w.Write(0); w.Write(0); w.Write(0); w.Write(0);
+        for (int y = s - 1; y >= 0; y--) w.Write(px, y * s * 4, s * 4);
+        w.Write(new byte[maskStride * s]);
+        w.Flush();
+        return ms.ToArray();
     }
 }

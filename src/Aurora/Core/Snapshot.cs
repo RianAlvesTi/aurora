@@ -60,6 +60,37 @@ public sealed class Snapshot
     public static string DataDir { get; } =
         System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Aurora");
 
+    /// <summary>
+    /// Quando o Aurora é aberto de dentro de outro app (por exemplo, o app do Claude), o Windows pode guardar
+    /// os arquivos dele numa área isolada desse app, que o Explorador não enxerga. Ao abrir normalmente,
+    /// trazemos de volta o que faltar. Nunca apaga nem substitui nada. Devolve quantos arquivos trouxe.
+    /// </summary>
+    public static int RecoverIsolatedData()
+    {
+        int copied = 0;
+        try
+        {
+            var packages = System.IO.Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Packages");
+            if (!Directory.Exists(packages)) return 0;
+            foreach (var pkg in Directory.EnumerateDirectories(packages))
+            {
+                var src = System.IO.Path.Combine(pkg, "LocalCache", "Local", "Aurora");
+                if (!Directory.Exists(src)) continue;
+                foreach (var file in Directory.EnumerateFiles(src, "*", SearchOption.AllDirectories))
+                {
+                    var dest = System.IO.Path.Combine(DataDir, System.IO.Path.GetRelativePath(src, file));
+                    if (File.Exists(dest)) continue;
+                    Directory.CreateDirectory(System.IO.Path.GetDirectoryName(dest)!);
+                    File.Copy(file, dest);
+                    copied++;
+                }
+            }
+        }
+        catch (Exception) { }
+        return copied;
+    }
+
     static string FilePath => System.IO.Path.Combine(DataDir, "como-era-antes.json");
 
     static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
