@@ -8,8 +8,9 @@ namespace Aurora.Core;
 public sealed record RegEntry(string Path, string Name, bool Exists, string Kind, string? Data);
 
 /// <summary>
-/// "Foto" de como o Windows estava antes do Aurora mexer pela primeira vez.
-/// É criada uma única vez e usada pelo botão "Desfazer tudo".
+/// "Foto" de como o Windows estava antes do Aurora mexer.
+/// Cada configuração é fotografada uma única vez, na primeira vez que o Aurora passa a cuidar dela
+/// (assim, recursos novos de versões futuras também entram no "Desfazer tudo"). Nunca é sobrescrita.
 /// </summary>
 public sealed class Snapshot
 {
@@ -18,8 +19,10 @@ public sealed class Snapshot
     public bool DropShadow { get; set; }
     public string Wallpaper { get; set; } = "";
     public string? WallpaperBackup { get; set; }
-    /// <summary>Visual da barra no Windhawk antes do Aurora ("" ou null = barra normal).</summary>
+    /// <summary>Versão 0.1: visual da barra no Windhawk antes do Aurora.</summary>
     public string? WindhawkTheme { get; set; }
+    /// <summary>Visual de cada extensão do Windhawk antes do Aurora ("" = normal).</summary>
+    public Dictionary<string, string> WindhawkThemes { get; set; } = [];
 
     public static readonly (string Path, string Name)[] Tracked =
     [
@@ -42,6 +45,16 @@ public sealed class Snapshot
         (Reg.Advanced, "TaskbarDa"),
         (Reg.Search, "SearchboxTaskbarMode"),
         (Reg.VisualEffects, "VisualFXSetting"),
+        // Versão 0.2: Menu Iniciar
+        (Reg.Advanced, "Start_Layout"),
+        (Reg.Advanced, "Start_TrackProgs"),
+        (Reg.Advanced, "Start_TrackDocs"),
+        (Reg.Advanced, "Start_IrisRecommendations"),
+        // Versão 0.2: cursores (o "" é o nome do conjunto)
+        .. Cursors.Roles.Select(r => (Reg.CursorsKey, r)),
+        (Reg.CursorsKey, ""),
+        (Reg.CursorsKey, "Scheme Source"),
+        (Reg.CursorsKey, "CursorBaseSize"),
     ];
 
     public static string DataDir { get; } =
@@ -51,56 +64,79 @@ public sealed class Snapshot
 
     static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
 
-    /// <summary>Guarda a foto só se ainda não existir (nunca sobrescreve a original).</summary>
     public static Snapshot EnsureCaptured()
     {
-        if (File.Exists(FilePath))
+        Snapshot? snap = null;
+        if (File.Exists(FilePath)) snap = JsonSerializer.Deserialize<Snapshot>(File.ReadAllText(FilePath));
+        bool changed = false;
+
+        if (snap == null)
         {
-            var saved = JsonSerializer.Deserialize<Snapshot>(File.ReadAllText(FilePath));
-            if (saved != null) return saved;
+            Directory.CreateDirectory(DataDir);
+            snap = new Snapshot
+            {
+                Created = DateTime.Now,
+                DropShadow = Native.GetDropShadow(),
+                Wallpaper = Native.GetWallpaper(),
+            };
+            snap.BackupWallpaper();
+            changed = true;
         }
 
-        Directory.CreateDirectory(DataDir);
-        var snap = new Snapshot
-        {
-            Created = DateTime.Now,
-            DropShadow = Native.GetDropShadow(),
-            Wallpaper = Native.GetWallpaper(),
-            WindhawkTheme = Core.Windhawk.CurrentTheme,
-        };
-
+        // Fotografa o que ainda não estava na foto (configurações novas desta versão).
         foreach (var (path, name) in Tracked)
         {
-            var kind = Reg.Kind(path, name);
-            if (kind == null) { snap.Registry.Add(new RegEntry(path, name, false, "", null)); continue; }
-            var value = Reg.Get(path, name);
-            string? data = kind switch
-            {
-                RegistryValueKind.DWord => unchecked((uint)(int)value!).ToString(),
-                RegistryValueKind.Binary => Convert.ToBase64String((byte[])value!),
-                _ => value?.ToString(),
-            };
-            snap.Registry.Add(new RegEntry(path, name, true, kind.Value.ToString(), data));
+            if (snap.Registry.Any(e => e.Path == path && e.Name == name)) continue;
+            snap.Registry.Add(Capture(path, name));
+            changed = true;
         }
 
-        // Cópia de segurança da imagem do papel de parede atual (caso o arquivo original seja apagado depois).
+        // Windhawk: a versão 0.1 guardava só a barra.
+        if (snap.WindhawkTheme != null && !snap.WindhawkThemes.ContainsKey(Windhawk.TaskbarMod))
+        {
+            snap.WindhawkThemes[Windhawk.TaskbarMod] = snap.WindhawkTheme;
+            changed = true;
+        }
+        foreach (var mod in Windhawk.Mods)
+        {
+            if (snap.WindhawkThemes.ContainsKey(mod) || !Windhawk.ModInstalled(mod)) continue;
+            snap.WindhawkThemes[mod] = Windhawk.CurrentTheme(mod) ?? "";
+            changed = true;
+        }
+
+        if (changed) File.WriteAllText(FilePath, JsonSerializer.Serialize(snap, Json));
+        return snap;
+    }
+
+    static RegEntry Capture(string path, string name)
+    {
+        var kind = Reg.Kind(path, name);
+        if (kind == null) return new RegEntry(path, name, false, "", null);
+        var value = Reg.Get(path, name);
+        string? data = kind switch
+        {
+            RegistryValueKind.DWord => unchecked((uint)(int)value!).ToString(),
+            RegistryValueKind.Binary => Convert.ToBase64String((byte[])value!),
+            _ => value?.ToString(),
+        };
+        return new RegEntry(path, name, true, kind.Value.ToString(), data);
+    }
+
+    /// <summary>Cópia de segurança da imagem do papel de parede (caso o arquivo original seja apagado depois).</summary>
+    void BackupWallpaper()
+    {
         try
         {
             var transcoded = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
                 @"Microsoft\Windows\Themes\TranscodedWallpaper");
-            var source = File.Exists(snap.Wallpaper) ? snap.Wallpaper : transcoded;
-            if (File.Exists(source))
-            {
-                var ext = System.IO.Path.GetExtension(source);
-                var backup = System.IO.Path.Combine(DataDir, "papel-de-parede-original" + (ext == "" ? ".jpg" : ext));
-                File.Copy(source, backup, true);
-                snap.WallpaperBackup = backup;
-            }
+            var source = File.Exists(Wallpaper) ? Wallpaper : transcoded;
+            if (!File.Exists(source)) return;
+            var ext = System.IO.Path.GetExtension(source);
+            var backup = System.IO.Path.Combine(DataDir, "papel-de-parede-original" + (ext == "" ? ".jpg" : ext));
+            File.Copy(source, backup, true);
+            WallpaperBackup = backup;
         }
         catch (IOException) { }
-
-        File.WriteAllText(FilePath, JsonSerializer.Serialize(snap, Json));
-        return snap;
     }
 
     /// <summary>Volta tudo exatamente como estava. Devolve a lista do que não deu para voltar.</summary>
@@ -123,11 +159,13 @@ public sealed class Snapshot
             }
             catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException)
             {
-                problems.Add($"{e.Name} (o Windows bloqueia essa mudança)");
+                // Só é problema se o valor atual for diferente do original.
+                if (!Equals(Capture(e.Path, e.Name), e)) problems.Add($"{e.Name} (o Windows bloqueia essa mudança)");
             }
         }
 
         Native.SetDropShadow(DropShadow);
+        Native.ReloadCursors();
 
         var wall = File.Exists(Wallpaper) ? Wallpaper : WallpaperBackup;
         if (!string.IsNullOrEmpty(wall) && File.Exists(wall)) Native.SetWallpaper(wall);
@@ -135,13 +173,19 @@ public sealed class Snapshot
 
         SystemSettings.BroadcastAll();
 
-        // Barra do Windhawk: volta ao visual de antes (normalmente a barra normal do Windows).
-        var originalTheme = WindhawkTheme ?? "";
-        if (Core.Windhawk.StylerInstalled && (Core.Windhawk.CurrentTheme ?? "") != originalTheme)
+        problems.AddRange(FolderIcons.RestoreAll());
+
+        // Windhawk: volta cada extensão ao visual de antes (normalmente o normal do Windows).
+        var voltar = new Dictionary<string, string>();
+        foreach (var mod in Windhawk.Mods)
         {
-            if (!Core.Windhawk.RequestTheme(originalTheme))
-                problems.Add("aparência da barra (a permissão foi negada; clique em Desfazer tudo de novo)");
+            if (!Windhawk.ModInstalled(mod)) continue;
+            var original = WindhawkThemes.GetValueOrDefault(mod, "");
+            if ((Windhawk.CurrentTheme(mod) ?? "") != original) voltar[mod] = original;
         }
+        if (voltar.Count > 0 && !Windhawk.RequestThemes(voltar))
+            problems.Add("visual da barra/Iniciar (a permissão foi negada; clique em Desfazer tudo de novo)");
+
         return problems;
     }
 }

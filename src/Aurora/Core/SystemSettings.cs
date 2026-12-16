@@ -14,6 +14,11 @@ public sealed class VisualSettings
     public bool ShowSearch { get; set; }
     public bool ShowTaskView { get; set; }
     public bool ShowWidgets { get; set; }
+    /// <summary>Menu Iniciar: 0 = padrão, 1 = mais fixados, 2 = mais recomendações.</summary>
+    public int StartLayout { get; set; }
+    public bool StartRecentApps { get; set; }
+    public bool StartRecentFiles { get; set; }
+    public bool StartTips { get; set; }
     /// <summary>Imagem nova para o papel de parede; null = manter o atual.</summary>
     public string? WallpaperPath { get; set; }
 }
@@ -35,6 +40,10 @@ public static class SystemSettings
             ShowSearch = Dw(Reg.Search, "SearchboxTaskbarMode", 1) != 0,
             ShowTaskView = Dw(Reg.Advanced, "ShowTaskViewButton", 1) == 1,
             ShowWidgets = Dw(Reg.Advanced, "TaskbarDa", 1) == 1,
+            StartLayout = (int)Dw(Reg.Advanced, "Start_Layout", 0),
+            StartRecentApps = Dw(Reg.Advanced, "Start_TrackProgs", 1) == 1,
+            StartRecentFiles = Dw(Reg.Advanced, "Start_TrackDocs", 1) == 1,
+            StartTips = Dw(Reg.Advanced, "Start_IrisRecommendations", 1) == 1,
         };
     }
 
@@ -73,9 +82,26 @@ public static class SystemSettings
         Try("posição dos ícones", () => Reg.SetDword(Reg.Advanced, "TaskbarAl", s.IconsLeft ? 0u : 1u));
         Try("botão Visão de tarefas", () => Reg.SetDword(Reg.Advanced, "ShowTaskViewButton", s.ShowTaskView ? 1u : 0u));
         if (s.ShowWidgets != before.ShowWidgets)
-            Try("botão Widgets", () => Reg.SetDword(Reg.Advanced, "TaskbarDa", s.ShowWidgets ? 1u : 0u));
+        {
+            try { Reg.SetDword(Reg.Advanced, "TaskbarDa", s.ShowWidgets ? 1u : 0u); }
+            catch (UnauthorizedAccessException)
+            {
+                // O Windows protege essa opção: só a tela de Configurações pode mudar.
+                problems.Add("botão Widgets (abri as Configurações: ligue ou desligue \"Widgets\" lá)");
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("ms-settings:taskbar") { UseShellExecute = true });
+            }
+        }
         if (s.ShowSearch != before.ShowSearch)
             Try("botão Pesquisa", () => Reg.SetDword(Reg.Search, "SearchboxTaskbarMode", s.ShowSearch ? 1u : 0u)); // 1 = só o ícone
+
+        // Menu Iniciar (vale na próxima vez que o menu abrir)
+        Try("Menu Iniciar", () =>
+        {
+            Reg.SetDword(Reg.Advanced, "Start_Layout", (uint)Math.Clamp(s.StartLayout, 0, 2));
+            Reg.SetDword(Reg.Advanced, "Start_TrackProgs", s.StartRecentApps ? 1u : 0u);
+            Reg.SetDword(Reg.Advanced, "Start_TrackDocs", s.StartRecentFiles ? 1u : 0u);
+            Reg.SetDword(Reg.Advanced, "Start_IrisRecommendations", s.StartTips ? 1u : 0u);
+        });
 
         // Papel de parede (estilo "preencher a tela")
         if (s.WallpaperPath != null)

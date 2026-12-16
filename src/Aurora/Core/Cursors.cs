@@ -1,0 +1,118 @@
+using System.IO;
+using Microsoft.Win32;
+
+namespace Aurora.Core;
+
+/// <summary>Um conjunto de cursores: nome e o arquivo de cada situação (seta, mão, carregando...).</summary>
+public sealed record CursorSet(string Name, string? Folder, IReadOnlyDictionary<string, string> Files)
+{
+    public string Preview => Files.GetValueOrDefault("Arrow", "");
+    public override string ToString() => Name;
+}
+
+/// <summary>Cursores do mouse pelo jeito oficial: as mesmas opções da tela "Propriedades do Mouse".</summary>
+public static class Cursors
+{
+    /// <summary>As situações que o Windows usa, na mesma ordem da tela de propriedades do mouse.</summary>
+    public static readonly string[] Roles =
+    [
+        "Arrow", "Help", "AppStarting", "Wait", "Crosshair", "IBeam", "NWPen", "No",
+        "SizeNS", "SizeWE", "SizeNWSE", "SizeNESW", "SizeAll", "UpArrow", "Hand", "Pin", "Person",
+    ];
+
+    static readonly Dictionary<string, string> WindowsFiles = new()
+    {
+        ["Arrow"] = "aero_arrow.cur", ["Help"] = "aero_helpsel.cur", ["AppStarting"] = "aero_working.ani",
+        ["Wait"] = "aero_busy.ani", ["Crosshair"] = "", ["IBeam"] = "", ["NWPen"] = "aero_pen.cur",
+        ["No"] = "aero_unavail.cur", ["SizeNS"] = "aero_ns.cur", ["SizeWE"] = "aero_ew.cur",
+        ["SizeNWSE"] = "aero_nwse.cur", ["SizeNESW"] = "aero_nesw.cur", ["SizeAll"] = "aero_move.cur",
+        ["UpArrow"] = "aero_up.cur", ["Hand"] = "aero_link.cur", ["Pin"] = "aero_pin.cur", ["Person"] = "aero_person.cur",
+    };
+
+    public const string WindowsName = "Padrão do Windows";
+
+    /// <summary>Pasta onde o Aurora procura conjuntos de cursores (uma subpasta por conjunto).</summary>
+    public static string UserFolder { get; } = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "ICONS", "cursors");
+
+    public static List<CursorSet> List()
+    {
+        var sysDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "Cursors");
+        var list = new List<CursorSet>
+        {
+            new(WindowsName, null, WindowsFiles.ToDictionary(kv => kv.Key,
+                kv => kv.Value == "" ? "" : @"%SystemRoot%\cursors\" + kv.Value)),
+        };
+        if (Directory.Exists(UserFolder))
+            foreach (var dir in Directory.GetDirectories(UserFolder).Order())
+            {
+                var set = FromFolder(dir);
+                if (set != null) list.Add(set);
+            }
+        return list;
+    }
+
+    /// <summary>Lê um conjunto de uma pasta: usa o arquivo .crs ou .inf se houver; senão, adivinha pelo nome.</summary>
+    static CursorSet? FromFolder(string dir)
+    {
+        var files = Directory.GetFiles(dir).Where(f => f.EndsWith(".cur", StringComparison.OrdinalIgnoreCase)
+                                                    || f.EndsWith(".ani", StringComparison.OrdinalIgnoreCase)).ToList();
+        if (files.Count == 0) return null;
+        var map = new Dictionary<string, string>();
+
+        // Formato .crs: [Arrow] / Path=arquivo
+        var crs = Directory.GetFiles(dir, "*.crs").FirstOrDefault();
+        if (crs != null)
+        {
+            string? role = null;
+            foreach (var raw in File.ReadAllLines(crs))
+            {
+                var line = raw.Trim();
+                if (line.StartsWith('[') && line.EndsWith(']')) role = line[1..^1];
+                else if (role != null && Roles.Contains(role) && line.StartsWith("Path=", StringComparison.OrdinalIgnoreCase))
+                {
+                    var f = Path.Combine(dir, line[5..].Trim());
+                    if (File.Exists(f)) map[role] = f;
+                }
+            }
+        }
+
+        // Adivinha pelo nome do arquivo para o que faltar.
+        (string Role, string[] Words)[] guesses =
+        [
+            ("Help", ["help", "ajuda"]), ("AppStarting", ["working", "wib", "background", "appstart"]),
+            ("Wait", ["busy", "wait", "ocupado"]), ("Crosshair", ["cross", "precision", "presel"]),
+            ("IBeam", ["text", "ibeam", "beam"]), ("NWPen", ["pen", "handwriting"]), ("No", ["unavail", "no.", "nao"]),
+            ("SizeNS", ["vertical", "_ns"]), ("SizeWE", ["horizontal", "_ew"]), ("SizeNWSE", ["diagonal1", "nwse", "dgn1"]),
+            ("SizeNESW", ["diagonal2", "nesw", "dgn2"]), ("SizeAll", ["move", "sizeall"]), ("UpArrow", ["alt", "up"]),
+            ("Hand", ["link", "hand"]), ("Pin", ["location", "pin"]), ("Person", ["person"]),
+        ];
+        foreach (var (role, words) in guesses)
+        {
+            if (map.ContainsKey(role)) continue;
+            var hit = files.FirstOrDefault(f => words.Any(w => Path.GetFileName(f).Contains(w, StringComparison.OrdinalIgnoreCase)));
+            if (hit != null) map[role] = hit;
+        }
+        if (!map.ContainsKey("Arrow"))
+            map["Arrow"] = files.FirstOrDefault(f => !map.ContainsValue(f)) ?? files[0];
+
+        return new CursorSet(Path.GetFileName(dir), dir, map);
+    }
+
+    public static string CurrentName() => Reg.Get(Reg.CursorsKey, "") as string is { Length: > 0 } n ? n : WindowsName;
+
+    public static int CurrentSize() => (int)(Reg.GetDword(Reg.CursorsKey, "CursorBaseSize") ?? 32);
+
+    public static void Apply(CursorSet set, int size)
+    {
+        foreach (var role in Roles)
+        {
+            var file = set.Files.GetValueOrDefault(role, "");
+            Reg.Set(Reg.CursorsKey, role, file, file.Contains('%') ? RegistryValueKind.ExpandString : RegistryValueKind.String);
+        }
+        Reg.Set(Reg.CursorsKey, "", set.Folder == null ? "" : set.Name, RegistryValueKind.String);
+        Reg.SetDword(Reg.CursorsKey, "Scheme Source", set.Folder == null ? 2u : 1u);
+        Reg.SetDword(Reg.CursorsKey, "CursorBaseSize", (uint)Math.Clamp(size, 32, 128));
+        Native.ReloadCursors();
+    }
+}

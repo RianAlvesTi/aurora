@@ -51,6 +51,13 @@ internal static class Native
     public static bool SetDropShadow(bool on) =>
         SpiPtr(SPI_SETDROPSHADOW, 0, on ? 1 : 0, SPIF_UPDATEINIFILE | SPIF_SENDCHANGE);
 
+    /// <summary>Faz o Windows reler os cursores do registro (o mesmo que o botão "Aplicar" das propriedades do mouse).</summary>
+    public static void ReloadCursors()
+    {
+        const uint SPI_SETCURSORS = 0x0057;
+        SpiPtr(SPI_SETCURSORS, 0, IntPtr.Zero, SPIF_UPDATEINIFILE | SPIF_SENDCHANGE);
+    }
+
     /// <summary>Avisa todas as janelas (inclusive a barra de tarefas) que uma configuração mudou.</summary>
     public static void Broadcast(string area)
     {

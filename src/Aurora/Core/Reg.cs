@@ -11,7 +11,8 @@ internal static class Reg
     public const string Desktop = @"Control Panel\Desktop";
     public const string Advanced = @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced";
     public const string Search = @"Software\Microsoft\Windows\CurrentVersion\Search";
-    public const string VisualEffects = @"Software\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects";
+    public const string CursorsKey = @"Control Panel\Cursors";
+    public const string VisualEffects =@"Software\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects";
 
     public static object? Get(string path, string name)
     {

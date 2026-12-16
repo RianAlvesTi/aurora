@@ -6,81 +6,120 @@ using Microsoft.Win32;
 namespace Aurora.Core;
 
 /// <summary>
-/// Ponte com o Windhawk (extensão "Windows 11 Taskbar Styler").
+/// Ponte com o Windhawk (extensões "Windows 11 Taskbar Styler" e "Windows 11 Start Menu Styler").
 /// O Aurora não coloca código em nenhum processo: quem faz isso é o Windhawk.
-/// O Aurora só escolhe qual visual a extensão usa. Essa configuração fica numa área
+/// O Aurora só escolhe qual visual cada extensão usa. Essa configuração fica numa área
 /// protegida do Windows, por isso o Windows pede permissão (tela do "Sim/Não") ao trocar.
 /// </summary>
 public static class Windhawk
 {
-    const string ModKey = @"SOFTWARE\Windhawk\Engine\Mods\windows-11-taskbar-styler";
+    public const string TaskbarMod = "windows-11-taskbar-styler";
+    public const string StartMod = "windows-11-start-menu-styler";
+    public static readonly string[] Mods = [TaskbarMod, StartMod];
 
-    /// <summary>Visuais que o Aurora oferece. "" = barra normal do Windows.</summary>
-    public static readonly string[] AllowedThemes = ["", "TranslucentTaskbar", "SimplyTransparent", "DockLike"];
+    const string ModsKey = @"SOFTWARE\Windhawk\Engine\Mods\";
 
-    /// <summary>Só aceita nomes simples de visual (letras e números), nunca outro tipo de texto.</summary>
+    /// <summary>Só aceita nomes simples de visual (letras, números, _ - &amp;), nunca outro tipo de texto.</summary>
     public static bool IsValidName(string theme) =>
-        theme.Length <= 40 && theme.All(char.IsAsciiLetterOrDigit);
+        theme.Length <= 80 && theme.All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '-' or '&');
+
+    /// <summary>Um visual oferecido pela extensão: o nome interno e o nome que aparece na tela.</summary>
+    public sealed record Theme(string Key, string Label)
+    {
+        public override string ToString() => Label;
+    }
+
+    /// <summary>Lê a lista de visuais direto do código da extensão instalada (parte "theme" → "$options").</summary>
+    public static List<Theme> ListThemes(string mod)
+    {
+        var list = new List<Theme>();
+        var src = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+            "Windhawk", "ModsSource", mod + ".wh.cpp");
+        if (!File.Exists(src)) return list;
+        bool inTheme = false, inOptions = false;
+        string? pendingKey = null;
+        foreach (var line in File.ReadLines(src))
+        {
+            if (!inTheme) { if (line.StartsWith("- theme:")) inTheme = true; continue; }
+            if (!inOptions) { if (line.Trim() == "$options:") inOptions = true; else if (line.StartsWith("- ")) break; continue; }
+            if (pendingKey != null) { list.Add(new Theme(pendingKey, line.Trim())); pendingKey = null; continue; }
+            if (!line.StartsWith("  - ")) break;
+            var body = line[4..];
+            int colon = body.StartsWith('"') ? body.IndexOf(':', body.IndexOf('"', 1)) : body.IndexOf(':');
+            if (colon < 0) continue;
+            var key = body[..colon].Trim().Trim('"');
+            var label = body[(colon + 1)..].Trim();
+            if (!IsValidName(key)) continue;
+            if (label == ">-") pendingKey = key;
+            else list.Add(new Theme(key, label));
+        }
+        return list;
+    }
 
     static string ExePath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Windhawk", "windhawk.exe");
 
     public static bool IsInstalled => File.Exists(ExePath);
 
-    public static bool StylerInstalled
+    public static bool ModInstalled(string mod)
     {
-        get { using var k = Registry.LocalMachine.OpenSubKey(ModKey); return k != null; }
+        using var k = Registry.LocalMachine.OpenSubKey(ModsKey + mod);
+        return k != null;
     }
 
-    public static bool StylerEnabled
+    public static bool ModEnabled(string mod)
     {
-        get
+        using var k = Registry.LocalMachine.OpenSubKey(ModsKey + mod);
+        return k != null && (k.GetValue("Disabled") is not int d || d == 0);
+    }
+
+    public static string? CurrentTheme(string mod)
+    {
+        using var k = Registry.LocalMachine.OpenSubKey(ModsKey + mod + @"\Settings");
+        return k?.GetValue("theme") as string;
+    }
+
+    /// <summary>
+    /// Pede ao Windows permissão uma única vez e troca o visual de uma ou mais extensões.
+    /// Devolve false se a pessoa disser "Não".
+    /// </summary>
+    public static bool RequestThemes(IReadOnlyDictionary<string, string> themes)
+    {
+        if (themes.Count == 0) return true;
+        var psi = new ProcessStartInfo(Environment.ProcessPath!) { UseShellExecute = true, Verb = "runas" };
+        psi.ArgumentList.Add("--windhawk");
+        foreach (var (mod, theme) in themes)
         {
-            using var k = Registry.LocalMachine.OpenSubKey(ModKey);
-            return k != null && (k.GetValue("Disabled") is not int d || d == 0);
+            if (!Mods.Contains(mod) || !IsValidName(theme)) return false;
+            psi.ArgumentList.Add($"{mod}={theme}");
         }
-    }
-
-    public static string? CurrentTheme
-    {
-        get
-        {
-            using var k = Registry.LocalMachine.OpenSubKey(ModKey + @"\Settings");
-            return k?.GetValue("theme") as string;
-        }
-    }
-
-    /// <summary>Pede ao Windows permissão e troca o visual da barra. Devolve false se a pessoa disser "Não".</summary>
-    public static bool RequestTheme(string theme)
-    {
-        if (!IsValidName(theme)) return false;
-        var exe = Environment.ProcessPath!;
         try
         {
-            using var p = Process.Start(new ProcessStartInfo(exe)
-            {
-                ArgumentList = { "--windhawk", theme == "" ? "normal" : theme },
-                UseShellExecute = true,
-                Verb = "runas",
-            });
+            using var p = Process.Start(psi);
             p!.WaitForExit(30_000);
             return p.ExitCode == 0;
         }
         catch (Win32Exception) { return false; } // clicou em "Não" na tela de permissão
     }
 
-    /// <summary>Roda só no modo com permissão de administrador. Só grava o nome de um visual, nada mais.</summary>
-    public static int ApplyElevated(string arg)
+    /// <summary>
+    /// Roda só no modo com permissão de administrador. Só grava o nome de um visual nas duas
+    /// extensões conhecidas, nada mais.
+    /// </summary>
+    public static int ApplyElevated(IEnumerable<string> args)
     {
-        var theme = arg == "normal" ? "" : arg;
-        if (!IsValidName(theme)) return 2;
         try
         {
-            using var mod = Registry.LocalMachine.OpenSubKey(ModKey, true);
-            using var settings = Registry.LocalMachine.OpenSubKey(ModKey + @"\Settings", true);
-            if (mod == null || settings == null) return 3;
-            settings.SetValue("theme", theme, RegistryValueKind.String);
-            // O Windhawk vê esse horário mudar e recarrega o visual na hora.
-            mod.SetValue("SettingsChangeTime", (int)DateTimeOffset.UtcNow.ToUnixTimeSeconds(), RegistryValueKind.DWord);
+            foreach (var arg in args)
+            {
+                var parts = arg.Split('=', 2);
+                if (parts.Length != 2 || !Mods.Contains(parts[0]) || !IsValidName(parts[1])) return 2;
+                using var mod = Registry.LocalMachine.OpenSubKey(ModsKey + parts[0], true);
+                using var settings = Registry.LocalMachine.OpenSubKey(ModsKey + parts[0] + @"\Settings", true);
+                if (mod == null || settings == null) return 3;
+                settings.SetValue("theme", parts[1], RegistryValueKind.String);
+                // O Windhawk vê esse horário mudar e recarrega o visual na hora.
+                mod.SetValue("SettingsChangeTime", (int)DateTimeOffset.UtcNow.ToUnixTimeSeconds(), RegistryValueKind.DWord);
+            }
             return 0;
         }
         catch (Exception) { return 1; }

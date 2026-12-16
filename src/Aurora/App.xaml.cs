@@ -10,8 +10,7 @@ public partial class App : Application
         // Modo usado pelo próprio Aurora, com permissão de administrador, só para o Windhawk.
         if (e.Args.Length >= 2 && e.Args[0] == "--windhawk")
         {
-            int code = Core.Windhawk.ApplyElevated(e.Args[1]);
-            Shutdown(code);
+            Shutdown(Core.Windhawk.ApplyElevated(e.Args.Skip(1)));
             return;
         }
         new MainWindow().Show();

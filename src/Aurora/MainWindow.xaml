@@ -1,9 +1,9 @@
 <Window x:Class="Aurora.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Aurora" Width="860" Height="760" MinWidth="720" MinHeight="560"
+        Title="Aurora" Width="900" Height="780" MinWidth="740" MinHeight="580"
         WindowStartupLocation="CenterScreen">
-    <Grid Margin="28,18,28,18">
+    <Grid Margin="28,16,28,18">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
@@ -15,119 +15,241 @@
             <TextBlock Text="Deixe o Windows bonito e leve, sempre com volta garantida." Opacity="0.7" />
         </StackPanel>
 
-        <ScrollViewer x:Name="Rolagem" Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,6,0,0" Padding="0,0,10,0">
-            <StackPanel>
+        <TabControl x:Name="Abas" Grid.Row="1" Margin="0,12,0,0">
 
-                <!-- Visuais prontos -->
-                <TextBlock Style="{StaticResource Secao}" Text="Visuais prontos" />
-                <ItemsControl x:Name="PresetList">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <Button Margin="0,0,10,0" Padding="8" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
-                                    Click="Preset_Click" Tag="{Binding}" Cursor="Hand">
-                                <StackPanel>
-                                    <Border Height="86" CornerRadius="8" Background="{Binding Preview}" />
-                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Margin="2,8,0,0" />
-                                    <TextBlock Text="{Binding Description}" Opacity="0.7" FontSize="12" Margin="2,0,0,2" />
-                                </StackPanel>
-                            </Button>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-                <TextBlock Text="Clicar num visual só preenche as opções abaixo. Nada muda até você clicar em Aplicar."
-                           Opacity="0.6" FontSize="12" Margin="0,6,0,0" />
-
-                <!-- Cores -->
-                <TextBlock Style="{StaticResource Secao}" Text="Cores" />
-                <Border Style="{StaticResource Cartao}">
+            <!-- ===================== VISUAL ===================== -->
+            <TabItem Header="Visual">
+                <ScrollViewer x:Name="Rolagem" VerticalScrollBarVisibility="Auto" Padding="0,0,10,0">
                     <StackPanel>
-                        <TextBlock Style="{StaticResource Rotulo}" Text="Tema" />
-                        <StackPanel Orientation="Horizontal">
-                            <RadioButton x:Name="RbClaro" GroupName="Tema" Content="Claro" Margin="0,0,24,0" Checked="Tema_Changed" />
-                            <RadioButton x:Name="RbEscuro" GroupName="Tema" Content="Escuro" Checked="Tema_Changed" />
-                        </StackPanel>
-
-                        <TextBlock Style="{StaticResource Rotulo}" Text="Cor de destaque" Margin="0,14,0,6" />
-                        <ItemsControl x:Name="AccentList">
+                        <TextBlock Style="{StaticResource Secao}" Text="Visuais prontos" />
+                        <ItemsControl x:Name="PresetList">
                             <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                                <ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate>
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <RadioButton GroupName="Cor" ToolTip="{Binding Name}" Tag="{Binding}"
-                                                 Margin="0,0,10,0" MinWidth="0" Width="34" Height="34" Cursor="Hand" Checked="Accent_Checked">
-                                        <RadioButton.Template>
-                                            <ControlTemplate TargetType="RadioButton">
-                                                <Grid Width="34" Height="34">
-                                                    <Ellipse x:Name="Anel" Stroke="{DynamicResource TextFillColorPrimaryBrush}"
-                                                             StrokeThickness="2" Visibility="Hidden" />
-                                                    <Ellipse Margin="5" Fill="{Binding Brush}" />
-                                                </Grid>
-                                                <ControlTemplate.Triggers>
-                                                    <Trigger Property="IsChecked" Value="True">
-                                                        <Setter TargetName="Anel" Property="Visibility" Value="Visible" />
-                                                    </Trigger>
-                                                </ControlTemplate.Triggers>
-                                            </ControlTemplate>
-                                        </RadioButton.Template>
-                                    </RadioButton>
+                                    <Button Margin="0,0,10,0" Padding="8" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                            Click="Preset_Click" Tag="{Binding}" Cursor="Hand">
+                                        <StackPanel>
+                                            <Border Height="86" CornerRadius="8" Background="{Binding Preview}" />
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Margin="2,8,0,0" />
+                                            <TextBlock Text="{Binding Description}" Opacity="0.7" FontSize="12" Margin="2,0,0,2" />
+                                        </StackPanel>
+                                    </Button>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <TextBlock x:Name="TxtCorAtual" Opacity="0.6" FontSize="12" Margin="0,4,0,0" />
+                        <TextBlock Text="Clicar num visual só preenche as opções. Nada muda até você clicar em Aplicar."
+                                   Opacity="0.6" FontSize="12" Margin="0,6,0,0" />
 
-                        <CheckBox x:Name="ChkTransparencia" Content="Transparência (efeito de vidro fosco)" Margin="0,14,0,0" />
-                        <CheckBox x:Name="ChkSombras" Content="Sombras nas janelas" Margin="0,6,0,0" />
-                        <CheckBox x:Name="ChkCorNaBarra" Content="Usar a cor de destaque na barra de tarefas e no Iniciar (só no tema escuro)" Margin="0,6,0,0" />
+                        <TextBlock Style="{StaticResource Secao}" Text="Cores" />
+                        <Border Style="{StaticResource Cartao}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Rotulo}" Text="Tema" />
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton x:Name="RbClaro" GroupName="Tema" Content="Claro" Margin="0,0,24,0" Checked="Tema_Changed" />
+                                    <RadioButton x:Name="RbEscuro" GroupName="Tema" Content="Escuro" Checked="Tema_Changed" />
+                                </StackPanel>
+
+                                <TextBlock Style="{StaticResource Rotulo}" Text="Cor de destaque" Margin="0,14,0,6" />
+                                <ItemsControl x:Name="AccentList">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <RadioButton GroupName="Cor" ToolTip="{Binding Name}" Tag="{Binding}"
+                                                         Margin="0,0,10,0" MinWidth="0" Width="34" Height="34" Cursor="Hand" Checked="Accent_Checked">
+                                                <RadioButton.Template>
+                                                    <ControlTemplate TargetType="RadioButton">
+                                                        <Grid Width="34" Height="34">
+                                                            <Ellipse x:Name="Anel" Stroke="{DynamicResource TextFillColorPrimaryBrush}"
+                                                                     StrokeThickness="2" Visibility="Hidden" />
+                                                            <Ellipse Margin="5" Fill="{Binding Brush}" />
+                                                        </Grid>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsChecked" Value="True">
+                                                                <Setter TargetName="Anel" Property="Visibility" Value="Visible" />
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </RadioButton.Template>
+                                            </RadioButton>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <TextBlock x:Name="TxtCorAtual" Opacity="0.6" FontSize="12" Margin="0,4,0,0" />
+
+                                <CheckBox x:Name="ChkTransparencia" Content="Transparência (efeito de vidro fosco)" Margin="0,14,0,0" />
+                                <CheckBox x:Name="ChkSombras" Content="Sombras nas janelas" Margin="0,6,0,0" />
+                                <CheckBox x:Name="ChkCorNaBarra" Content="Usar a cor de destaque na barra de tarefas e no Iniciar (só no tema escuro)" Margin="0,6,0,0" />
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Style="{StaticResource Secao}" Text="Papel de parede" />
+                        <Border Style="{StaticResource Cartao}" Margin="0,0,0,8">
+                            <StackPanel>
+                                <RadioButton x:Name="RbPapelManter" GroupName="Papel" Content="Manter o atual" />
+                                <RadioButton x:Name="RbPapelDegrade" GroupName="Papel" Margin="0,6,0,0"
+                                             Content="Degradê do visual pronto escolhido" />
+                                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                    <RadioButton x:Name="RbPapelImagem" GroupName="Papel" Content="Minha imagem:" VerticalAlignment="Center" />
+                                    <Button Content="Escolher..." Margin="12,0,0,0" Click="EscolherImagem_Click" />
+                                </StackPanel>
+                                <TextBlock x:Name="TxtImagem" Opacity="0.6" FontSize="12" Margin="0,4,0,0" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
-                </Border>
+                </ScrollViewer>
+            </TabItem>
 
-                <!-- Barra de tarefas -->
-                <TextBlock Style="{StaticResource Secao}" Text="Barra de tarefas" />
-                <Border Style="{StaticResource Cartao}">
+            <!-- ===================== BARRA E INICIAR ===================== -->
+            <TabItem Header="Barra e Iniciar">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,10,0">
                     <StackPanel>
-                        <TextBlock Style="{StaticResource Rotulo}" Text="Posição dos ícones" />
-                        <StackPanel Orientation="Horizontal">
-                            <RadioButton x:Name="RbCentro" GroupName="Icones" Content="No centro" Margin="0,0,24,0" />
-                            <RadioButton x:Name="RbEsquerda" GroupName="Icones" Content="À esquerda" />
-                        </StackPanel>
-                        <TextBlock Style="{StaticResource Rotulo}" Text="Botões que aparecem na barra" Margin="0,14,0,6" />
-                        <WrapPanel>
-                            <CheckBox x:Name="ChkPesquisa" Content="Pesquisa" Margin="0,0,24,0" />
-                            <CheckBox x:Name="ChkVisao" Content="Visão de tarefas" Margin="0,0,24,0" />
-                            <CheckBox x:Name="ChkWidgets" Content="Widgets" />
-                        </WrapPanel>
+                        <TextBlock Style="{StaticResource Secao}" Text="Barra de tarefas" />
+                        <Border Style="{StaticResource Cartao}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Rotulo}" Text="Posição dos ícones" />
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton x:Name="RbCentro" GroupName="Icones" Content="No centro" Margin="0,0,24,0" />
+                                    <RadioButton x:Name="RbEsquerda" GroupName="Icones" Content="À esquerda" />
+                                </StackPanel>
+                                <TextBlock Style="{StaticResource Rotulo}" Text="Botões que aparecem na barra" Margin="0,14,0,6" />
+                                <WrapPanel>
+                                    <CheckBox x:Name="ChkPesquisa" Content="Pesquisa" Margin="0,0,24,0" />
+                                    <CheckBox x:Name="ChkVisao" Content="Visão de tarefas" Margin="0,0,24,0" />
+                                    <CheckBox x:Name="ChkWidgets" Content="Widgets (clima)" />
+                                </WrapPanel>
 
-                        <TextBlock Style="{StaticResource Rotulo}" Text="Aparência da barra (usa o Windhawk)" Margin="0,16,0,6" />
-                        <WrapPanel x:Name="PanelBarra">
-                            <RadioButton x:Name="RbBarraNormal" GroupName="Barra" Content="Normal do Windows" Margin="0,0,24,0" />
-                            <RadioButton x:Name="RbBarraVidro" GroupName="Barra" Content="Vidro" Margin="0,0,24,0" />
-                            <RadioButton x:Name="RbBarraTransparente" GroupName="Barra" Content="Transparente" Margin="0,0,24,0" />
-                            <RadioButton x:Name="RbBarraDock" GroupName="Barra" Content="Estilo Dock" />
-                        </WrapPanel>
-                        <TextBlock x:Name="TxtWindhawk" Opacity="0.65" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0" />
+                                <TextBlock Style="{StaticResource Rotulo}" Text="Visual da barra (usa o Windhawk)" Margin="0,16,0,6" />
+                                <ComboBox x:Name="CmbBarra" MinWidth="320" HorizontalAlignment="Left" />
+                                <TextBlock x:Name="TxtBarra" Opacity="0.65" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0" />
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Style="{StaticResource Secao}" Text="Menu Iniciar" />
+                        <Border Style="{StaticResource Cartao}" Margin="0,0,0,8">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Rotulo}" Text="Organização" />
+                                <WrapPanel>
+                                    <RadioButton x:Name="RbIniciarPadrao" GroupName="Layout" Content="Padrão" Margin="0,0,24,0" />
+                                    <RadioButton x:Name="RbIniciarFixados" GroupName="Layout" Content="Mais apps fixados" Margin="0,0,24,0" />
+                                    <RadioButton x:Name="RbIniciarRecomendados" GroupName="Layout" Content="Mais recomendações" />
+                                </WrapPanel>
+                                <TextBlock Style="{StaticResource Rotulo}" Text="Mostrar no Iniciar" Margin="0,14,0,6" />
+                                <CheckBox x:Name="ChkIniciarApps" Content="Apps instalados recentemente" />
+                                <CheckBox x:Name="ChkIniciarArquivos" Content="Arquivos abertos recentemente" Margin="0,6,0,0" />
+                                <CheckBox x:Name="ChkIniciarDicas" Content="Dicas, atalhos e apps sugeridos" Margin="0,6,0,0" />
+
+                                <TextBlock Style="{StaticResource Rotulo}" Text="Visual do Iniciar (usa o Windhawk)" Margin="0,16,0,6" />
+                                <ComboBox x:Name="CmbIniciar" MinWidth="320" HorizontalAlignment="Left" />
+                                <TextBlock x:Name="TxtIniciar" Opacity="0.65" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0" />
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
-                </Border>
+                </ScrollViewer>
+            </TabItem>
 
-                <!-- Papel de parede -->
-                <TextBlock Style="{StaticResource Secao}" Text="Papel de parede" />
-                <Border Style="{StaticResource Cartao}" Margin="0,0,0,8">
+            <!-- ===================== CURSOR ===================== -->
+            <TabItem Header="Cursor">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,10,0">
                     <StackPanel>
-                        <RadioButton x:Name="RbPapelManter" GroupName="Papel" Content="Manter o atual" />
-                        <RadioButton x:Name="RbPapelDegrade" GroupName="Papel" Margin="0,6,0,0"
-                                     Content="Degradê do visual pronto escolhido" />
-                        <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-                            <RadioButton x:Name="RbPapelImagem" GroupName="Papel" Content="Minha imagem:" VerticalAlignment="Center" />
-                            <Button Content="Escolher..." Margin="12,0,0,0" Click="EscolherImagem_Click" />
-                        </StackPanel>
-                        <TextBlock x:Name="TxtImagem" Opacity="0.6" FontSize="12" Margin="0,4,0,0" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Style="{StaticResource Secao}" Text="Conjunto de cursores" />
+                        <Border Style="{StaticResource Cartao}">
+                            <StackPanel>
+                                <ListBox x:Name="LstCursores" MaxHeight="220" SelectionChanged="Cursor_Selected" />
+                                <TextBlock x:Name="TxtCursorPasta" Opacity="0.6" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0" />
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Style="{StaticResource Secao}" Text="Tamanho" />
+                        <Border Style="{StaticResource Cartao}">
+                            <StackPanel>
+                                <Slider x:Name="SldCursor" Minimum="32" Maximum="96" TickFrequency="16" IsSnapToTickEnabled="True"
+                                        TickPlacement="BottomRight" ValueChanged="Tamanho_Changed" Width="420" HorizontalAlignment="Left" />
+                                <TextBlock x:Name="TxtTamanho" Opacity="0.7" Margin="0,6,0,0" />
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Style="{StaticResource Secao}" Text="Experimente antes" />
+                        <Border Style="{StaticResource Cartao}" Height="110">
+                            <UniformGrid Rows="1">
+                                <Border x:Name="TesteSeta" Margin="4" CornerRadius="8" Background="#18808080">
+                                    <TextBlock Text="Seta" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <Border x:Name="TesteMao" Margin="4" CornerRadius="8" Background="#18808080">
+                                    <TextBlock Text="Link (mão)" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <Border x:Name="TesteTexto" Margin="4" CornerRadius="8" Background="#18808080">
+                                    <TextBlock Text="Texto" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <Border x:Name="TesteEspera" Margin="4" CornerRadius="8" Background="#18808080">
+                                    <TextBlock Text="Carregando" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                            </UniformGrid>
+                        </Border>
+                        <TextBlock Text="Passe o mouse nos quadrados para ver o cursor escolhido. Nada muda no Windows até clicar em Aplicar."
+                                   Opacity="0.6" FontSize="12" Margin="0,6,0,8" TextWrapping="Wrap" />
                     </StackPanel>
-                </Border>
-            </StackPanel>
-        </ScrollViewer>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ===================== ÍCONES DE PASTAS ===================== -->
+            <TabItem Header="Ícones de pastas">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,10,0">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Secao}" Text="1. Escolha a pasta" />
+                        <Border Style="{StaticResource Cartao}">
+                            <StackPanel Orientation="Horizontal">
+                                <Button Content="Escolher pasta..." Click="EscolherPasta_Click" />
+                                <TextBlock x:Name="TxtPasta" Text="Nenhuma pasta escolhida" Opacity="0.7" Margin="14,0,0,0"
+                                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="560" />
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Style="{StaticResource Secao}" Text="2. Escolha o ícone" />
+                        <Border Style="{StaticResource Cartao}">
+                            <StackPanel>
+                                <ListBox x:Name="LstIcones" MaxHeight="230" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                    <ListBox.ItemsPanel>
+                                        <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                                    </ListBox.ItemsPanel>
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Width="96" Margin="2">
+                                                <Image Source="{Binding Image}" Width="48" Height="48" />
+                                                <TextBlock Text="{Binding Name}" FontSize="11" TextAlignment="Center"
+                                                           TextTrimming="CharacterEllipsis" Margin="0,4,0,0" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                                <TextBlock x:Name="TxtIconesPasta" Opacity="0.6" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0" />
+                            </StackPanel>
+                        </Border>
+
+                        <Button Content="3. Colocar o ícone na pasta" Margin="0,14,0,0" Padding="16,6" HorizontalAlignment="Left"
+                                Click="ColocarIcone_Click" Style="{DynamicResource AccentButtonStyle}" />
+
+                        <TextBlock Style="{StaticResource Secao}" Text="Pastas com ícone do Aurora" />
+                        <ItemsControl x:Name="LstPastasMudadas" Margin="0,0,0,8">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource Cartao}" Margin="0,0,0,6" Padding="12,8">
+                                        <DockPanel>
+                                            <Button DockPanel.Dock="Right" Content="Tirar ícone" Tag="{Binding Folder}" Click="TirarIcone_Click" />
+                                            <TextBlock Text="{Binding Folder}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock x:Name="TxtSemPastas" Text="Nenhuma ainda." Opacity="0.6" Margin="0,0,0,8" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
 
         <!-- Rodapé -->
         <Grid Grid.Row="2" Margin="0,14,0,0">
