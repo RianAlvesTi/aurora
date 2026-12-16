@@ -22,8 +22,11 @@ public partial class MainWindow : Window
     Color _accent;
     Preset _preset = Presets.All[0];
     string? _imagem;
-    string? _pasta;
+    List<string> _pastas = [];
     Color _corPasta = IconMaker.Colors[0].Color;
+    bool _ignorarCorLivre;
+    readonly WindhawkPreview _previa = new();
+    string _aplicadoBarra = "", _aplicadoIniciar = "";
 
     /// <summary>Visuais da barra que combinam com o estilo limpo/Mac (aparecem primeiro, com estrela).</summary>
     static readonly string[] SugeridosBarra =
@@ -87,7 +90,7 @@ public partial class MainWindow : Window
         CarregarCombo(CmbIniciar, TxtIniciar, Windhawk.StartMod, SugeridosIniciar, "Windows 11 Start Menu Styler");
     }
 
-    static void CarregarCombo(ComboBox combo, TextBlock info, string mod, string[] sugeridos, string nomeExtensao)
+    static void CarregarCombo(System.Windows.Controls.Primitives.Selector combo, TextBlock info, string mod, string[] sugeridos, string nomeExtensao)
     {
         var pronto = Windhawk.IsInstalled && Windhawk.ModInstalled(mod);
         combo.IsEnabled = pronto;
@@ -100,13 +103,14 @@ public partial class MainWindow : Window
         if (!itens.Any(i => i.Key == atual)) itens.Add(new ThemeItem(atual, atual));
         combo.ItemsSource = itens;
         combo.SelectedItem = itens.First(i => i.Key == atual);
+        if (combo is ListBox lb) lb.ScrollIntoView(combo.SelectedItem);
 
         info.Text = !Windhawk.IsInstalled
             ? "Para usar, instale o Windhawk (windhawk.net)."
             : !pronto
                 ? $"No Windhawk, vá em Explorar e instale a extensão \"{nomeExtensao}\". Depois feche e abra o Aurora."
                 : (Windhawk.ModEnabled(mod) ? "" : "A extensão está desligada no Windhawk. ") +
-                  $"{temas.Count} visuais. ★ = combinam com o estilo limpo. Ao trocar, o Windows pede permissão. " +
+                  $"{temas.Count} visuais. ★ = combinam com o estilo limpo. Use \"Testar ao vivo\" para ver cada um na hora. " +
                   "Se travar, reinicie o PC ou use Desfazer tudo.";
     }
 
@@ -210,26 +214,76 @@ public partial class MainWindow : Window
             LstSimbolos.ItemsSource = IconMaker.Symbols;
             LstSimbolos.SelectedIndex = 0;
             // As bolinhas só existem quando a aba aparece pela primeira vez; aí marca a primeira cor.
-            LstCoresPasta.Loaded += (_, _) =>
-            {
-                if (LstCoresPasta.ItemContainerGenerator.ContainerFromIndex(0) is ContentPresenter cp
-                    && VisualTreeHelper.GetChildrenCount(cp) > 0 && VisualTreeHelper.GetChild(cp, 0) is RadioButton { IsChecked: not true } rb
-                    && _corPasta == IconMaker.Colors[0].Color)
-                    rb.IsChecked = true;
-            };
+            LstCoresPasta.Loaded += (_, _) => MarcarCorPasta(IconMaker.Colors[0]);
+            CriarAtalhos();
         }
         AtualizarPrevia();
         AtualizarPastasMudadas();
     }
 
+    void MarcarCorPasta(FolderColor? alvo)
+    {
+        foreach (var c in IconMaker.Colors)
+            if (LstCoresPasta.ItemContainerGenerator.ContainerFromItem(c) is ContentPresenter cp
+                && VisualTreeHelper.GetChildrenCount(cp) > 0 && VisualTreeHelper.GetChild(cp, 0) is RadioButton rb)
+                rb.IsChecked = alvo != null && c == alvo && _corPasta == c.Color;
+    }
+
+    void CriarAtalhos()
+    {
+        var perfil = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        (string Nome, string Caminho)[] atalhos =
+        [
+            ("Downloads", Path.Combine(perfil, "Downloads")),
+            ("Documentos", Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)),
+            ("Imagens", Environment.GetFolderPath(Environment.SpecialFolder.MyPictures)),
+            ("Músicas", Environment.GetFolderPath(Environment.SpecialFolder.MyMusic)),
+            ("Vídeos", Environment.GetFolderPath(Environment.SpecialFolder.MyVideos)),
+        ];
+        foreach (var (nome, caminho) in atalhos.Where(a => Directory.Exists(a.Caminho)))
+        {
+            var b = new Button { Content = nome, Margin = new Thickness(0, 0, 8, 0), Padding = new Thickness(12, 4, 12, 4), ToolTip = caminho };
+            b.Click += (_, _) => DefinirPastas([caminho]);
+            PainelAtalhos.Children.Add(b);
+        }
+    }
+
+    void DefinirPastas(IEnumerable<string> pastas)
+    {
+        var ok = new List<string>();
+        foreach (var p in pastas)
+        {
+            var motivo = FolderIcons.Refuse(p);
+            if (motivo != null) { Status($"\"{Path.GetFileName(p)}\" ficou de fora: {motivo}."); continue; }
+            ok.Add(p);
+        }
+        if (ok.Count == 0) return;
+        _pastas = ok;
+        TxtPasta.Text = ok.Count == 1 ? ok[0] : $"{ok.Count} pastas: " + string.Join(", ", ok.Select(Path.GetFileName));
+        var nome = Path.GetFileName(ok[0].TrimEnd('\\'));
+        TxtPreviaClaro.Text = TxtPreviaEscuro.Text = nome;
+    }
+
     FolderSymbol SimboloEscolhido => LstSimbolos.SelectedItem as FolderSymbol ?? IconMaker.Symbols[0];
+
+    FolderStyle EstiloEscolhido =>
+        RbEstiloSuave.IsChecked == true ? FolderStyle.Suave : RbEstiloPlana.IsChecked == true ? FolderStyle.Plana : FolderStyle.Moderna;
+
+    SymbolTint TintEscolhido =>
+        RbTintBranca.IsChecked == true ? SymbolTint.Branca : RbTintEscura.IsChecked == true ? SymbolTint.Escura
+        : RbTintCor.IsChecked == true ? SymbolTint.DaCor : SymbolTint.Automatica;
 
     void AtualizarPrevia()
     {
-        var s = SimboloEscolhido;
-        ImgPrevia.Source = IconMaker.Render(_corPasta, s.Glyph, 256);
-        ImgPrevia48.Source = IconMaker.Render(_corPasta, s.Glyph, 48);
-        ImgPrevia24.Source = IconMaker.Render(_corPasta, s.Glyph, 24);
+        if (ImgPrevia == null || LstSimbolos == null) return;
+        var g = SimboloEscolhido.Glyph;
+        var (e, ti) = (EstiloEscolhido, TintEscolhido);
+        ImgPrevia.Source = IconMaker.Render(_corPasta, g, 256, e, ti);
+        var m = IconMaker.Render(_corPasta, g, 48, e, ti);
+        ImgPreviaClaro.Source = m;
+        ImgPreviaEscuro.Source = m;
+        ImgPrevia24.Source = IconMaker.Render(_corPasta, g, 24, e, ti);
+        ImgPrevia16.Source = IconMaker.Render(_corPasta, g, 16, e, ti);
     }
 
     void CorPasta_Checked(object sender, RoutedEventArgs e)
@@ -237,10 +291,17 @@ public partial class MainWindow : Window
         if (sender is RadioButton { Tag: FolderColor c }) { _corPasta = c.Color; AtualizarPrevia(); }
     }
 
-    void Simbolo_Changed(object sender, SelectionChangedEventArgs e)
+    void CorLivre_Changed(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        if (ImgPrevia != null) AtualizarPrevia();
+        if (_ignorarCorLivre || SldTom == null || SldClaridade == null || !IsLoaded) return;
+        _corPasta = IconMaker.FromHue(SldTom.Value, SldClaridade.Value);
+        MarcarCorPasta(null);
+        AtualizarPrevia();
     }
+
+    void OpcaoIcone_Changed(object sender, RoutedEventArgs e) => AtualizarPrevia();
+
+    void Simbolo_Changed(object sender, SelectionChangedEventArgs e) => AtualizarPrevia();
 
     void AtualizarPastasMudadas()
     {
@@ -251,26 +312,35 @@ public partial class MainWindow : Window
 
     void EscolherPasta_Click(object sender, RoutedEventArgs e)
     {
-        var dlg = new OpenFolderDialog { Title = "Escolha a pasta que vai ganhar o ícone" };
+        var dlg = new OpenFolderDialog { Title = "Escolha as pastas que vão ganhar o ícone", Multiselect = true };
         if (dlg.ShowDialog(this) != true) return;
-        var motivo = FolderIcons.Refuse(dlg.FolderName);
-        if (motivo != null) { Status("Não deu: " + motivo + "."); return; }
-        _pasta = dlg.FolderName;
-        TxtPasta.Text = _pasta;
+        DefinirPastas(dlg.FolderNames);
     }
 
     void ColocarIcone_Click(object sender, RoutedEventArgs e)
     {
-        if (_pasta == null) { Status("Primeiro escolha a pasta (passo 1)."); return; }
+        if (_pastas.Count == 0) { Status("Primeiro escolha as pastas (passo 1)."); return; }
+        Status(ColocarNasPastas());
+    }
+
+    /// <summary>Coloca o ícone montado em todas as pastas escolhidas. Devolve a mensagem para mostrar.</summary>
+    string ColocarNasPastas()
+    {
         try
         {
-            var icone = IconMaker.Save(_corPasta, SimboloEscolhido);
-            FolderIcons.SetIcon(_pasta, icone);
+            var icone = IconMaker.Save(_corPasta, SimboloEscolhido, EstiloEscolhido, TintEscolhido);
+            var erros = new List<string>();
+            foreach (var p in _pastas)
+            {
+                try { FolderIcons.SetIcon(p, icone); }
+                catch (Exception ex) { erros.Add($"{Path.GetFileName(p)} ({ex.Message})"); }
+            }
             AtualizarPastasMudadas();
-            Status($"Pronto! A pasta \"{Path.GetFileName(_pasta)}\" ganhou o ícone novo. " +
-                   "Se não aparecer na hora, aperte F5 no Explorador de Arquivos.");
+            var feitas = _pastas.Count - erros.Count;
+            return (feitas > 0 ? $"{feitas} pasta(s) com ícone novo. " : "") +
+                   (erros.Count > 0 ? "Não deu em: " + string.Join(", ", erros) + "." : "");
         }
-        catch (Exception ex) { Status("Não deu para colocar o ícone: " + ex.Message); }
+        catch (Exception ex) { return "Não deu para colocar o ícone: " + ex.Message; }
     }
 
     void TirarIcone_Click(object sender, RoutedEventArgs e)
@@ -279,6 +349,67 @@ public partial class MainWindow : Window
         var problema = FolderIcons.Restore(pasta);
         AtualizarPastasMudadas();
         Status(problema == null ? $"A pasta \"{Path.GetFileName(pasta)}\" voltou ao ícone de antes." : "Não deu: " + problema);
+    }
+
+    void Abas_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (e.OriginalSource != Abas || Abas.SelectedItem is not TabItem { Content: ScrollViewer sv }) return;
+        Dispatcher.BeginInvoke(() => sv.ScrollToTop(), System.Windows.Threading.DispatcherPriority.Loaded);
+    }
+
+    // ------------------------------------------------------------------ Testar ao vivo (Windhawk)
+
+    async void AoVivo_Checked(object sender, RoutedEventArgs e)
+    {
+        _aplicadoBarra = Windhawk.CurrentTheme(Windhawk.TaskbarMod) ?? "";
+        _aplicadoIniciar = Windhawk.CurrentTheme(Windhawk.StartMod) ?? "";
+        TxtAoVivo.Text = "Esperando a permissão do Windows...";
+        if (!await _previa.StartAsync())
+        {
+            BtnAoVivo.IsChecked = false;
+            TxtAoVivo.Text = "A permissão foi negada, então o teste ao vivo não ligou.";
+            return;
+        }
+        TxtAoVivo.Text = "Ligado! Clique nos visuais da lista e veja a barra e o Iniciar mudarem. Aplicar guarda; desligar volta ao de antes.";
+        MostrarAoVivo();
+    }
+
+    void AoVivo_Unchecked(object sender, RoutedEventArgs e) => PararAoVivo(voltar: true);
+
+    void PararAoVivo(bool voltar)
+    {
+        if (!_previa.Running) return;
+        if (voltar)
+        {
+            if (Windhawk.ModInstalled(Windhawk.TaskbarMod)) _previa.Show(Windhawk.TaskbarMod, _aplicadoBarra);
+            if (Windhawk.ModInstalled(Windhawk.StartMod)) _previa.Show(Windhawk.StartMod, _aplicadoIniciar);
+        }
+        _previa.Dispose();
+        BtnAoVivo.IsChecked = false;
+        TxtAoVivo.Text = "Desligado. Ligue de novo quando quiser testar outros visuais.";
+    }
+
+    void MostrarAoVivo()
+    {
+        if (!_previa.Running) return;
+        if (CmbBarra.IsEnabled && CmbBarra.SelectedItem is ThemeItem b) _previa.Show(Windhawk.TaskbarMod, b.Key);
+        if (CmbIniciar.IsEnabled && CmbIniciar.SelectedItem is ThemeItem i) _previa.Show(Windhawk.StartMod, i.Key);
+    }
+
+    void VisualBarra_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (_previa.Running && CmbBarra.SelectedItem is ThemeItem b) _previa.Show(Windhawk.TaskbarMod, b.Key);
+    }
+
+    void VisualIniciar_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (_previa.Running && CmbIniciar.SelectedItem is ThemeItem i) _previa.Show(Windhawk.StartMod, i.Key);
+    }
+
+    protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
+    {
+        PararAoVivo(voltar: true); // fechar sem Aplicar devolve a barra ao visual de antes
+        base.OnClosing(e);
     }
 
     // ------------------------------------------------------------------ Aplicar e desfazer
@@ -320,16 +451,25 @@ public partial class MainWindow : Window
 
             // Windhawk: barra e Iniciar num pedido de permissão só.
             var temas = new Dictionary<string, string>();
+            if (_previa.Running)
+            {
+                MostrarAoVivo();
+                if (CmbBarra.SelectedItem is ThemeItem pb) _aplicadoBarra = pb.Key;
+                if (CmbIniciar.SelectedItem is ThemeItem pi) _aplicadoIniciar = pi.Key;
+            }
             if (CmbBarra.IsEnabled && CmbBarra.SelectedItem is ThemeItem tb && tb.Key != (Windhawk.CurrentTheme(Windhawk.TaskbarMod) ?? ""))
                 temas[Windhawk.TaskbarMod] = tb.Key;
             if (CmbIniciar.IsEnabled && CmbIniciar.SelectedItem is ThemeItem ti && ti.Key != (Windhawk.CurrentTheme(Windhawk.StartMod) ?? ""))
                 temas[Windhawk.StartMod] = ti.Key;
-            if (temas.Count > 0 && !Windhawk.RequestThemes(temas))
+            if (!_previa.Running && temas.Count > 0 && !Windhawk.RequestThemes(temas))
                 problemas.Add("visual da barra/Iniciar (a permissão foi negada)");
 
-            Status(problemas.Count == 0
-                ? "Pronto! Visual aplicado. As mudanças do Menu Iniciar aparecem na próxima vez que você abrir ele."
-                : "Aplicado, menos: " + string.Join(", ", problemas) + ".");
+            // Ícones de pastas: se há pastas escolhidas na aba, o Aplicar também coloca o ícone nelas.
+            var pastas = _pastas.Count > 0 ? " " + ColocarNasPastas() : "";
+
+            Status((problemas.Count == 0
+                ? "Pronto! Visual aplicado. O Menu Iniciar muda na próxima vez que você abrir ele."
+                : "Aplicado, menos: " + string.Join(", ", problemas) + ".") + pastas);
             return problemas.Count == 0;
         }
         catch (Exception ex)
@@ -355,6 +495,7 @@ public partial class MainWindow : Window
             "Desfazer tudo", MessageBoxButton.YesNo, MessageBoxImage.Question);
         if (ok != MessageBoxResult.Yes) return;
 
+        PararAoVivo(voltar: true);
         Cursor = WinCursors.Wait;
         try
         {

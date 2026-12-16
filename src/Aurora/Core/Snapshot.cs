@@ -166,6 +166,8 @@ public sealed class Snapshot
 
         Native.SetDropShadow(DropShadow);
         Native.ReloadCursors();
+        var tamanho = Registry.FirstOrDefault(e => e.Path == Reg.CursorsKey && e.Name == "CursorBaseSize");
+        Native.SetCursorSize(tamanho is { Exists: true, Data: not null } ? (int)uint.Parse(tamanho.Data) : 32);
 
         var wall = File.Exists(Wallpaper) ? Wallpaper : WallpaperBackup;
         if (!string.IsNullOrEmpty(wall) && File.Exists(wall)) Native.SetWallpaper(wall);

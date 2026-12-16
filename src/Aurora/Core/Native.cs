@@ -58,6 +58,16 @@ internal static class Native
         SpiPtr(SPI_SETCURSORS, 0, IntPtr.Zero, SPIF_UPDATEINIFILE | SPIF_SENDCHANGE);
     }
 
+    /// <summary>
+    /// Muda o tamanho do cursor (32 = normal). É o comando que a tela de Configurações usa; só gravar no
+    /// registro não basta, porque o Windows regrava o tamanho antigo quando relê os cursores.
+    /// </summary>
+    public static bool SetCursorSize(int size)
+    {
+        const uint SPI_SETCURSORSIZE = 0x2029;
+        return SpiPtr(SPI_SETCURSORSIZE, 0, Math.Clamp(size, 32, 256), SPIF_UPDATEINIFILE | SPIF_SENDCHANGE);
+    }
+
     /// <summary>Avisa todas as janelas (inclusive a barra de tarefas) que uma configuração mudou.</summary>
     public static void Broadcast(string area)
     {

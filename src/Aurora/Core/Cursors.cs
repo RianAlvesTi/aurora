@@ -112,7 +112,7 @@ public static class Cursors
         }
         Reg.Set(Reg.CursorsKey, "", set.Folder == null ? "" : set.Name, RegistryValueKind.String);
         Reg.SetDword(Reg.CursorsKey, "Scheme Source", set.Folder == null ? 2u : 1u);
-        Reg.SetDword(Reg.CursorsKey, "CursorBaseSize", (uint)Math.Clamp(size, 32, 128));
         Native.ReloadCursors();
+        Native.SetCursorSize(size); // depois de reler, senão o Windows volta ao tamanho antigo
     }
 }

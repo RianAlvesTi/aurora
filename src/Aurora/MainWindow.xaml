@@ -15,7 +15,7 @@
             <TextBlock Text="Deixe o Windows bonito e leve, sempre com volta garantida." Opacity="0.7" />
         </StackPanel>
 
-        <TabControl x:Name="Abas" Grid.Row="1" Margin="0,12,0,0">
+        <TabControl x:Name="Abas" Grid.Row="1" Margin="0,12,0,0" SelectionChanged="Abas_Changed">
 
             <!-- ===================== VISUAL ===================== -->
             <TabItem Header="Visual">
@@ -107,6 +107,18 @@
             <TabItem Header="Barra e Iniciar">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,10,0">
                     <StackPanel>
+                        <Border Style="{StaticResource Cartao}" Margin="0,14,0,0" BorderBrush="{DynamicResource AccentFillColorDefaultBrush}">
+                            <DockPanel>
+                                <ToggleButton x:Name="BtnAoVivo" DockPanel.Dock="Right" Content="Testar ao vivo" Padding="16,8"
+                                              VerticalAlignment="Center" Checked="AoVivo_Checked" Unchecked="AoVivo_Unchecked" />
+                                <StackPanel Margin="0,0,16,0">
+                                    <TextBlock Text="Prévia ao vivo" FontWeight="SemiBold" />
+                                    <TextBlock x:Name="TxtAoVivo" TextWrapping="Wrap" Opacity="0.7" FontSize="12" Margin="0,2,0,0"
+                                               Text="Ligue e clique nos visuais da lista: sua barra e seu Iniciar mudam na hora. O Windows pede permissão uma vez só. Se desligar sem Aplicar, tudo volta como estava." />
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+
                         <TextBlock Style="{StaticResource Secao}" Text="Barra de tarefas" />
                         <Border Style="{StaticResource Cartao}">
                             <StackPanel>
@@ -123,7 +135,7 @@
                                 </WrapPanel>
 
                                 <TextBlock Style="{StaticResource Rotulo}" Text="Visual da barra (usa o Windhawk)" Margin="0,16,0,6" />
-                                <ComboBox x:Name="CmbBarra" MinWidth="320" HorizontalAlignment="Left" />
+                                <ListBox x:Name="CmbBarra" Height="230" SelectionChanged="VisualBarra_Changed" />
                                 <TextBlock x:Name="TxtBarra" Opacity="0.65" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0" />
                             </StackPanel>
                         </Border>
@@ -143,7 +155,7 @@
                                 <CheckBox x:Name="ChkIniciarDicas" Content="Dicas, atalhos e apps sugeridos" Margin="0,6,0,0" />
 
                                 <TextBlock Style="{StaticResource Rotulo}" Text="Visual do Iniciar (usa o Windhawk)" Margin="0,16,0,6" />
-                                <ComboBox x:Name="CmbIniciar" MinWidth="320" HorizontalAlignment="Left" />
+                                <ListBox x:Name="CmbIniciar" Height="200" SelectionChanged="VisualIniciar_Changed" />
                                 <TextBlock x:Name="TxtIniciar" Opacity="0.65" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0" />
                             </StackPanel>
                         </Border>
@@ -199,16 +211,21 @@
             <TabItem Header="Ícones de pastas">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,10,0">
                     <StackPanel>
-                        <TextBlock Style="{StaticResource Secao}" Text="1. Escolha a pasta" />
+                        <TextBlock Style="{StaticResource Secao}" Text="1. Escolha as pastas" />
                         <Border Style="{StaticResource Cartao}">
-                            <StackPanel Orientation="Horizontal">
-                                <Button Content="Escolher pasta..." Click="EscolherPasta_Click" />
-                                <TextBlock x:Name="TxtPasta" Text="Nenhuma pasta escolhida" Opacity="0.7" Margin="14,0,0,0"
-                                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="560" />
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Content="📁  Escolher pastas..." Padding="18,9" FontSize="15" Click="EscolherPasta_Click"
+                                            Style="{DynamicResource AccentButtonStyle}" />
+                                    <TextBlock x:Name="TxtPasta" Text="Nenhuma pasta escolhida" Opacity="0.75" Margin="16,0,0,0"
+                                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="520" />
+                                </StackPanel>
+                                <TextBlock Text="Pode escolher várias de uma vez (segure Ctrl). O botão Aplicar lá embaixo também coloca o ícone. Atalhos:" Opacity="0.6" FontSize="12" Margin="0,10,0,6" />
+                                <WrapPanel x:Name="PainelAtalhos" />
                             </StackPanel>
                         </Border>
 
-                        <TextBlock Style="{StaticResource Secao}" Text="2. Escolha a cor e o símbolo" />
+                        <TextBlock Style="{StaticResource Secao}" Text="2. Monte o ícone" />
                         <Border Style="{StaticResource Cartao}">
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -216,7 +233,14 @@
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <StackPanel>
-                                    <TextBlock Style="{StaticResource Rotulo}" Text="Cor da pasta" />
+                                    <TextBlock Style="{StaticResource Rotulo}" Text="Estilo" />
+                                    <WrapPanel>
+                                        <RadioButton x:Name="RbEstiloModerna" GroupName="Estilo" Content="Moderna" Margin="0,0,20,0" IsChecked="True" Checked="OpcaoIcone_Changed" />
+                                        <RadioButton x:Name="RbEstiloSuave" GroupName="Estilo" Content="Suave (tons claros)" Margin="0,0,20,0" Checked="OpcaoIcone_Changed" />
+                                        <RadioButton x:Name="RbEstiloPlana" GroupName="Estilo" Content="Plana (minimalista)" Checked="OpcaoIcone_Changed" />
+                                    </WrapPanel>
+
+                                    <TextBlock Style="{StaticResource Rotulo}" Text="Cor da pasta" Margin="0,14,0,6" />
                                     <ItemsControl x:Name="LstCoresPasta">
                                         <ItemsControl.ItemsPanel>
                                             <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
@@ -243,9 +267,33 @@
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
+                                    <Grid Margin="0,8,0,0" MaxWidth="520" HorizontalAlignment="Left">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition /><RowDefinition />
+                                        </Grid.RowDefinitions>
+                                        <TextBlock Text="Cor livre" Opacity="0.75" VerticalAlignment="Center" Margin="0,0,12,0" />
+                                        <Border Grid.Column="1" CornerRadius="5" Height="10" VerticalAlignment="Center" Margin="8,0">
+                                            <Border.Background>
+                                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                    <GradientStop Color="#E54848" Offset="0" /><GradientStop Color="#E5D048" Offset="0.17" />
+                                                    <GradientStop Color="#58E548" Offset="0.33" /><GradientStop Color="#48E5D8" Offset="0.5" />
+                                                    <GradientStop Color="#4858E5" Offset="0.67" /><GradientStop Color="#D048E5" Offset="0.83" />
+                                                    <GradientStop Color="#E54848" Offset="1" />
+                                                </LinearGradientBrush>
+                                            </Border.Background>
+                                        </Border>
+                                        <Slider x:Name="SldTom" Grid.Column="1" Minimum="0" Maximum="360" Width="300" ValueChanged="CorLivre_Changed" />
+                                        <TextBlock Grid.Row="1" Text="Claridade" Opacity="0.75" VerticalAlignment="Center" Margin="0,6,12,0" />
+                                        <Slider x:Name="SldClaridade" Grid.Row="1" Grid.Column="1" Minimum="0.25" Maximum="0.85" Value="0.58"
+                                                Width="300" Margin="0,6,0,0" ValueChanged="CorLivre_Changed" />
+                                    </Grid>
 
-                                    <TextBlock Style="{StaticResource Rotulo}" Text="Símbolo" Margin="0,12,0,6" />
-                                    <ListBox x:Name="LstSimbolos" SelectionChanged="Simbolo_Changed"
+                                    <TextBlock Style="{StaticResource Rotulo}" Text="Símbolo" Margin="0,14,0,6" />
+                                    <ListBox x:Name="LstSimbolos" SelectionChanged="Simbolo_Changed" MaxHeight="250"
                                              ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                                         <ListBox.ItemsPanel>
                                             <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
@@ -261,20 +309,45 @@
                                             </DataTemplate>
                                         </ListBox.ItemTemplate>
                                     </ListBox>
+
+                                    <TextBlock Style="{StaticResource Rotulo}" Text="Cor do símbolo" Margin="0,14,0,6" />
+                                    <WrapPanel>
+                                        <RadioButton x:Name="RbTintAuto" GroupName="Tint" Content="Automática" Margin="0,0,20,0" IsChecked="True" Checked="OpcaoIcone_Changed" />
+                                        <RadioButton x:Name="RbTintBranca" GroupName="Tint" Content="Branca" Margin="0,0,20,0" Checked="OpcaoIcone_Changed" />
+                                        <RadioButton x:Name="RbTintEscura" GroupName="Tint" Content="Escura" Margin="0,0,20,0" Checked="OpcaoIcone_Changed" />
+                                        <RadioButton x:Name="RbTintCor" GroupName="Tint" Content="Tom da pasta" Checked="OpcaoIcone_Changed" />
+                                    </WrapPanel>
                                 </StackPanel>
 
-                                <StackPanel Grid.Column="1" Margin="20,0,0,0" VerticalAlignment="Top">
+                                <StackPanel Grid.Column="1" Margin="24,0,0,0" VerticalAlignment="Top" Width="200">
                                     <TextBlock Style="{StaticResource Rotulo}" Text="Prévia" HorizontalAlignment="Center" />
-                                    <Image x:Name="ImgPrevia" Width="128" Height="128" />
+                                    <Image x:Name="ImgPrevia" Width="160" Height="160" />
+                                    <TextBlock Text="Como fica no Explorador:" Opacity="0.6" FontSize="11" Margin="0,12,0,4" HorizontalAlignment="Center" />
+                                    <UniformGrid Columns="2">
+                                        <Border Background="#F3F3F3" CornerRadius="8" Margin="0,0,4,0" Padding="8">
+                                            <StackPanel>
+                                                <Image x:Name="ImgPreviaClaro" Width="48" Height="48" />
+                                                <TextBlock x:Name="TxtPreviaClaro" Text="Minha pasta" Foreground="#202020" FontSize="11"
+                                                           TextAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,4,0,0" />
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Background="#1C1C1C" CornerRadius="8" Margin="4,0,0,0" Padding="8">
+                                            <StackPanel>
+                                                <Image x:Name="ImgPreviaEscuro" Width="48" Height="48" />
+                                                <TextBlock x:Name="TxtPreviaEscuro" Text="Minha pasta" Foreground="#F0F0F0" FontSize="11"
+                                                           TextAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,4,0,0" />
+                                            </StackPanel>
+                                        </Border>
+                                    </UniformGrid>
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,10,0,0">
-                                        <Image x:Name="ImgPrevia48" Width="48" Height="48" Margin="0,0,10,0" />
-                                        <Image x:Name="ImgPrevia24" Width="24" Height="24" VerticalAlignment="Bottom" />
+                                        <Image x:Name="ImgPrevia24" Width="24" Height="24" Margin="0,0,8,0" />
+                                        <Image x:Name="ImgPrevia16" Width="16" Height="16" VerticalAlignment="Center" />
                                     </StackPanel>
                                 </StackPanel>
                             </Grid>
                         </Border>
 
-                        <Button Content="3. Colocar o ícone na pasta" Margin="0,14,0,0" Padding="16,6" HorizontalAlignment="Left"
+                        <Button x:Name="BtnColocar" Content="3. Colocar o ícone" Margin="0,14,0,0" Padding="20,9" FontSize="15" HorizontalAlignment="Left"
                                 Click="ColocarIcone_Click" Style="{DynamicResource AccentButtonStyle}" />
 
                         <TextBlock Style="{StaticResource Secao}" Text="Pastas com ícone do Aurora" />

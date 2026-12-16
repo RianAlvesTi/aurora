@@ -13,6 +13,12 @@ public partial class App : Application
             Shutdown(Core.Windhawk.ApplyElevated(e.Args.Skip(1)));
             return;
         }
+        // Ajudante temporário do "Testar ao vivo" (também com permissão de administrador).
+        if (e.Args.Length == 2 && e.Args[0] == "--windhawk-previa")
+        {
+            Shutdown(Core.WindhawkPreview.RunHelper(e.Args[1]));
+            return;
+        }
         new MainWindow().Show();
     }
 }
