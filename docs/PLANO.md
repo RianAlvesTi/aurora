@@ -29,8 +29,29 @@
 - Barra "vidro/Dock" pelo Windhawk (se instalado)
 - Botão **Desfazer tudo**
 
-## Próximas versões
-- Cursor, ícones de pastas e atalhos, ajustes do Menu Iniciar, papel de parede animado (que pausa durante jogos)
+## Versão 0.2 (feita em 15/12/2026)
+- Painel em abas: Visual, Barra e Iniciar, Cursor, Ícones de pastas
+- Cursores: conjuntos da pasta Documents\ICONS\cursors (lê o arquivo .crs), tamanho, prévia
+- Menu Iniciar: organização, recentes, dicas (oficial) + visual pelo "Windows 11 Start Menu Styler"
+- Ícones de pastas (oficial, com "Tirar ícone"), usando os .ico de Documents\ICONS
+- Lista completa de visuais das extensões do Windhawk (54 da barra), com ★ nos de estilo limpo
+- Widgets: o Windows protege essa opção (UCPD); o Aurora abre a tela de Configurações
+- Medido: painel aberto ~160 MB / ~115 MB privada; 0% de processador parado; fechado = 0
+
+## Versão 0.3 (próxima): "Ajudante Aurora", um programa pequeno sempre ligado
+- **Alternador de janelas (Alt+Tab) com estilos:** carrossel com profundidade, pilha 3D, grade.
+  Usa as miniaturas ao vivo oficiais do Windows (DWM thumbnails); escuta o Alt+Tab com o recurso
+  oficial de atalhos de teclado (sem entrar em outros programas). Pode ser desligado a qualquer hora.
+- **Papel de parede animado** que pausa sozinho com jogo ou janela em tela cheia.
+- Meta: menos de 30 MB e perto de 0% de processador parado.
+- Religar as animações oficiais de janelas (abrir, minimizar e maximizar) como opção.
+
+## Pedidos avaliados e não recomendados
+- **Janelas "gelatina" (wobbly):** exigiria colocar código dentro do programa que desenha todas as
+  janelas (dwm.exe). Se falhar, a tela pode ficar preta. Não fazer.
+
+## Depois
+- Deixar o painel mais leve quando aberto; cursor original do Aurora; temas salvos pelo usuário
 
 ## Não fazer
 - Trocar arquivos do sistema (ícones do sistema inteiro) e usar ExplorerPatcher
