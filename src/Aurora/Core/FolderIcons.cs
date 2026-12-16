@@ -125,8 +125,13 @@ public static class FolderIcons
         }
     }
 
-    public static List<string> RestoreAll() =>
-        Changes().Select(c => Restore(c.Folder)).OfType<string>().ToList();
+    public static List<string> RestoreAll()
+    {
+        var changes = Changes();
+        var problems = changes.Select(c => Restore(c.Folder)).OfType<string>().ToList();
+        if (changes.Count > 0) RefreshExplorerIcons();
+        return problems;
+    }
 
     static void Refresh(string folder)
     {
@@ -135,6 +140,28 @@ public static class FolderIcons
         SHChangeNotify(SHCNE_UPDATEITEM, SHCNF_PATHW, folder, null);
         SHChangeNotify(SHCNE_UPDATEDIR, SHCNF_PATHW, Path.GetDirectoryName(folder) ?? folder, null);
     }
+
+    /// <summary>
+    /// O Explorador guarda cópias antigas dos ícones e às vezes continua mostrando a pasta antiga.
+    /// Isto pede ao Windows para redesenhar todos os ícones (o mesmo que acontece ao trocar o tema).
+    /// </summary>
+    public static void RefreshExplorerIcons()
+    {
+        const int SHCNE_ASSOCCHANGED = 0x08000000;
+        const uint SHCNF_FLUSH = 0x1000;
+        SHChangeNotifyPtr(SHCNE_ASSOCCHANGED, SHCNF_FLUSH, IntPtr.Zero, IntPtr.Zero);
+        try
+        {
+            var tool = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "ie4uinit.exe");
+            if (File.Exists(tool))
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(tool, "-show")
+                    { UseShellExecute = false, CreateNoWindow = true })?.Dispose();
+        }
+        catch (Exception) { }
+    }
+
+    [DllImport("shell32.dll", EntryPoint = "SHChangeNotify")]
+    static extern void SHChangeNotifyPtr(int wEventId, uint uFlags, IntPtr dwItem1, IntPtr dwItem2);
 
     const uint FCSM_ICONFILE = 0x00000010;
     const uint FCS_FORCEWRITE = 0x00000002;

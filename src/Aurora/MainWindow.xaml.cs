@@ -335,6 +335,7 @@ public partial class MainWindow : Window
                 try { FolderIcons.SetIcon(p, icone); }
                 catch (Exception ex) { erros.Add($"{Path.GetFileName(p)} ({ex.Message})"); }
             }
+            FolderIcons.RefreshExplorerIcons();
             AtualizarPastasMudadas();
             var feitas = _pastas.Count - erros.Count;
             return (feitas > 0 ? $"{feitas} pasta(s) com ícone novo. " : "") +
@@ -347,6 +348,7 @@ public partial class MainWindow : Window
     {
         if (sender is not Button { Tag: string pasta }) return;
         var problema = FolderIcons.Restore(pasta);
+        FolderIcons.RefreshExplorerIcons();
         AtualizarPastasMudadas();
         Status(problema == null ? $"A pasta \"{Path.GetFileName(pasta)}\" voltou ao ícone de antes." : "Não deu: " + problema);
     }
