@@ -16,9 +16,6 @@ public sealed record ThemeItem(string Key, string Label)
     public override string ToString() => Label;
 }
 
-/// <summary>Um ícone da pasta ICONS, com a imagem para mostrar na lista.</summary>
-public sealed record IconItem(string Path, string Name, ImageSource? Image);
-
 public partial class MainWindow : Window
 {
     Snapshot _snapshot = null!;
@@ -26,6 +23,7 @@ public partial class MainWindow : Window
     Preset _preset = Presets.All[0];
     string? _imagem;
     string? _pasta;
+    Color _corPasta = IconMaker.Colors[0].Color;
 
     /// <summary>Visuais da barra que combinam com o estilo limpo/Mac (aparecem primeiro, com estrela).</summary>
     static readonly string[] SugeridosBarra =
@@ -206,23 +204,42 @@ public partial class MainWindow : Window
 
     void CarregarIcones()
     {
-        var icones = FolderIcons.ListIcons().Select(f =>
+        if (LstCoresPasta.ItemsSource == null)
         {
-            ImageSource? img = null;
-            try
+            LstCoresPasta.ItemsSource = IconMaker.Colors;
+            LstSimbolos.ItemsSource = IconMaker.Symbols;
+            LstSimbolos.SelectedIndex = 0;
+            // As bolinhas só existem quando a aba aparece pela primeira vez; aí marca a primeira cor.
+            LstCoresPasta.Loaded += (_, _) =>
             {
-                var dec = BitmapDecoder.Create(new Uri(f), BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
-                img = dec.Frames.OrderByDescending(fr => fr.PixelWidth).First();
-                img.Freeze();
-            }
-            catch (Exception) { }
-            return new IconItem(f, Path.GetFileNameWithoutExtension(f), img);
-        }).ToList();
-        LstIcones.ItemsSource = icones;
-        TxtIconesPasta.Text = icones.Count == 0
-            ? $"Nenhum ícone encontrado. Coloque arquivos .ico em {FolderIcons.UserFolder}."
-            : $"Ícones da pasta {FolderIcons.UserFolder}.";
+                if (LstCoresPasta.ItemContainerGenerator.ContainerFromIndex(0) is ContentPresenter cp
+                    && VisualTreeHelper.GetChildrenCount(cp) > 0 && VisualTreeHelper.GetChild(cp, 0) is RadioButton { IsChecked: not true } rb
+                    && _corPasta == IconMaker.Colors[0].Color)
+                    rb.IsChecked = true;
+            };
+        }
+        AtualizarPrevia();
         AtualizarPastasMudadas();
+    }
+
+    FolderSymbol SimboloEscolhido => LstSimbolos.SelectedItem as FolderSymbol ?? IconMaker.Symbols[0];
+
+    void AtualizarPrevia()
+    {
+        var s = SimboloEscolhido;
+        ImgPrevia.Source = IconMaker.Render(_corPasta, s.Glyph, 256);
+        ImgPrevia48.Source = IconMaker.Render(_corPasta, s.Glyph, 48);
+        ImgPrevia24.Source = IconMaker.Render(_corPasta, s.Glyph, 24);
+    }
+
+    void CorPasta_Checked(object sender, RoutedEventArgs e)
+    {
+        if (sender is RadioButton { Tag: FolderColor c }) { _corPasta = c.Color; AtualizarPrevia(); }
+    }
+
+    void Simbolo_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (ImgPrevia != null) AtualizarPrevia();
     }
 
     void AtualizarPastasMudadas()
@@ -245,12 +262,12 @@ public partial class MainWindow : Window
     void ColocarIcone_Click(object sender, RoutedEventArgs e)
     {
         if (_pasta == null) { Status("Primeiro escolha a pasta (passo 1)."); return; }
-        if (LstIcones.SelectedItem is not IconItem icone) { Status("Agora escolha um ícone (passo 2)."); return; }
         try
         {
-            FolderIcons.SetIcon(_pasta, icone.Path);
+            var icone = IconMaker.Save(_corPasta, SimboloEscolhido);
+            FolderIcons.SetIcon(_pasta, icone);
             AtualizarPastasMudadas();
-            Status($"Pronto! A pasta \"{Path.GetFileName(_pasta)}\" ganhou o ícone \"{icone.Name}\". " +
+            Status($"Pronto! A pasta \"{Path.GetFileName(_pasta)}\" ganhou o ícone novo. " +
                    "Se não aparecer na hora, aperte F5 no Explorador de Arquivos.");
         }
         catch (Exception ex) { Status("Não deu para colocar o ícone: " + ex.Message); }

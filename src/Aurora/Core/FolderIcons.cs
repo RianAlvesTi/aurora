@@ -25,15 +25,6 @@ public static class FolderIcons
     static string IconStore => Path.Combine(Snapshot.DataDir, "icones");
     static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
 
-    /// <summary>Pasta onde o Aurora procura ícones (.ico).</summary>
-    public static string UserFolder { get; } = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "ICONS");
-
-    public static List<string> ListIcons() =>
-        Directory.Exists(UserFolder)
-            ? Directory.GetFiles(UserFolder, "*.ico", SearchOption.AllDirectories).Order().ToList()
-            : [];
-
     public static List<FolderIconChange> Changes()
     {
         if (!File.Exists(LogPath)) return [];
@@ -83,7 +74,7 @@ public static class FolderIcons
             });
         }
 
-        // Copia o ícone para a pasta do Aurora: se a pasta ICONS mudar de lugar, o ícone continua.
+        // O ícone fica guardado na pasta do Aurora, para não sumir se o arquivo de origem mudar de lugar.
         Directory.CreateDirectory(IconStore);
         var copy = Path.Combine(IconStore, Path.GetFileName(icon));
         if (!copy.Equals(icon, StringComparison.OrdinalIgnoreCase)) File.Copy(icon, copy, true);
