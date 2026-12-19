@@ -68,6 +68,9 @@
 - [feito] Alt+Tab: estilos Círculo (mouse vai para o meio, aponta para escolher) e Círculo central (a escolhida vai
   para o meio). Fundo do Alt+Tab: Escuro, Fosco, Desfocado, Transparente, Cor de destaque (AltTabFundo).
 - [feito] Aurora no tom da cor de destaque (faixas e céu) e troca sozinha quando a cor do Windows muda.
+- [feito] Tema "Aurora Boreal" para a barra e temas do Aurora para o Menu Iniciar (Temas\Iniciar: Vidro, Boreal,
+  Faixa), por cima do visual TranslucentStartMenu da extensão. A pessoa achou o papel animado pouco útil: fica como
+  opção, mas não é prioridade.
 - [feito] Ícone próprio do Aurora (docs/icone.png; desenhado por scripts/icone/desenhar-icone.py).
 - [corrigido] "Instalar com 1 clique" travava para sempre (o download esperava a tela do Aurora, parada esperando ele).
 - Meta: menos de 30 MB e perto de 0% de processador parado.

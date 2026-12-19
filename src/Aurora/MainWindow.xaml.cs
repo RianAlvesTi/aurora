@@ -332,7 +332,7 @@ public partial class MainWindow : Window
         var pronto = Windhawk.IsInstalled && Windhawk.ModInstalled(mod);
         combo.IsEnabled = pronto;
         var itens = new List<ThemeItem> { new("", "Normal do Windows") };
-        var doAurora = pronto && mod == Windhawk.TaskbarMod ? AuroraThemes.List() : [];
+        var doAurora = pronto ? AuroraThemes.List(mod) : [];
         itens.AddRange(doAurora.Select(t => new ThemeItem(t.Key, $"✦ {t.Nome}  ·  {t.Descricao}")));
         var temas = pronto ? Windhawk.ListThemes(mod).Where(t => t.Key != "").ToList() : [];
         itens.AddRange(temas.Where(t => sugeridos.Contains(t.Key)).Select(t => new ThemeItem(t.Key, "★ " + t.Label)));

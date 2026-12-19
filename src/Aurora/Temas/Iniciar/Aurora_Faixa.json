@@ -1,0 +1,17 @@
+{
+  "nome": "Aurora Faixa",
+  "descricao": "Vidro escuro com uma linha de luz no alto, nas cores da aurora. Combina com a barra Aurora Faixa.",
+  "base": "TranslucentStartMenu",
+  "constantes": [
+    "CommonBgBrush=<WindhawkBlur BlurAmount=\"30\" TintColor=\"#C00E0F16\" FallbackColor=\"#FF0E0F16\" />"
+  ],
+  "estilos": [
+    {
+      "alvo": "Border#AcrylicBorder",
+      "estilos": [
+        "BorderThickness=0,3,0,0",
+        "BorderBrush:=<LinearGradientBrush StartPoint=\"0,0.5\" EndPoint=\"1,0.5\" Opacity=\"1\"><GradientStop Color=\"#FF34D3B0\" Offset=\"0\" /><GradientStop Color=\"{ThemeResource SystemAccentColorLight2}\" Offset=\"0.5\" /><GradientStop Color=\"#FFC86BE0\" Offset=\"1\" /></LinearGradientBrush>"
+      ]
+    }
+  ]
+}

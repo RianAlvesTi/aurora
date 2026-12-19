@@ -5,9 +5,10 @@ using Microsoft.Win32;
 namespace Aurora.Core;
 
 /// <summary>
-/// Temas próprios do Aurora para a barra (pasta Temas\Barra, um .json por tema).
-/// Por baixo continua sendo a extensão "Windows 11 Taskbar Styler" do Windhawk que desenha:
-/// o tema só escolhe um visual base dela e acrescenta estilos. Para quem quiser criar um, ver Temas\Barra\LEIA-ME.md.
+/// Temas próprios do Aurora para a barra (pasta Temas\Barra) e para o Menu Iniciar (pasta Temas\Iniciar),
+/// um .json por tema. Por baixo continuam sendo as extensões "Windows 11 Taskbar Styler" e "Windows 11 Start
+/// Menu Styler" do Windhawk que desenham: o tema só escolhe um visual base delas e acrescenta estilos.
+/// Para quem quiser criar um, ver o LEIA-ME.md de cada pasta.
 /// </summary>
 public static class AuroraThemes
 {
@@ -15,7 +16,8 @@ public static class AuroraThemes
     /// <summary>Valor gravado nas configurações da extensão para lembrar qual tema do Aurora está ligado.</summary>
     public const string Marker = "auroraTema";
 
-    static string Folder => Path.Combine(AppContext.BaseDirectory, "Temas", "Barra");
+    static string Folder(string mod) =>
+        Path.Combine(AppContext.BaseDirectory, "Temas", mod == Windhawk.StartMod ? "Iniciar" : "Barra");
 
     public sealed record Rule(string Alvo, string[] Estilos);
 
@@ -35,20 +37,20 @@ public static class AuroraThemes
     public static bool IsAurora(string key) =>
         key.StartsWith(Prefix) && key.Length <= 60 && key.All(c => char.IsAsciiLetterOrDigit(c) || c == '_');
 
-    public static List<Theme> List()
+    public static List<Theme> List(string mod)
     {
-        if (!Directory.Exists(Folder)) return [];
-        return Directory.EnumerateFiles(Folder, Prefix + "*.json")
-            .Select(f => Load(Path.GetFileNameWithoutExtension(f)))
+        if (!Directory.Exists(Folder(mod))) return [];
+        return Directory.EnumerateFiles(Folder(mod), Prefix + "*.json")
+            .Select(f => Load(mod, Path.GetFileNameWithoutExtension(f)))
             .OfType<Theme>()
             .OrderBy(t => t.Nome)
             .ToList();
     }
 
-    public static Theme? Load(string key)
+    public static Theme? Load(string mod, string key)
     {
         if (!IsAurora(key)) return null;
-        var file = Path.Combine(Folder, key + ".json");
+        var file = Path.Combine(Folder(mod), key + ".json");
         if (!File.Exists(file)) return null;
         try
         {
@@ -87,7 +89,7 @@ public static class AuroraThemes
             for (int j = 0; j < styles.Length; j++)
                 settings.SetValue($"controlStyles[{i}].styles[{j}]", styles[j] ?? "", RegistryValueKind.String);
         }
-        settings.SetValue(ClickThrough, t.ClicarAtraves ? 1 : 0, RegistryValueKind.DWord);
+        if (mod == Windhawk.TaskbarMod) settings.SetValue(ClickThrough, t.ClicarAtraves ? 1 : 0, RegistryValueKind.DWord);
         settings.SetValue("theme", t.Base, RegistryValueKind.String);
         settings.SetValue(Marker, t.Key, RegistryValueKind.String);
     }
@@ -116,7 +118,7 @@ public static class AuroraThemes
             WriteList(settings, "themeResourceVariables", null);
             settings.SetValue("controlStyles[0].target", "", RegistryValueKind.String);
             settings.SetValue("controlStyles[0].styles[0]", "", RegistryValueKind.String);
-            settings.SetValue(ClickThrough, 0, RegistryValueKind.DWord);
+            if (mod == Windhawk.TaskbarMod) settings.SetValue(ClickThrough, 0, RegistryValueKind.DWord);
         }
         settings.DeleteValue(Marker, false);
         try { File.Delete(file); } catch (Exception) { }

@@ -105,7 +105,7 @@ public static class Windhawk
 
     /// <summary>
     /// Roda só no modo com permissão de administrador. Grava o nome de um visual nas duas extensões
-    /// conhecidas. Um tema do Aurora (só na barra) também grava os estilos dele, lidos da pasta Temas\Barra.
+    /// conhecidas. Um tema do Aurora também grava os estilos dele, lidos da pasta Temas\Barra ou Temas\Iniciar.
     /// </summary>
     public static int ApplyElevated(IEnumerable<string> args)
     {
@@ -120,7 +120,7 @@ public static class Windhawk
                 if (mod == null || settings == null) return 3;
                 if (AuroraThemes.IsAurora(parts[1]))
                 {
-                    if (parts[0] != TaskbarMod || AuroraThemes.Load(parts[1]) is not { } aurora) return 4;
+                    if (AuroraThemes.Load(parts[0], parts[1]) is not { } aurora) return 4;
                     AuroraThemes.Write(settings, parts[0], aurora);
                 }
                 else
