@@ -15,7 +15,7 @@ sealed unsafe class Troca
     const uint MsgOpen = WM_APP + 1, MsgStep = WM_APP + 2, MsgCommit = WM_APP + 3, MsgCancel = WM_APP + 4;
     /// <summary>O painel avisa que mudou o que está ligado (Alt+Tab, papel animado, velocidade).</summary>
     const uint MsgReload = WM_APP + 20;
-    const nint TimerAnim = 1, TimerDemo = 2, TimerPapel = 3, TimerCor = 4;
+    const nint TimerAnim = 1, TimerDemo = 2, TimerPapel = 3, TimerCor = 4, TimerHorario = 5;
     readonly uint _msgTaskbarCreated = RegisterWindowMessageW("TaskbarCreated");
     const int FrameMs = 12;
 
@@ -68,6 +68,8 @@ sealed unsafe class Troca
     /// <summary>Teste do papel animado por alguns segundos (só para testes).</summary>
     public int PapelTeste { get; init; }
     readonly Papel _papel = new();
+    readonly Horario _horario = new();
+    readonly Busca _busca = new();
     int _demoSteps;
 
     public Troca()
@@ -170,6 +172,7 @@ sealed unsafe class Troca
                 if (w == TimerAnim) Tick();
                 else if (w == TimerPapel) _papel.Check();
                 else if (w == TimerCor) { KillTimer(h, TimerCor); _papel.Reload(); }
+                else if (w == TimerHorario) _horario.Conferir();
                 else if (w == TimerDemo && PapelTeste > 0) DestroyWindow(h);
                 else if (w == TimerDemo)
                 {
@@ -205,9 +208,13 @@ sealed unsafe class Troca
                 return 0;
             case MsgReload:
                 if (!AplicarPreferencias()) DestroyWindow(h);
-                else _papel.Reload();
+                else { _papel.Reload(); _horario.Recarregar(); }
                 return 0;
-            case WM_DESTROY: _papel.Stop(); PostQuitMessage(0); return 0;
+            case 0x001E: // WM_TIMECHANGE: o relógio do Windows mudou
+            case 0x0218: // WM_POWERBROADCAST: o PC voltou da suspensão
+                _horario.Conferir();
+                break;
+            case WM_DESTROY: _papel.Stop(); _busca.Desligar(); PostQuitMessage(0); return 0;
         }
         return DefWindowProcW(h, m, w, l);
     }
@@ -824,10 +831,15 @@ sealed unsafe class Troca
 
         if (altTab && _hook == 0) _hook = SetWindowsHookExW(WH_KEYBOARD_LL, _hookProc, GetModuleHandleW(0), 0);
         if (!altTab && _hook != 0) { UnhookWindowsHookEx(_hook); _hook = 0; }
+        bool busca = LerLigado("Busca", padrao: false);
+        if (busca) _busca.Ligar(); else _busca.Desligar();
+        bool horario = Horario.Ligado;
+        if (horario) { _horario.Conferir(); SetTimer(_hwnd, TimerHorario, 60_000, 0); }
+        else KillTimer(_hwnd, TimerHorario);
         _papelLigado = papel;
         if (papel) { _papel.Start(); SetTimer(_hwnd, TimerPapel, 2000, 0); }
         else { KillTimer(_hwnd, TimerPapel); _papel.Stop(); }
-        return altTab || papel;
+        return altTab || papel || horario || busca;
     }
 
     static bool LerLigado(string nome, bool padrao) =>

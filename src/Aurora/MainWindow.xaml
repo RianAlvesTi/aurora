@@ -39,16 +39,50 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <TextBlock Text="Clicar num visual só preenche as opções. Nada muda até você clicar em Aplicar."
-                                   Opacity="0.6" FontSize="12" Margin="0,6,0,0" />
+                        <DockPanel Margin="0,8,0,0">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <Button Content="Salvar meu visual..." Click="SalvarVisual_Click" />
+                                <Button Content="Abrir visual..." Click="AbrirVisual_Click" Margin="8,0,0,0" />
+                            </StackPanel>
+                            <TextBlock TextWrapping="Wrap" Opacity="0.6" FontSize="12" VerticalAlignment="Center" Margin="0,0,12,0"
+                                       Text="Clicar num visual preenche tudo: cores, papel de parede, barra, Iniciar e Alt+Tab. Nada muda até você clicar em Aplicar. &quot;Salvar meu visual&quot; cria um arquivo .aurora para guardar ou mandar para um amigo." />
+                        </DockPanel>
 
                         <TextBlock Style="{StaticResource Secao}" Text="Cores" />
                         <Border Style="{StaticResource Cartao}">
-                            <StackPanel>
+                            <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="1" Margin="20,0,0,0">
+                                <TextBlock Style="{StaticResource Rotulo}" Text="Prévia (antes de aplicar)" />
+                                <Border CornerRadius="10" ClipToBounds="True" Width="360" Height="214">
+                                    <Canvas x:Name="PreviaVisual" Width="360" Height="214" ClipToBounds="True" />
+                                </Border>
+                                <TextBlock x:Name="TxtPreviaVisual" Opacity="0.6" FontSize="12" Margin="0,6,0,0" Width="360" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="0">
                                 <TextBlock Style="{StaticResource Rotulo}" Text="Tema" />
                                 <StackPanel Orientation="Horizontal">
                                     <RadioButton x:Name="RbClaro" GroupName="Tema" Content="Claro" Margin="0,0,24,0" Checked="Tema_Changed" />
                                     <RadioButton x:Name="RbEscuro" GroupName="Tema" Content="Escuro" Checked="Tema_Changed" />
+                                </StackPanel>
+                                <CheckBox x:Name="ChkTemaAuto" Content="Trocar sozinho: claro de dia, escuro de noite" Margin="0,10,0,0"
+                                          Checked="TemaAuto_Ligar" Unchecked="TemaAuto_Desligar" />
+                                <StackPanel x:Name="PainelTemaAuto" Margin="28,8,0,0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="Claro às" VerticalAlignment="Center" />
+                                        <ComboBox x:Name="CmbClaroAs" Width="96" Margin="8,0,22,0" SelectionChanged="HorarioTema_Changed" />
+                                        <TextBlock Text="Escuro às" VerticalAlignment="Center" />
+                                        <ComboBox x:Name="CmbEscuroAs" Width="96" Margin="8,0,0,0" SelectionChanged="HorarioTema_Changed" />
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                        <Button Content="Imagem do dia..." Click="PapelDia_Click" />
+                                        <Button Content="Imagem da noite..." Click="PapelNoite_Click" Margin="8,0,0,0" />
+                                        <Button Content="Sem troca de imagem" Click="SemPapeisTema_Click" Margin="8,0,0,0" />
+                                    </StackPanel>
+                                    <TextBlock x:Name="TxtTemaAuto" TextWrapping="Wrap" Opacity="0.6" FontSize="12" Margin="0,6,0,0" />
                                 </StackPanel>
 
                                 <TextBlock Style="{StaticResource Rotulo}" Text="Cor de destaque" Margin="0,14,0,6" />
@@ -84,6 +118,7 @@
                                 <CheckBox x:Name="ChkSombras" Content="Sombras nas janelas" Margin="0,6,0,0" />
                                 <CheckBox x:Name="ChkCorNaBarra" Content="Usar a cor de destaque na barra de tarefas e no Iniciar (só no tema escuro)" Margin="0,6,0,0" />
                             </StackPanel>
+                            </Grid>
                         </Border>
 
                         <TextBlock Style="{StaticResource Secao}" Text="Papel de parede" />
@@ -97,6 +132,17 @@
                                     <Button Content="Escolher..." Margin="12,0,0,0" Click="EscolherImagem_Click" />
                                 </StackPanel>
                                 <TextBlock x:Name="TxtImagem" Opacity="0.6" FontSize="12" Margin="0,4,0,0" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Style="{StaticResource Secao}" Text="Área de Trabalho" />
+                        <Border Style="{StaticResource Cartao}" Margin="0,0,0,8">
+                            <StackPanel>
+                                <CheckBox x:Name="ChkSemSeta" Content="Tirar a setinha dos ícones de atalho" />
+                                <CheckBox x:Name="ChkMenuCompleto" Content="Menu completo no botão direito (sem o &quot;Mostrar mais opções&quot;)" Margin="0,6,0,0" />
+                                <CheckBox x:Name="ChkEsconderIcones" Content="Esconder os ícones da Área de Trabalho (fica só o papel de parede)" Margin="0,6,0,0" />
+                                <TextBlock TextWrapping="Wrap" Opacity="0.6" FontSize="12" Margin="0,8,0,0"
+                                           Text="A setinha pede permissão do Windows. A setinha e o menu só aparecem depois que o Explorador reinicia: o Aurora pergunta antes de reiniciar (a barra pisca e as janelas de pastas fecham)." />
                             </StackPanel>
                         </Border>
 
@@ -187,7 +233,8 @@
                                 <CheckBox x:Name="ChkIniciarDicas" Content="Dicas, atalhos e apps sugeridos" Margin="0,6,0,0" />
 
                                 <TextBlock Style="{StaticResource Rotulo}" Text="Visual do Iniciar (usa o Windhawk)" Margin="0,16,0,6" />
-                                <ListBox x:Name="CmbIniciar" Height="200" SelectionChanged="VisualIniciar_Changed" />
+                                <ListBox x:Name="CmbIniciar" Height="230" SelectionChanged="VisualIniciar_Changed" />
+                                <CheckBox x:Name="ChkTodosIniciar" Content="Mostrar todos os visuais da extensão" Margin="0,8,0,0" Click="TodosIniciar_Click" />
                                 <TextBlock x:Name="TxtIniciar" Opacity="0.65" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0" />
                             </StackPanel>
                         </Border>
@@ -285,6 +332,63 @@
             </TabItem>
 
             <!-- ===================== ÍCONES DE PASTAS ===================== -->
+            <TabItem Header="Busca rápida">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,10,0">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Secao}" Text="Busca rápida (Alt+Espaço)" />
+                        <Border Style="{StaticResource Cartao}">
+                            <StackPanel>
+                                <CheckBox x:Name="ChkBusca" FontSize="15" Content="Ligar a busca rápida" Checked="Busca_Ligar" Unchecked="Busca_Desligar" />
+                                <TextBlock TextWrapping="Wrap" Opacity="0.8" Margin="0,8,0,0"
+                                           Text="Aperte Alt+Espaço em qualquer lugar e comece a digitar: aparece uma caixinha no meio da tela que acha seus aplicativos (inclusive os da Loja), as configurações do Windows, suas pastas e os arquivos da Área de Trabalho, Documentos e Downloads. Também faz contas: digite 15*4 ou 20% de 150." />
+                                <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                                    <Button x:Name="BtnVerBusca" Content="Ver como fica" Click="VerBusca_Click" Padding="16,6" />
+                                    <TextBlock Text="Abre a busca por uns segundos (pode digitar para testar)." Opacity="0.6" FontSize="12" VerticalAlignment="Center" Margin="12,0,0,0" />
+                                </StackPanel>
+                                <TextBlock x:Name="TxtBusca" TextWrapping="Wrap" Opacity="0.6" FontSize="12" Margin="0,10,0,0" />
+                            </StackPanel>
+                        </Border>
+                        <TextBlock Style="{StaticResource Secao}" Text="Enquanto ela está aberta" />
+                        <Border Style="{StaticResource Cartao}">
+                            <TextBlock TextWrapping="Wrap" LineHeight="22" Opacity="0.85"
+                                       Text="↑ ↓ ou Tab: escolhe  •  Enter: abre (numa conta, copia o resultado)  •  Esc ou clicar fora: fecha  •  Ctrl+V: cola  •  Os que você mais abre aparecem primeiro. Nada do que você digita é guardado ou enviado para a internet." />
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="Sons">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,10,0">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Secao}" Text="Sons do Aurora" />
+                        <Border Style="{StaticResource Cartao}">
+                            <StackPanel>
+                                <TextBlock TextWrapping="Wrap" Opacity="0.8"
+                                           Text="Sinos suaves feitos para o Aurora, no lugar dos sons de notificação, aviso, erro e aparelhos do Windows. Clique em Ouvir para escutar antes." />
+                                <ItemsControl x:Name="ListaSons" Margin="0,12,0,0">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <DockPanel Margin="0,0,24,8">
+                                                <Button DockPanel.Dock="Right" Content="▶ Ouvir" Tag="{Binding}" Click="OuvirSom_Click" Padding="12,4" />
+                                                <TextBlock Text="{Binding Nome}" VerticalAlignment="Center" />
+                                            </DockPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                    <Button x:Name="BtnUsarSons" Content="Usar os sons do Aurora" Style="{DynamicResource AccentButtonStyle}" Padding="16,6" Click="UsarSons_Click" />
+                                    <Button x:Name="BtnVoltarSons" Content="Voltar aos sons de antes" Padding="16,6" Margin="10,0,0,0" Click="VoltarSons_Click" />
+                                </StackPanel>
+                                <TextBlock x:Name="TxtSons" Opacity="0.6" FontSize="12" Margin="0,8,0,0" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
             <TabItem Header="Ícones de pastas">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,10,0">
                     <StackPanel>

@@ -7,7 +7,7 @@ namespace Aurora.Core;
 
 /// <summary>
 /// O ajudante do Aurora (AuroraAjudante.exe, na mesma pasta): um programa pequeno que fica ligado só
-/// quando alguma parte dele está em uso, o Alt+Tab e/ou o papel de parede animado.
+/// quando alguma parte dele está em uso: o Alt+Tab, o papel de parede animado e/ou o tema claro/escuro por horário.
 /// Ligado = abre junto com o Windows (entrada "Aurora" em Inicializar do usuário).
 /// As escolhas ficam em HKCU\Software\Aurora e o ajudante relê quando o painel avisa.
 /// </summary>
@@ -25,6 +25,8 @@ public static class Ajudante
 
     public static bool AltTabOn => Flag("AltTab") ?? HasRun(OldRunName) || HasRun(RunName);
     public static bool PapelOn => Flag("PapelAnimado") ?? false;
+    public static bool TemaOn => Flag("TemaAuto") ?? false;
+    public static bool BuscaOn => Flag("Busca") ?? false;
 
     public static string? GetText(string name)
     {
@@ -39,20 +41,22 @@ public static class Ajudante
     }
 
     /// <summary>Liga ou desliga uma parte e deixa o ajudante do jeito certo. Devolve um texto se algo falhou.</summary>
-    public static string? Set(bool? altTab = null, bool? papel = null)
+    public static string? Set(bool? altTab = null, bool? papel = null, bool? tema = null, bool? busca = null)
     {
         try
         {
-            bool a = altTab ?? AltTabOn, p = papel ?? PapelOn;
+            bool a = altTab ?? AltTabOn, p = papel ?? PapelOn, t = tema ?? TemaOn, b = busca ?? BuscaOn;
             using (var k = Registry.CurrentUser.CreateSubKey(ConfigKey))
             {
                 k.SetValue("AltTab", a ? 1 : 0, RegistryValueKind.DWord);
                 k.SetValue("PapelAnimado", p ? 1 : 0, RegistryValueKind.DWord);
+                k.SetValue("TemaAuto", t ? 1 : 0, RegistryValueKind.DWord);
+                k.SetValue("Busca", b ? 1 : 0, RegistryValueKind.DWord);
             }
             using (var run = Registry.CurrentUser.CreateSubKey(RunKey))
             {
                 run.DeleteValue(OldRunName, false);
-                if (a || p) run.SetValue(RunName, $"\"{HelperPath}\"");
+                if (a || p || t || b) run.SetValue(RunName, $"\"{HelperPath}\"");
                 else run.DeleteValue(RunName, false);
             }
             Notify();
@@ -66,18 +70,19 @@ public static class Ajudante
     {
         var h = FindWindowW("AuroraAjudante", null);
         if (h != 0) PostMessageW(h, MsgReload, 0, 0);
-        else if ((AltTabOn || PapelOn) && Available)
+        else if ((AltTabOn || PapelOn || TemaOn || BuscaOn) && Available)
             Process.Start(new ProcessStartInfo(HelperPath) { UseShellExecute = false })?.Dispose();
     }
 
     /// <summary>Usado pelo "Desfazer tudo": desliga tudo e apaga as preferências do ajudante.</summary>
     public static string? RestoreOriginal()
     {
-        var problem = Set(false, false);
+        var problem = Set(false, false, false, false);
         try
         {
             using var k = Registry.CurrentUser.OpenSubKey(ConfigKey, true);
-            foreach (var n in new[] { "AltTab", "PapelAnimado", "AltTabEstilo", "AltTabFundo", "PapelVelocidade" }) k?.DeleteValue(n, false);
+            foreach (var n in new[] { "AltTab", "PapelAnimado", "AltTabEstilo", "AltTabFundo", "PapelVelocidade",
+                "TemaAuto", "TemaClaroAs", "TemaEscuroAs", "PapelDia", "PapelNoite", "Busca", "BuscaErro" }) k?.DeleteValue(n, false);
         }
         catch (Exception) { }
         return problem;
@@ -155,4 +160,69 @@ public static class PapelAnimado
 
     /// <summary>Quando a cor de destaque muda, o papel animado troca de cor junto.</summary>
     public static void Refresh() { if (Enabled) Ajudante.Notify(); }
+}
+
+/// <summary>"Claro de dia, escuro de noite" (parte do ajudante, que confere o horário a cada minuto).</summary>
+public static class TemaAuto
+{
+    public static bool Enabled => Ajudante.TemaOn;
+
+    static string Hora(string nome, string padrao) =>
+        Ajudante.GetText(nome) is { } v && TimeSpan.TryParse(v, out var t) && t >= TimeSpan.Zero && t < TimeSpan.FromDays(1)
+            ? $"{t.Hours:00}:{t.Minutes:00}" : padrao;
+
+    public static string ClaroAs
+    {
+        get => Hora("TemaClaroAs", "07:00");
+        set { Ajudante.SetText("TemaClaroAs", value); Ajudante.Notify(); }
+    }
+
+    public static string EscuroAs
+    {
+        get => Hora("TemaEscuroAs", "18:30");
+        set { Ajudante.SetText("TemaEscuroAs", value); Ajudante.Notify(); }
+    }
+
+    /// <summary>Imagem de fundo do dia e da noite ("" = não troca a imagem).</summary>
+    public static string PapelDia
+    {
+        get => Ajudante.GetText("PapelDia") ?? "";
+        set { Ajudante.SetText("PapelDia", value); Ajudante.Notify(); }
+    }
+
+    public static string PapelNoite
+    {
+        get => Ajudante.GetText("PapelNoite") ?? "";
+        set { Ajudante.SetText("PapelNoite", value); Ajudante.Notify(); }
+    }
+
+    /// <summary>Pelos horários escolhidos, agora é dia? (o mesmo cálculo do ajudante)</summary>
+    public static bool EhDiaAgora
+    {
+        get
+        {
+            var claro = TimeSpan.Parse(ClaroAs); var escuro = TimeSpan.Parse(EscuroAs);
+            var t = DateTime.Now.TimeOfDay;
+            return claro <= escuro ? t >= claro && t < escuro : t >= claro || t < escuro;
+        }
+    }
+
+    public static string? Set(bool on) => Ajudante.Set(tema: on);
+}
+
+/// <summary>Busca rápida com Alt+Espaço (parte do ajudante).</summary>
+public static class BuscaRapida
+{
+    public static bool Enabled => Ajudante.BuscaOn;
+    public static string? Set(bool on) => Ajudante.Set(busca: on);
+
+    /// <summary>Se o atalho não pôde ser usado (outro programa já tem Alt+Espaço), o ajudante avisa aqui.</summary>
+    public static string? Erro => Ajudante.GetText("BuscaErro") is { Length: > 0 } e ? e : null;
+
+    public static void Demo()
+    {
+        if (!Ajudante.Available) return;
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Ajudante.HelperPath, "--busca-demo \"\" 8")
+            { UseShellExecute = false })?.Dispose();
+    }
 }

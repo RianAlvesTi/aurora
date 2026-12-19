@@ -21,6 +21,7 @@ public partial class MainWindow : Window
     Snapshot _snapshot = null!;
     Color _accent;
     Preset _preset = Presets.All[0];
+    (string Estilo, string Fundo)? _altTabPendente;   // do visual pronto: grava no Aplicar
     string? _imagem;
     List<string> _pastas = [];
     Color _corPasta = IconMaker.Colors[0].Color;
@@ -36,16 +37,29 @@ public partial class MainWindow : Window
         "OS26_Liquid_Glass_variant_DarkMacDock", "OS26_Liquid_Glass_variant_ClearMacDockCompact",
     ];
 
-    static readonly string[] SugeridosIniciar =
+    /// <summary>Visuais do Iniciar escolhidos a dedo (a lista mostra só estes, com nomes simples).</summary>
+    static readonly (string Key, string Nome)[] EscolhidosIniciar =
     [
-        "TranslucentStartMenu", "NoRecommendedSection", "LiquidGlass", "FluentGlass", "SideBySideMinimal",
+        ("OnlySearch", "Só a busca: uma barra de pesquisa e nada mais"),
+        ("RosePine", "Rosé: escuro com detalhes rosa e ícones grandes"),
+        ("Everblush", "Verde suave: escuro esverdeado, com tudo à mostra"),
+        ("OS26 Tahoe App Launcher_variant_DarkCenter", "Lançador escuro: ícones grandes no meio da tela"),
+        ("OS26 Tahoe App Launcher_variant_ClearCenter", "Lançador de vidro: ícones grandes no meio, vidro claro"),
     ];
+    static string[] SugeridosIniciar => EscolhidosIniciar.Select(e => e.Key).ToArray();
 
     public MainWindow()
     {
         InitializeComponent();
         PresetList.ItemsSource = Presets.All;
         AccentList.ItemsSource = Presets.Accents;
+        // A prévia acompanha qualquer mudança dessas opções.
+        foreach (var t in new System.Windows.Controls.Primitives.ToggleButton[]
+                 { RbClaro, RbEscuro, ChkTransparencia, ChkCorNaBarra, RbPapelManter, RbPapelDegrade, RbPapelImagem, RbCentro, RbEsquerda })
+        {
+            t.Checked += (_, _) => PedirPrevia();
+            t.Unchecked += (_, _) => PedirPrevia();
+        }
         Loaded += (_, _) =>
         {
             // Primeira coisa: guardar como o Windows está (cada configuração só na primeira vez).
@@ -65,6 +79,148 @@ public partial class MainWindow : Window
         CarregarIcones();
         CarregarAltTab();
         CarregarPapelAnimado();
+        CarregarTemaAuto();
+        CarregarSons();
+        CarregarBusca();
+    }
+
+    // ------------------------------------------------------------------ Busca rápida
+
+    bool _carregandoBusca;
+
+    void CarregarBusca()
+    {
+        _carregandoBusca = true;
+        ChkBusca.IsChecked = BuscaRapida.Enabled;
+        ChkBusca.IsEnabled = BtnVerBusca.IsEnabled = Ajudante.Available;
+        TxtBusca.Text = !Ajudante.Available ? "O ajudante (AuroraAjudante.exe) não está na pasta do Aurora."
+            : BuscaRapida.Enabled ? (BuscaRapida.Erro ?? "Ligada: aperte Alt+Espaço para abrir. Também liga sozinha quando o Windows abre.")
+            : "Desligada.";
+        _carregandoBusca = false;
+    }
+
+    async void Busca_Ligar(object sender, RoutedEventArgs e)
+    {
+        if (_carregandoBusca) return;
+        var p = BuscaRapida.Set(true);
+        Status(p == null ? "Busca rápida ligada: aperte Alt+Espaço." : "Não deu para ligar: " + p);
+        await Task.Delay(1500); // o ajudante conta se conseguiu o atalho
+        CarregarBusca();
+    }
+
+    void Busca_Desligar(object sender, RoutedEventArgs e)
+    {
+        if (_carregandoBusca) return;
+        var p = BuscaRapida.Set(false);
+        Status(p == null ? "Busca rápida desligada." : "Não deu para desligar: " + p);
+        CarregarBusca();
+    }
+
+    void VerBusca_Click(object sender, RoutedEventArgs e) => BuscaRapida.Demo();
+
+    // ------------------------------------------------------------------ Sons
+
+    void CarregarSons()
+    {
+        ListaSons.ItemsSource ??= Sons.Todos;
+        bool tem = Sons.Disponiveis, ativos = tem && Sons.Ativos;
+        BtnUsarSons.IsEnabled = tem && !ativos;
+        BtnVoltarSons.IsEnabled = ativos;
+        TxtSons.Text = !tem ? "Os sons não estão na pasta do Aurora (Assets\\Sons)."
+            : ativos ? "Ligados: o Windows está usando os sons do Aurora." : "Desligados: o Windows usa os sons de antes.";
+    }
+
+    void OuvirSom_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { Tag: Sons.Som s }) Sons.Ouvir(s);
+    }
+
+    void UsarSons_Click(object sender, RoutedEventArgs e)
+    {
+        try { Sons.Usar(); Status("Pronto: o Windows agora usa os sons do Aurora."); }
+        catch (Exception ex) { Status("Não deu para trocar os sons: " + ex.Message); }
+        CarregarSons();
+    }
+
+    void VoltarSons_Click(object sender, RoutedEventArgs e)
+    {
+        try { Sons.Voltar(_snapshot); Status("Os sons voltaram a ser os de antes."); }
+        catch (Exception ex) { Status("Não deu para voltar os sons: " + ex.Message); }
+        CarregarSons();
+    }
+
+    // ------------------------------------------------------------------ Claro de dia, escuro de noite
+
+    bool _carregandoTema;
+
+    void CarregarTemaAuto()
+    {
+        _carregandoTema = true;
+        if (CmbClaroAs.Items.Count == 0)
+        {
+            var horas = Enumerable.Range(0, 48).Select(i => $"{i / 2:00}:{(i % 2) * 30:00}").ToList();
+            CmbClaroAs.ItemsSource = horas;
+            CmbEscuroAs.ItemsSource = horas;
+        }
+        CmbClaroAs.SelectedItem = TemaAuto.ClaroAs;
+        CmbEscuroAs.SelectedItem = TemaAuto.EscuroAs;
+        bool on = TemaAuto.Enabled;
+        ChkTemaAuto.IsChecked = on;
+        ChkTemaAuto.IsEnabled = Ajudante.Available;
+        PainelTemaAuto.IsEnabled = on;
+        PainelTemaAuto.Opacity = on ? 1 : 0.5;
+        RbClaro.IsEnabled = RbEscuro.IsEnabled = !on;
+        if (on) (TemaAuto.EhDiaAgora ? RbClaro : RbEscuro).IsChecked = true;
+        string Nome(string p) => p == "" ? "a de sempre" : System.IO.Path.GetFileName(p);
+        TxtTemaAuto.Text = !on ? "Desligado: o tema fica o que você escolher acima."
+            : $"Agora é {(TemaAuto.EhDiaAgora ? "dia: tema claro" : "noite: tema escuro")}. Imagem do dia: {Nome(TemaAuto.PapelDia)}; da noite: {Nome(TemaAuto.PapelNoite)}.";
+        _carregandoTema = false;
+    }
+
+    void TemaAuto_Ligar(object sender, RoutedEventArgs e)
+    {
+        if (_carregandoTema) return;
+        var p = TemaAuto.Set(true);
+        Status(p == null ? "Pronto: o tema agora troca sozinho nos horários escolhidos." : "Não deu para ligar: " + p);
+        CarregarTemaAuto();
+    }
+
+    void TemaAuto_Desligar(object sender, RoutedEventArgs e)
+    {
+        if (_carregandoTema) return;
+        var p = TemaAuto.Set(false);
+        Status(p == null ? "Troca automática desligada: o tema fica o que você escolher." : "Não deu para desligar: " + p);
+        CarregarTemaAuto();
+    }
+
+    void HorarioTema_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (_carregandoTema || sender is not ComboBox { SelectedItem: string hora } cb) return;
+        if (cb == CmbClaroAs) TemaAuto.ClaroAs = hora; else TemaAuto.EscuroAs = hora;
+        Status($"Claro às {TemaAuto.ClaroAs}, escuro às {TemaAuto.EscuroAs}.");
+        CarregarTemaAuto();
+    }
+
+    string? EscolherFoto(string titulo)
+    {
+        var dlg = new OpenFileDialog { Title = titulo, Filter = "Imagens|*.jpg;*.jpeg;*.png;*.bmp" };
+        return dlg.ShowDialog(this) == true ? dlg.FileName : null;
+    }
+
+    void PapelDia_Click(object sender, RoutedEventArgs e)
+    {
+        if (EscolherFoto("Imagem de fundo para o dia") is { } f) { TemaAuto.PapelDia = f; CarregarTemaAuto(); }
+    }
+
+    void PapelNoite_Click(object sender, RoutedEventArgs e)
+    {
+        if (EscolherFoto("Imagem de fundo para a noite") is { } f) { TemaAuto.PapelNoite = f; CarregarTemaAuto(); }
+    }
+
+    void SemPapeisTema_Click(object sender, RoutedEventArgs e)
+    {
+        TemaAuto.PapelDia = ""; TemaAuto.PapelNoite = "";
+        CarregarTemaAuto();
     }
 
     // ------------------------------------------------------------------ Papel de parede animado
@@ -292,14 +448,22 @@ public partial class MainWindow : Window
         ChkIniciarApps.IsChecked = s.StartRecentApps;
         ChkIniciarArquivos.IsChecked = s.StartRecentFiles;
         ChkIniciarDicas.IsChecked = s.StartTips;
+        ChkSemSeta.IsChecked = Limpeza.SemSeta;
+        ChkMenuCompleto.IsChecked = Limpeza.MenuCompleto;
+        ChkEsconderIcones.IsChecked = Limpeza.IconesEscondidos;
     }
 
     void CarregarWindhawk()
     {
         CartaoInstalar.Visibility = WindhawkInstaller.Missing ? Visibility.Visible : Visibility.Collapsed;
         CarregarCombo(CmbBarra, TxtBarra, Windhawk.TaskbarMod, SugeridosBarra, "Windows 11 Taskbar Styler");
-        CarregarCombo(CmbIniciar, TxtIniciar, Windhawk.StartMod, SugeridosIniciar, "Windows 11 Start Menu Styler");
+        CarregarCombo(CmbIniciar, TxtIniciar, Windhawk.StartMod, SugeridosIniciar, "Windows 11 Start Menu Styler",
+            ChkTodosIniciar.IsChecked != true);
     }
+
+    void TodosIniciar_Click(object sender, RoutedEventArgs e) =>
+        CarregarCombo(CmbIniciar, TxtIniciar, Windhawk.StartMod, SugeridosIniciar, "Windows 11 Start Menu Styler",
+            ChkTodosIniciar.IsChecked != true);
 
     async void Instalar_Click(object sender, RoutedEventArgs e)
     {
@@ -327,7 +491,8 @@ public partial class MainWindow : Window
         }
     }
 
-    static void CarregarCombo(System.Windows.Controls.Primitives.Selector combo, TextBlock info, string mod, string[] sugeridos, string nomeExtensao)
+    static void CarregarCombo(System.Windows.Controls.Primitives.Selector combo, TextBlock info, string mod, string[] sugeridos, string nomeExtensao,
+        bool soEscolhidos = false)
     {
         var pronto = Windhawk.IsInstalled && Windhawk.ModInstalled(mod);
         combo.IsEnabled = pronto;
@@ -335,8 +500,14 @@ public partial class MainWindow : Window
         var doAurora = pronto ? AuroraThemes.List(mod) : [];
         itens.AddRange(doAurora.Select(t => new ThemeItem(t.Key, $"✦ {t.Nome}  ·  {t.Descricao}")));
         var temas = pronto ? Windhawk.ListThemes(mod).Where(t => t.Key != "").ToList() : [];
-        itens.AddRange(temas.Where(t => sugeridos.Contains(t.Key)).Select(t => new ThemeItem(t.Key, "★ " + t.Label)));
-        itens.AddRange(temas.Where(t => !sugeridos.Contains(t.Key)).Select(t => new ThemeItem(t.Key, t.Label)));
+        if (soEscolhidos)
+            // Na ordem da lista escolhida e com nomes simples (só os que a extensão instalada tem).
+            itens.AddRange(EscolhidosIniciar.Where(e => temas.Any(t => t.Key == e.Key)).Select(e => new ThemeItem(e.Key, e.Nome)));
+        else
+        {
+            itens.AddRange(temas.Where(t => sugeridos.Contains(t.Key)).Select(t => new ThemeItem(t.Key, "★ " + t.Label)));
+            itens.AddRange(temas.Where(t => !sugeridos.Contains(t.Key)).Select(t => new ThemeItem(t.Key, t.Label)));
+        }
 
         var atual = pronto ? Windhawk.CurrentTheme(mod) ?? "" : "";
         if (!itens.Any(i => i.Key == atual)) itens.Add(new ThemeItem(atual, atual));
@@ -348,7 +519,9 @@ public partial class MainWindow : Window
             ? $"Falta instalar o Windhawk e a extensão \"{nomeExtensao}\": use o botão \"Instalar com 1 clique\" lá em cima."
             : (Windhawk.ModEnabled(mod) ? "" : "A extensão está desligada no Windhawk. ") +
               (doAurora.Count > 0 ? "✦ = temas do próprio Aurora. " : "") +
-              $"{temas.Count} visuais da extensão. ★ = combinam com o estilo limpo. Use \"Testar ao vivo\" para ver cada um na hora. " +
+              (soEscolhidos ? "Os outros visuais da extensão ficam escondidos: marque \"Mostrar todos\" para ver. "
+                            : $"{temas.Count} visuais da extensão. ★ = combinam com o estilo limpo. ") +
+              "Use \"Testar ao vivo\" para ver cada um na hora. " +
               "Se travar, reinicie o PC ou use Desfazer tudo.";
     }
 
@@ -363,6 +536,7 @@ public partial class MainWindow : Window
                 rb.IsChecked = item == match;
         }
         TxtCorAtual.Text = match != null ? match.Name : $"Cor atual do Windows (#{c.R:X2}{c.G:X2}{c.B:X2})";
+        PedirPrevia();
     }
 
     void Accent_Checked(object sender, RoutedEventArgs e)
@@ -371,7 +545,113 @@ public partial class MainWindow : Window
         {
             _accent = a.Color;
             TxtCorAtual.Text = a.Name;
+            PedirPrevia();
         }
+    }
+
+    // ------------------------------------------------------------------ Prévia antes de aplicar
+
+    bool _previaPedida;
+    ImageSource? _papelAtual;
+    string? _papelAtualDe;
+
+    void PedirPrevia()
+    {
+        if (_previaPedida) return;
+        _previaPedida = true;
+        Dispatcher.BeginInvoke(() => { _previaPedida = false; DesenharPrevia(); }, System.Windows.Threading.DispatcherPriority.Background);
+    }
+
+    static ImageSource? Miniatura(string? arquivo)
+    {
+        try
+        {
+            if (string.IsNullOrEmpty(arquivo) || !System.IO.File.Exists(arquivo)) return null;
+            var img = new System.Windows.Media.Imaging.BitmapImage();
+            img.BeginInit();
+            img.UriSource = new Uri(arquivo);
+            img.DecodePixelWidth = 480;
+            img.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+            img.EndInit();
+            img.Freeze();
+            return img;
+        }
+        catch (Exception) { return null; }
+    }
+
+    /// <summary>Desenha uma Área de Trabalho em miniatura com as escolhas de agora (nada muda no Windows).</summary>
+    void DesenharPrevia()
+    {
+        var c = PreviaVisual;
+        c.Children.Clear();
+        double W = c.Width, H = c.Height;
+        bool escuro = RbEscuro.IsChecked == true, vidro = ChkTransparencia.IsChecked == true;
+        var acc = _accent;
+        SolidColorBrush S(byte r, byte g, byte b, byte a = 255) => new(Color.FromArgb(a, r, g, b));
+        void Add(UIElement e, double x, double y) { System.Windows.Controls.Canvas.SetLeft(e, x); System.Windows.Controls.Canvas.SetTop(e, y); c.Children.Add(e); }
+        System.Windows.Shapes.Rectangle R(double w, double h, Brush fill, double rad = 0, Brush? stroke = null) =>
+            new() { Width = w, Height = h, Fill = fill, RadiusX = rad, RadiusY = rad, Stroke = stroke, StrokeThickness = stroke == null ? 0 : 1 };
+
+        // Fundo
+        Brush fundo;
+        string deOnde;
+        if (RbPapelDegrade.IsChecked == true && _preset.Wallpaper.Length >= 5)
+        {
+            var p = _preset.Wallpaper;
+            var g = new LinearGradientBrush(p[0], p[1], new Point(0, 0), new Point(1, 1));
+            var dg = new DrawingGroup();
+            dg.Children.Add(new GeometryDrawing(g, null, new RectangleGeometry(new Rect(0, 0, W, H))));
+            void Blob(Color cor, double x, double y, double r)
+            {
+                var b = new RadialGradientBrush();
+                b.GradientStops.Add(new GradientStop(Color.FromArgb(190, cor.R, cor.G, cor.B), 0));
+                b.GradientStops.Add(new GradientStop(Color.FromArgb(0, cor.R, cor.G, cor.B), 1));
+                dg.Children.Add(new GeometryDrawing(b, null, new EllipseGeometry(new Point(x * W, y * H), r * W, r * W)));
+            }
+            Blob(p[2], 0.18, 0.22, 0.48); Blob(p[3], 0.86, 0.72, 0.52); Blob(p[4], 0.52, 1.05, 0.40);
+            fundo = new DrawingBrush(dg) { Stretch = Stretch.None, AlignmentX = AlignmentX.Left, AlignmentY = AlignmentY.Top, ViewboxUnits = BrushMappingMode.Absolute, Viewbox = new Rect(0, 0, W, H) };
+            deOnde = $"degradê do visual \"{_preset.Name}\"";
+        }
+        else
+        {
+            string? arq = RbPapelImagem.IsChecked == true && _imagem != null ? _imagem : Native.GetWallpaper();
+            if (arq != _papelAtualDe) { _papelAtual = Miniatura(arq); _papelAtualDe = arq; }
+            fundo = _papelAtual != null ? new ImageBrush(_papelAtual) { Stretch = Stretch.UniformToFill } : S(0x30, 0x34, 0x48);
+            deOnde = RbPapelImagem.IsChecked == true ? "sua imagem" : "papel de parede de agora";
+        }
+        c.Children.Add(R(W, H, fundo));
+
+        // Janela
+        Brush corpo = escuro ? S(0x20, 0x20, 0x22, vidro ? (byte)235 : (byte)255) : S(0xF6, 0xF6, 0xF8, vidro ? (byte)235 : (byte)255);
+        Brush linha = escuro ? S(0x55, 0x58, 0x62) : S(0xC8, 0xCA, 0xD2);
+        Brush texto = escuro ? S(0xE8, 0xE8, 0xEC) : S(0x22, 0x22, 0x26);
+        Add(R(206, 124, corpo, 7, escuro ? S(0x40, 0x40, 0x48) : S(0xD8, 0xD8, 0xDE)), 70, 22);
+        Add(new TextBlock { Text = "Minha janela", FontSize = 9, Foreground = texto }, 80, 27);
+        for (int i = 0; i < 3; i++) Add(R(10, 1.4, texto), 236 + i * 13 + (i == 1 ? 0 : 0), 33);
+        Add(R(120, 5, linha, 2.5), 80, 52);
+        Add(R(160, 5, linha, 2.5), 80, 63);
+        Add(R(96, 5, linha, 2.5), 80, 74);
+        Add(R(58, 18, new SolidColorBrush(acc), 4), 80, 112);                        // botão na cor de destaque
+        Add(new TextBlock { Text = "OK", FontSize = 9, Foreground = Brushes.White, FontWeight = FontWeights.SemiBold }, 102, 114);
+        Add(R(58, 18, escuro ? S(0x34, 0x35, 0x3C) : S(0xE6, 0xE6, 0xEA), 4), 146, 112);
+        var chk = R(11, 11, new SolidColorBrush(acc), 3); Add(chk, 80, 89);
+        Add(R(70, 5, linha, 2.5), 96, 92);
+
+        // Barra de tarefas
+        bool corNaBarra = escuro && ChkCorNaBarra.IsChecked == true;
+        var barraCor = corNaBarra ? SystemSettings.Shade(acc, -0.55) : escuro ? Color.FromRgb(0x1C, 0x1C, 0x20) : Color.FromRgb(0xEE, 0xEE, 0xF2);
+        Add(R(W, 24, new SolidColorBrush(Color.FromArgb(vidro ? (byte)215 : (byte)255, barraCor.R, barraCor.G, barraCor.B))), 0, H - 24);
+        int n = 6;
+        double x0 = RbEsquerda.IsChecked == true ? 8 : (W - n * 20) / 2;
+        for (int i = 0; i < n; i++)
+        {
+            Brush icone = i == 0 ? new SolidColorBrush(acc) : escuro ? S(0x8A, 0x8D, 0x98) : S(0x70, 0x73, 0x7E);
+            Add(R(12, 12, icone, 3), x0 + i * 20 + 4, H - 18);
+            if (i == 2) Add(R(8, 2, new SolidColorBrush(acc), 1), x0 + i * 20 + 6, H - 4);  // programa aberto
+        }
+        Add(new TextBlock { Text = "12:00", FontSize = 8, Foreground = escuro ? S(0xDD, 0xDD, 0xE2) : S(0x30, 0x30, 0x36) }, W - 34, H - 18);
+
+        TxtPreviaVisual.Text = $"Tema {(escuro ? "escuro" : "claro")}, {TxtCorAtual.Text.ToLowerInvariant()}, {deOnde}. É só um desenho: nada muda até você clicar em Aplicar.";
     }
 
     void Tema_Changed(object sender, RoutedEventArgs e) =>
@@ -380,16 +660,93 @@ public partial class MainWindow : Window
     void Preset_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not Button { Tag: Preset p }) return;
+        EscolherVisual(p);
+    }
+
+    void EscolherVisual(Preset p)
+    {
         _preset = p;
-        (p.Dark ? RbEscuro : RbClaro).IsChecked = true;
+        if (!TemaAuto.Enabled) (p.Dark ? RbEscuro : RbClaro).IsChecked = true;
         SelectAccent(p.Accent);
         ChkTransparencia.IsChecked = p.Transparency;
         ChkSombras.IsChecked = true;
-        ChkCorNaBarra.IsChecked = false;
+        ChkCorNaBarra.IsChecked = p.AccentOnTaskbar;
         (p.IconsLeft ? RbEsquerda : RbCentro).IsChecked = true;
-        RbPapelDegrade.IsChecked = true;
-        RbPapelDegrade.Content = $"Degradê do visual \"{p.Name}\"";
-        Status($"Visual \"{p.Name}\" escolhido. Clique em Aplicar para ver no Windows.");
+        if (p.Wallpaper.Length >= 5)
+        {
+            RbPapelDegrade.IsChecked = true;
+            RbPapelDegrade.Content = $"Degradê do visual \"{p.Name}\"";
+        }
+        else RbPapelManter.IsChecked = true;
+
+        var faltou = new List<string>();
+        if (p.Barra != null && !SelecionarTema(CmbBarra, p.Barra)) faltou.Add("barra");
+        if (p.Iniciar != null && !SelecionarTema(CmbIniciar, p.Iniciar)) faltou.Add("Iniciar");
+        if (p.Cursor != null)
+        {
+            if (LstCursores.ItemsSource is IEnumerable<CursorSet> sets && sets.FirstOrDefault(s => s.Name.Equals(p.Cursor, StringComparison.OrdinalIgnoreCase)) is { } set)
+                LstCursores.SelectedItem = set;
+            else faltou.Add("cursor (não existe neste PC)");
+        }
+        if (p.CursorSize is { } tam) SldCursor.Value = tam;
+        _altTabPendente = p.AltTabEstilo != null ? (p.AltTabEstilo, p.AltTabFundo ?? "Escuro") : null;
+
+        PedirPrevia();
+        Status($"Visual \"{p.Name}\" escolhido. Clique em Aplicar para ver no Windows." +
+               (faltou.Count > 0 ? " Ficou de fora: " + string.Join(", ", faltou) + "." : ""));
+    }
+
+    /// <summary>Marca um visual na lista da barra ou do Iniciar. Devolve false se não dá (Windhawk faltando).</summary>
+    static bool SelecionarTema(ListBox lista, string key)
+    {
+        if (!lista.IsEnabled || lista.ItemsSource is not List<ThemeItem> itens) return false;
+        var item = itens.FirstOrDefault(i => i.Key == key);
+        if (item == null)
+        {
+            if (key.StartsWith(AuroraThemes.Prefix)) return false; // tema do Aurora que esta versão não tem
+            item = new ThemeItem(key, key);
+            itens.Add(item);
+            lista.Items.Refresh();
+        }
+        lista.SelectedItem = item;
+        lista.ScrollIntoView(item);
+        return true;
+    }
+
+    void SalvarVisual_Click(object sender, RoutedEventArgs e)
+    {
+        var dlg = new SaveFileDialog
+        {
+            Title = "Salvar meu visual", FileName = "Meu visual" + Visuais.Extensao,
+            Filter = "Visual do Aurora|*" + Visuais.Extensao, DefaultExt = Visuais.Extensao,
+        };
+        if (dlg.ShowDialog(this) != true) return;
+        var v = new Visuais.Arquivo
+        {
+            Nome = System.IO.Path.GetFileNameWithoutExtension(dlg.FileName),
+            Escuro = RbEscuro.IsChecked == true,
+            Destaque = $"#{_accent.R:X2}{_accent.G:X2}{_accent.B:X2}",
+            Transparencia = ChkTransparencia.IsChecked == true,
+            CorNaBarra = ChkCorNaBarra.IsChecked == true,
+            IconesEsquerda = RbEsquerda.IsChecked == true,
+            Barra = CmbBarra.IsEnabled && CmbBarra.SelectedItem is ThemeItem b ? b.Key : null,
+            Iniciar = CmbIniciar.IsEnabled && CmbIniciar.SelectedItem is ThemeItem i ? i.Key : null,
+            Cursor = LstCursores.SelectedItem is CursorSet c ? c.Name : null,
+            TamanhoCursor = (int)SldCursor.Value,
+            AltTab = _altTabPendente?.Estilo ?? AltTab.Style,
+            AltTabFundo = _altTabPendente?.Fundo ?? AltTab.Fundo,
+            Degrade = RbPapelDegrade.IsChecked == true && _preset.Wallpaper.Length >= 5 ? Visuais.Cores(_preset.Wallpaper) : null,
+        };
+        try { Visuais.Salvar(dlg.FileName, v); Status($"Visual salvo em {dlg.FileName}. Mande esse arquivo para quem quiser o mesmo visual."); }
+        catch (Exception ex) { Status("Não deu para salvar: " + ex.Message); }
+    }
+
+    void AbrirVisual_Click(object sender, RoutedEventArgs e)
+    {
+        var dlg = new OpenFileDialog { Title = "Abrir um visual do Aurora", Filter = "Visual do Aurora|*" + Visuais.Extensao };
+        if (dlg.ShowDialog(this) != true) return;
+        if (Visuais.Abrir(dlg.FileName) is { } p) EscolherVisual(p);
+        else Status("Esse arquivo não é um visual do Aurora válido.");
     }
 
     void EscolherImagem_Click(object sender, RoutedEventArgs e)
@@ -403,6 +760,7 @@ public partial class MainWindow : Window
         _imagem = dlg.FileName;
         TxtImagem.Text = _imagem;
         RbPapelImagem.IsChecked = true;
+        PedirPrevia();
     }
 
     // ------------------------------------------------------------------ Cursor
@@ -704,6 +1062,32 @@ public partial class MainWindow : Window
             if (!_previa.Running && temas.Count > 0 && !Windhawk.RequestThemes(temas))
                 problemas.Add("visual da barra/Iniciar (a permissão foi negada)");
 
+            // Alt+Tab do visual pronto
+            if (_altTabPendente is { } alt)
+            {
+                AltTab.Style = alt.Estilo;
+                AltTab.Fundo = alt.Fundo;
+                _altTabPendente = null;
+                CarregarAltTab();
+            }
+
+            // Área de Trabalho
+            try
+            {
+                if ((ChkMenuCompleto.IsChecked == true) != Limpeza.MenuCompleto) Limpeza.SetMenuCompleto(ChkMenuCompleto.IsChecked == true);
+                if ((ChkEsconderIcones.IsChecked == true) != Limpeza.IconesEscondidos) Limpeza.SetIconesEscondidos(ChkEsconderIcones.IsChecked == true);
+            }
+            catch (Exception ex) { problemas.Add("Área de Trabalho (" + ex.Message + ")"); }
+            if ((ChkSemSeta.IsChecked == true) != Limpeza.SemSeta)
+            {
+                bool tirar = ChkSemSeta.IsChecked == true;
+                var original = _snapshot.SetaAntes;
+                // Para voltar, devolve exatamente o que havia antes do Aurora (normalmente nada).
+                var valor = tirar ? "tirar" : string.IsNullOrEmpty(original) || original.Contains("seta-vazia") ? "voltar" : original;
+                if (!Limpeza.RequestSeta(valor)) problemas.Add("setinha dos atalhos (a permissão foi negada)");
+            }
+            PerguntarReiniciarExplorador();
+
             PapelAnimado.Refresh(); // a aurora acompanha a nova cor de destaque
 
             // Ícones de pastas: se há pastas escolhidas na aba, o Aplicar também coloca o ícone nelas.
@@ -733,7 +1117,7 @@ public partial class MainWindow : Window
     {
         var ok = MessageBox.Show(this,
             "Voltar o Windows exatamente como estava antes do Aurora?\n\n" +
-            "Volta: cores, tema, barra, Menu Iniciar, cursor, papel de parede (e o animado), ícones de pastas e Alt+Tab.",
+            "Volta: cores, tema, barra, Menu Iniciar, cursor, papel de parede (e o animado), ícones de pastas, Alt+Tab e Área de Trabalho.",
             "Desfazer tudo", MessageBoxButton.YesNo, MessageBoxImage.Question);
         if (ok != MessageBoxResult.Yes) return;
 
@@ -742,12 +1126,24 @@ public partial class MainWindow : Window
         try
         {
             var problemas = _snapshot.Restore();
+            PerguntarReiniciarExplorador();
             CarregarTudo();
             Status(problemas.Count == 0
                 ? "Tudo voltou a ser como era antes."
                 : "Voltou quase tudo, menos: " + string.Join(", ", problemas) + ".");
         }
         finally { Cursor = null; }
+    }
+
+    void PerguntarReiniciarExplorador()
+    {
+        if (!Limpeza.PrecisaReiniciar) return;
+        var ok = MessageBox.Show(this,
+            "Para a setinha dos atalhos e o menu do botão direito mudarem, o Explorador do Windows precisa reiniciar.\n\n" +
+            "A barra de tarefas vai sumir e voltar em uns segundos, e as janelas de pastas abertas vão fechar. Reiniciar agora?",
+            "Reiniciar o Explorador", MessageBoxButton.YesNo, MessageBoxImage.Question);
+        if (ok == MessageBoxResult.Yes) Limpeza.ReiniciarExplorador();
+        else Limpeza.PrecisaReiniciar = false; // vale na próxima vez que o PC reiniciar
     }
 
     void Status(string text) => TxtStatus.Text = text;

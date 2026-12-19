@@ -23,6 +23,10 @@ public sealed class Snapshot
     public string? WindhawkTheme { get; set; }
     /// <summary>Visual de cada extensão do Windhawk antes do Aurora ("" = normal).</summary>
     public Dictionary<string, string> WindhawkThemes { get; set; } = [];
+    /// <summary>Versão 0.4: limpeza da Área de Trabalho (menu do botão direito e setinha dos atalhos).</summary>
+    public bool LimpezaGuardada { get; set; }
+    public bool MenuCompletoAntes { get; set; }
+    public string? SetaAntes { get; set; }
 
     public static readonly (string Path, string Name)[] Tracked =
     [
@@ -55,6 +59,10 @@ public sealed class Snapshot
         (Reg.CursorsKey, ""),
         (Reg.CursorsKey, "Scheme Source"),
         (Reg.CursorsKey, "CursorBaseSize"),
+        // Versão 0.4: ícones da Área de Trabalho
+        (Reg.Advanced, "HideIcons"),
+        // Versão 0.4: sons
+        .. Sons.Rastreados,
     ];
 
     public static string DataDir { get; } =
@@ -135,6 +143,14 @@ public sealed class Snapshot
             changed = true;
         }
 
+        if (!snap.LimpezaGuardada)
+        {
+            snap.LimpezaGuardada = true;
+            snap.MenuCompletoAntes = Limpeza.MenuCompleto;
+            snap.SetaAntes = Limpeza.Seta;
+            changed = true;
+        }
+
         if (changed) File.WriteAllText(FilePath, JsonSerializer.Serialize(snap, Json));
         return snap;
     }
@@ -207,6 +223,7 @@ public sealed class Snapshot
         SystemSettings.BroadcastAll();
 
         problems.AddRange(FolderIcons.RestoreAll());
+        problems.AddRange(Limpeza.Restore(this));
         if (Ajudante.RestoreOriginal() is { } ajudante) problems.Add(ajudante);
 
         // Windhawk: volta cada extensão ao visual de antes (normalmente o normal do Windows).

@@ -10,14 +10,29 @@ public sealed record AccentChoice(string Name, Color Color)
     public SolidColorBrush Brush => new(Color);
 }
 
-/// <summary>Um visual pronto: cores + papel de parede em degradê gerado pelo próprio Aurora.</summary>
+/// <summary>
+/// Um visual pronto: cores, papel de parede em degradê gerado pelo próprio Aurora e, se tiver,
+/// barra, Iniciar e Alt+Tab (null = não mexe naquela parte).
+/// </summary>
 public sealed record Preset(string Name, string Description, bool Dark, Color Accent, bool Transparency,
     bool IconsLeft, Color[] Wallpaper)
 {
+    public string? Barra { get; init; }
+    public string? Iniciar { get; init; }
+    public string? AltTabEstilo { get; init; }
+    public string? AltTabFundo { get; init; }
+    public bool AccentOnTaskbar { get; init; }
+    public string? Cursor { get; init; }
+    public int? CursorSize { get; init; }
+    /// <summary>Visual vindo de um arquivo (de um amigo ou salvo antes).</summary>
+    public bool FromFile { get; init; }
+
     public Brush Preview
     {
         get
         {
+            if (Wallpaper.Length < 3) // visual de arquivo sem degradê: mostra a cor de destaque
+                return new LinearGradientBrush(Dark ? Color.FromRgb(0x18, 0x19, 0x22) : Color.FromRgb(0xEE, 0xEE, 0xF2), Accent, 30);
             var b = new LinearGradientBrush(Wallpaper[0], Wallpaper[1], 30);
             b.GradientStops.Insert(1, new GradientStop(Wallpaper[2], 0.55));
             return b;
@@ -43,12 +58,18 @@ public static class Presets
 
     public static readonly Preset[] All =
     [
+        new("Aurora Noite", "Escuro, aurora na barra, no Iniciar e no Alt+Tab", Dark: true, C(0x8B78D0), Transparency: true, IconsLeft: false,
+            [C(0x0A0C1A), C(0x1A1238), C(0x2BB59A), C(0x5B47C8), C(0xB0509F)])
+        { Barra = "Aurora_Boreal", Iniciar = "Aurora_Boreal", AltTabEstilo = "Circulo", AltTabFundo = "Fosco" },
+        new("Grafite", "Escuro, lavanda e vidro na sua cor", Dark: true, C(0x8B78D0), Transparency: true, IconsLeft: false,
+            [C(0x14161F), C(0x221C33), C(0x3B3170), C(0x1F3B63), C(0x55306A)])
+        { Barra = "Aurora_Vidro", Iniciar = "Aurora_Vidro", AltTabEstilo = "Fileira", AltTabFundo = "Destaque" },
         new("Névoa", "Claro, azul suave e vidro", Dark: false, C(0x4F86E8), Transparency: true, IconsLeft: false,
-            [C(0xDCE6F7), C(0xEDE3F5), C(0x9DBBF0), C(0xC9B6EC), C(0xF3D5E2)]),
-        new("Grafite", "Escuro, lavanda e vidro", Dark: true, C(0x8B78D0), Transparency: true, IconsLeft: false,
-            [C(0x14161F), C(0x221C33), C(0x3B3170), C(0x1F3B63), C(0x55306A)]),
+            [C(0xDCE6F7), C(0xEDE3F5), C(0x9DBBF0), C(0xC9B6EC), C(0xF3D5E2)])
+        { Barra = "", Iniciar = "", AltTabEstilo = "Carrossel", AltTabFundo = "Desfocado" },
         new("Areia", "Claro e quente, discreto", Dark: false, C(0xE07A52), Transparency: true, IconsLeft: false,
-            [C(0xF4E9DD), C(0xF6DCCB), C(0xF0B48F), C(0xE9C9A8), C(0xF5D0C4)]),
+            [C(0xF4E9DD), C(0xF6DCCB), C(0xF0B48F), C(0xE9C9A8), C(0xF5D0C4)])
+        { Barra = "", Iniciar = "", AltTabEstilo = "Icones", AltTabFundo = "Transparente" },
     ];
 
     /// <summary>Desenha um papel de parede em degradê no tamanho da tela e salva como PNG.</summary>

@@ -71,6 +71,15 @@
 - [feito] Tema "Aurora Boreal" para a barra e temas do Aurora para o Menu Iniciar (Temas\Iniciar: Vidro, Boreal,
   Faixa), por cima do visual TranslucentStartMenu da extensão. A pessoa achou o papel animado pouco útil: fica como
   opção, mas não é prioridade.
+- [feito] v0.4 (ideias escolhidas pela pessoa: 1, 2, 3, 5, 6, 7; a 8 "pronto para lançar" fica para o fim):
+  - Visuais prontos completos (cores, papel, barra, Iniciar, Alt+Tab) + "Salvar meu visual"/"Abrir visual" (.aurora).
+  - Claro de dia, escuro de noite (no ajudante; só age quando o período muda) com imagem do dia/noite.
+  - Área de Trabalho: sem setinha nos atalhos (Shell Icons 29, com administrador), menu completo do botão direito
+    (CLSID 86ca1aa0 em HKCU), esconder ícones (HideIcons + WM_COMMAND 0x7402). Pergunta antes de reiniciar o Explorador.
+  - Prévia desenhada antes de aplicar (aba Visual).
+  - Sons do Aurora (8 sinos compostos por scripts/sons/compor-sons.py), com Voltar e no Desfazer tudo.
+  - Busca rápida Alt+Espaço (no ajudante, linha própria STA): apps do shell:AppsFolder, configurações, pastas, contas.
+  - Lista do Iniciar só com os visuais escolhidos (OnlySearch, RosePine, Everblush, lançador escuro/claro) + "Mostrar todos".
 - [feito] Ícone próprio do Aurora (docs/icone.png; desenhado por scripts/icone/desenhar-icone.py).
 - [corrigido] "Instalar com 1 clique" travava para sempre (o download esperava a tela do Aurora, parada esperando ele).
 - Meta: menos de 30 MB e perto de 0% de processador parado.
