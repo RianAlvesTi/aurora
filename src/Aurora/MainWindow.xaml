@@ -116,6 +116,8 @@
                 <TabControl.ItemContainerStyle>
                     <Style TargetType="TabItem">
                         <Setter Property="Visibility" Value="Collapsed" />
+                        <!-- Os textos das páginas herdam a cor daqui: sem isso ficam pretos no tema escuro -->
+                        <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
                     </Style>
                 </TabControl.ItemContainerStyle>
 
