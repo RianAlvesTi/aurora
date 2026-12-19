@@ -77,7 +77,7 @@ public static class Ajudante
         try
         {
             using var k = Registry.CurrentUser.OpenSubKey(ConfigKey, true);
-            foreach (var n in new[] { "AltTab", "PapelAnimado", "AltTabEstilo", "PapelVelocidade" }) k?.DeleteValue(n, false);
+            foreach (var n in new[] { "AltTab", "PapelAnimado", "AltTabEstilo", "AltTabFundo", "PapelVelocidade" }) k?.DeleteValue(n, false);
         }
         catch (Exception) { }
         return problem;
@@ -108,7 +108,15 @@ public static class Ajudante
 /// <summary>Alt+Tab do Aurora (parte do ajudante).</summary>
 public static class AltTab
 {
-    public static readonly string[] Styles = ["Fileira", "Carrossel", "Pilha", "Grade", "Arco", "Roda", "Icones", "Destaque"];
+    public static readonly string[] Styles = ["Fileira", "Carrossel", "Pilha", "Grade", "Arco", "Roda", "Icones", "Destaque", "Circulo", "CirculoCentro"];
+    public static readonly (string Key, string Nome)[] Fundos =
+        [("Escuro", "Escuro"), ("Fosco", "Fosco"), ("Desfocado", "Desfocado"), ("Transparente", "Transparente"), ("Destaque", "Cor de destaque")];
+
+    public static string Fundo
+    {
+        get => Ajudante.GetText("AltTabFundo") is { } v && Fundos.Any(f => f.Key == v) ? v : "Escuro";
+        set => Ajudante.SetText("AltTabFundo", value); // o ajudante lê na próxima vez que o Alt+Tab abrir
+    }
 
     public static bool Available => Ajudante.Available;
     public static bool Running => Ajudante.Running;

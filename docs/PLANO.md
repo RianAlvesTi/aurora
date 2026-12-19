@@ -60,6 +60,14 @@
   opções iniciais lidas do código, userprofile.json). Decisão: o Aurora NÃO injeta código por conta própria; usa o Windhawk.
 - [feito] **Temas próprios do Aurora para a barra** (src/Aurora/Temas/Barra/*.json, aparecem com ✦): Aurora Ilha,
   Aurora Vidro, Aurora Faixa. Ao trocar para outro visual ou Desfazer tudo, voltam os estilos que a pessoa tinha.
+- [feito] Papel animado visível de verdade no Windows 11 26300: só aparece se a imagem for entregue por Direct3D
+  (swap chain "blt", DXGI_SCALING_STRETCH) E com SetLayeredWindowAttributes(255) DEPOIS do SetParent no Progman.
+  GDI, UpdateLayeredWindow e as outras ordens ficam invisíveis (testado na tela real). Usa WARP (software):
+  ~14 MB e ~2% de um núcleo; a placa NVIDIA ocupava ~65 MB e não devolvia. Monta de novo se o Explorador reinicia
+  (o relógio de conferência agora fica no ajudante, não na janela do papel).
+- [feito] Alt+Tab: estilos Círculo (mouse vai para o meio, aponta para escolher) e Círculo central (a escolhida vai
+  para o meio). Fundo do Alt+Tab: Escuro, Fosco, Desfocado, Transparente, Cor de destaque (AltTabFundo).
+- [corrigido] "Instalar com 1 clique" travava para sempre (o download esperava a tela do Aurora, parada esperando ele).
 - Meta: menos de 30 MB e perto de 0% de processador parado.
 - Religar as animações oficiais de janelas (abrir, minimizar e maximizar) como opção.
 

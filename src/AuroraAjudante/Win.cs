@@ -96,6 +96,7 @@ static unsafe class Win
     [DllImport(U)] public static extern int InvalidateRect(nint h, nint rect, int erase);
     [DllImport(U)] public static extern int ValidateRect(nint h, nint rect);
     [DllImport(U)] public static extern nint SetTimer(nint h, nint id, uint ms, nint proc);
+    [DllImport(U, CharSet = CharSet.Unicode)] public static extern uint RegisterWindowMessageW(string name);
     [DllImport(U)] public static extern int KillTimer(nint h, nint id);
     [DllImport(U)] public static extern nint SetWindowsHookExW(int id, HookProc proc, nint mod, uint thread);
     [DllImport(U)] public static extern nint CallNextHookEx(nint hook, int code, nint w, nint l);
@@ -117,6 +118,13 @@ static unsafe class Win
     [DllImport(U)] public static extern void SwitchToThisWindow(nint h, int altTab);
     [DllImport(U)] public static extern nint GetForegroundWindow();
     [DllImport(U)] public static extern int GetCursorPos(out POINT p);
+    [DllImport(U)] public static extern int SetCursorPos(int x, int y);
+    [DllImport(G)] public static extern int Polygon(nint dc, POINT* pts, int n);
+    [DllImport(G)] public static extern int Ellipse(nint dc, int l, int t, int r, int b);
+    [StructLayout(LayoutKind.Sequential)] public struct ACCENT_POLICY { public int AccentState, AccentFlags; public uint GradientColor; public int AnimationId; }
+    [StructLayout(LayoutKind.Sequential)] public struct WINCOMPATTRDATA { public int Attrib; public void* Data; public int Size; }
+    /// <summary>Fundo fosco/desfocado/transparente atrás da janela (o mesmo que a barra e o Iniciar usam).</summary>
+    [DllImport(U)] public static extern int SetWindowCompositionAttribute(nint h, ref WINCOMPATTRDATA d);
     [DllImport(U)] public static extern nint MonitorFromPoint(POINT p, uint flags);
     [DllImport(U)] public static extern nint MonitorFromWindow(nint h, uint flags);
     [DllImport(U)] public static extern int GetMonitorInfoW(nint mon, ref MONITORINFO mi);
@@ -128,7 +136,7 @@ static unsafe class Win
     [DllImport(U)] public static extern int ReleaseDC(nint h, nint dc);
     [DllImport(U)] public static extern int FillRect(nint dc, ref RECT r, nint brush);
     [DllImport(U, CharSet = CharSet.Unicode)] public static extern int DrawTextW(nint dc, string text, int len, ref RECT r, uint fmt);
-    [DllImport(U)] public static extern int SetLayeredWindowAttributes(nint h, uint key, byte alpha, uint flags);
+    [DllImport(U, SetLastError = true)] public static extern int SetLayeredWindowAttributes(nint h, uint key, byte alpha, uint flags);
     [DllImport(U)] public static extern nint SetProcessDpiAwarenessContext(nint ctx);
     [DllImport(U, CharSet = CharSet.Unicode)] public static extern nint FindWindowW(string cls, string? name);
     [DllImport(U)] public static extern uint GetWindowThreadProcessId(nint h, out uint pid);
@@ -146,6 +154,9 @@ static unsafe class Win
     [DllImport(G)] public static extern nint CreateCompatibleDC(nint dc);
     [DllImport(G)] public static extern nint CreateCompatibleBitmap(nint dc, int w, int h);
     [DllImport(G)] public static extern int DeleteDC(nint dc);
+    [DllImport(G)] public static extern nint CreateDIBSection(nint dc, ref BITMAPINFOHEADER bmi, uint usage, out nint bits, nint section, uint offset);
+    [StructLayout(LayoutKind.Sequential)] public struct BLENDFUNCTION { public byte BlendOp, BlendFlags, SourceConstantAlpha, AlphaFormat; }
+    [DllImport(U, SetLastError = true)] public static extern int UpdateLayeredWindow(nint h, nint dcDst, POINT* ptDst, SIZE* size, nint dcSrc, POINT* ptSrc, uint key, BLENDFUNCTION* blend, uint flags);
     [DllImport(G)] public static extern int BitBlt(nint dst, int x, int y, int w, int h, nint src, int sx, int sy, uint rop);
 
     [DllImport(D)] public static extern int DwmRegisterThumbnail(nint dest, nint src, out nint thumb);

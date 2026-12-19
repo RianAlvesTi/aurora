@@ -65,7 +65,8 @@ public static class WindhawkInstaller
             using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(3) };
             http.DefaultRequestHeaders.UserAgent.ParseAdd("Aurora/0.3 (+https://github.com/RianAlvesTi/aurora)");
             foreach (var mod in Windhawk.Mods)
-                if (!Windhawk.ModInstalled(mod)) InstallMod(http, mod).GetAwaiter().GetResult();
+                // Task.Run: sem isso o download espera pela tela do próprio Aurora, que está parada esperando ele (travava).
+                if (!Windhawk.ModInstalled(mod)) Task.Run(() => InstallMod(http, mod)).GetAwaiter().GetResult();
 
             StartTray();
             return 0;

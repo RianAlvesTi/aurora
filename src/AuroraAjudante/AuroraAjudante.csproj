@@ -10,6 +10,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
     <AssemblyName>AuroraAjudante</AssemblyName>
     <RootNamespace>AuroraAjudante</RootNamespace>
     <Version>0.3.0</Version>

@@ -15,10 +15,11 @@ sealed unsafe class Troca
     const uint MsgOpen = WM_APP + 1, MsgStep = WM_APP + 2, MsgCommit = WM_APP + 3, MsgCancel = WM_APP + 4;
     /// <summary>O painel avisa que mudou o que está ligado (Alt+Tab, papel animado, velocidade).</summary>
     const uint MsgReload = WM_APP + 20;
-    const nint TimerAnim = 1, TimerDemo = 2;
+    const nint TimerAnim = 1, TimerDemo = 2, TimerPapel = 3;
+    readonly uint _msgTaskbarCreated = RegisterWindowMessageW("TaskbarCreated");
     const int FrameMs = 12;
 
-    enum Estilo { Fileira, Carrossel, Pilha, Grade, Arco, Roda, Icones, Destaque }
+    enum Estilo { Fileira, Carrossel, Pilha, Grade, Arco, Roda, Icones, Destaque, Circulo, CirculoCentro }
 
     sealed class Item
     {
@@ -54,6 +55,13 @@ sealed unsafe class Troca
     nint _fontTitle;
     RECT _hl;                         // moldura animada do estilo "Só ícones"
     RECT _panel;                      // fundo do estilo "Só ícones"
+    double _ringCx, _ringCy, _ringR, _ringBand;   // círculo dos estilos Círculo (em relação ao monitor)
+    POINT _cursorAntes;               // onde o mouse estava antes de ir para o meio do círculo
+    bool _moveuCursor;
+    POINT _ultimoMouse;
+    string _fundo = "Escuro";
+
+    bool EhCirculo => _estilo is Estilo.Circulo or Estilo.CirculoCentro;
 
     /// <summary>Estilo da demonstração; quando tem valor, o ajudante não escuta o teclado.</summary>
     public string? Demo { get; init; }
@@ -160,6 +168,7 @@ sealed unsafe class Troca
             case MsgCancel: Close(false); return 0;
             case WM_TIMER:
                 if (w == TimerAnim) Tick();
+                else if (w == TimerPapel) _papel.Check();
                 else if (w == TimerDemo && PapelTeste > 0) DestroyWindow(h);
                 else if (w == TimerDemo)
                 {
@@ -186,6 +195,10 @@ sealed unsafe class Troca
             case WM_ERASEBKGND: return 1;
             case WM_PAINT: Paint(); ValidateRect(h, 0); return 0;
             case WM_CLOSE: DestroyWindow(h); return 0;
+            case var _ when m == _msgTaskbarCreated && _msgTaskbarCreated != 0:
+                // O Explorador acabou de reiniciar: monta o papel animado de novo daqui a pouco.
+                if (_papelLigado) SetTimer(h, TimerPapel, 1500, 0);
+                return 0;
             case MsgReload:
                 if (!AplicarPreferencias()) DestroyWindow(h);
                 else _papel.Reload();
@@ -230,9 +243,21 @@ sealed unsafe class Troca
         _order.Clear();
         _order.AddRange(_items);
 
+        _fundo = LerFundo();
+        AplicarFundo();
+        Layout();
         SetWindowPos(_hwnd, -1, _mon.Left, _mon.Top, _mon.Width, _mon.Height, SWP_NOACTIVATE | SWP_SHOWWINDOW);
         ShowWindow(_hwnd, SW_SHOWNOACTIVATE);
         _open = true;
+
+        // Nos estilos em círculo o mouse vai para o meio: é só apontar para escolher.
+        if (EhCirculo && Demo == null)
+        {
+            GetCursorPos(out _cursorAntes);
+            SetCursorPos(_mon.Left + (int)_ringCx, _mon.Top + (int)_ringCy);
+            GetCursorPos(out _ultimoMouse);
+            _moveuCursor = true;
+        }
 
         // Uma tecla "vazia" para o programa da frente não abrir o menu dele quando o Alt for solto.
         keybd_event(0xE8, 0, 0, 0);
@@ -247,7 +272,7 @@ sealed unsafe class Troca
         if (!_open || _items.Count == 0) return;
         int n = _items.Count;
         _sel = ((_sel + dir) % n + n) % n;
-        if (_estilo is Estilo.Carrossel or Estilo.Pilha or Estilo.Roda) _target += dir; // gira sem dar a volta para trás
+        if (_estilo is Estilo.Carrossel or Estilo.Pilha or Estilo.Roda || EhCirculo) _target += dir; // gira sem dar a volta para trás
         else _target = _sel;
         StartAnim();
     }
@@ -258,6 +283,7 @@ sealed unsafe class Troca
         _open = false;
         KillTimer(_hwnd, TimerAnim);
         ShowWindow(_hwnd, SW_HIDE);
+        if (_moveuCursor) { SetCursorPos(_cursorAntes.X, _cursorAntes.Y); _moveuCursor = false; }
         foreach (var it in _items)
         {
             if (it.Thumb != 0) { DwmUnregisterThumbnail(it.Thumb); it.Thumb = 0; }
@@ -291,6 +317,7 @@ sealed unsafe class Troca
     void Tick()
     {
         if (!_open) { KillTimer(_hwnd, TimerAnim); return; }
+        if (MouseNoCirculo()) return; // escolheu outra apontando: a animação recomeça
         double t = Math.Clamp((Environment.TickCount64 - _animStart) / 170.0, 0, 1);
         double e = 1 - Math.Pow(1 - t, 3); // começa rápido e chega devagar
         _pos = _animFrom + (_target - _animFrom) * e;
@@ -302,7 +329,7 @@ sealed unsafe class Troca
         if (t >= 1 && _intro >= 1)
         {
             KillTimer(_hwnd, TimerAnim);
-            SetTimer(_hwnd, TimerAnim, 120, 0); // só confere o Alt de vez em quando, sem desenhar
+            SetTimer(_hwnd, TimerAnim, EhCirculo ? 30u : 120u, 0); // só confere o Alt (e o mouse, no círculo), sem desenhar
             _animStart = Environment.TickCount64 - 1000;
             _animFrom = _pos = _target;
         }
@@ -428,6 +455,36 @@ sealed unsafe class Troca
                     _panel = new RECT((int)(W / 2) - pw / 2, (int)cyI - ph / 2, (int)(W / 2) - pw / 2 + pw, (int)cyI - ph / 2 + ph);
                     continue;
                 }
+                case Estilo.Circulo:
+                case Estilo.CirculoCentro:
+                {
+                    bool centro = _estilo == Estilo.CirculoCentro;
+                    double R = H * (centro ? 0.32 : 0.31);
+                    _ringCx = W / 2; _ringCy = H * (centro ? 0.46 : 0.47); _ringR = R;
+                    double slot = 2 * Math.PI / Math.Max(n, 1);
+                    double baseH = Math.Min(H * (centro ? 0.13 : 0.18), 2 * Math.PI * R / Math.Max(n, 5) * (centro ? 0.62 : 0.66));
+                    _ringBand = baseH * 0.80;
+                    double ang = -Math.PI / 2 + slot * i;          // começa em cima e segue o relógio
+                    double rx = _ringCx + R * Math.Cos(ang), ry = _ringCy + R * Math.Sin(ang);
+                    double c = Math.Max(0, 1 - Math.Abs(Wrap(i - _pos, n)));   // 1 = é a escolhida agora
+                    if (centro)
+                    {
+                        double e2 = c * c * (3 - 2 * c);           // a escolhida desliza para o meio
+                        cx = rx + (_ringCx - rx) * e2; cy = ry + (_ringCy - ry) * e2;
+                        boxW = baseH * 1.5 + (R * 1.05 - baseH * 1.5) * e2;
+                        boxH = baseH + (R * 0.72 - baseH) * e2;
+                        s = 1;
+                    }
+                    else
+                    {
+                        cx = rx; cy = ry;
+                        boxW = baseH * 1.65; boxH = baseH;
+                        s = 1 + 0.22 * c;                           // a escolhida cresce e fica por cima
+                    }
+                    op = 195 + 60 * c;
+                    depth = c;
+                    break;
+                }
                 default: // Fileira
                 {
                     double r = i - _pos, a = Math.Abs(r);
@@ -503,13 +560,16 @@ sealed unsafe class Troca
         int W = _mon.Width, H = _mon.Height;
         var screen = GetDC(_hwnd);
         var dc = CreateCompatibleDC(screen);
-        var bmp = CreateCompatibleBitmap(screen, W, H);
+        var bi = new BITMAPINFOHEADER { biSize = (uint)sizeof(BITMAPINFOHEADER), biWidth = W, biHeight = -H, biPlanes = 1, biBitCount = 32 };
+        var bmp = CreateDIBSection(screen, ref bi, 0, out nint bits, 0, 0);
         var oldBmp = SelectObject(dc, bmp);
 
         var bg = CreateSolidBrush(Rgb(16, 17, 22));
         var full = new RECT(0, 0, W, H);
         FillRect(dc, ref full, bg);
         DeleteObject(bg);
+
+        if (EhCirculo && _items.Count > 0) PintarRoda(dc);
 
         // Cartão escuro com o ícone, por baixo de cada miniatura (aparece em janelas minimizadas).
         bool soIcones = _estilo == Estilo.Icones;
@@ -563,11 +623,31 @@ sealed unsafe class Troca
             int th = (int)(H * 0.05);
             int icon = (int)(H * 0.034);
             var tr = new RECT((int)(W * 0.15), ty, (int)(W * 0.85), ty + th);
-            if (it.Icon != 0 && !soIcones) DrawIconEx(dc, W / 2 - icon / 2, ty - icon - (int)(H * 0.012), it.Icon, icon, icon, 0, 0, 3);
+            if (_estilo == Estilo.Circulo)
+            {
+                // Nome no miolo do círculo, logo abaixo do mouse.
+                double miolo = _ringR - _ringBand;
+                ty = (int)(_ringCy + H * 0.035);
+                tr = new RECT((int)(_ringCx - miolo * 0.85), ty, (int)(_ringCx + miolo * 0.85), ty + th);
+            }
+            else if (_estilo == Estilo.CirculoCentro)
+            {
+                ty = (int)(_ringCy + _ringR + _ringBand + H * 0.012);
+                tr = new RECT((int)(W * 0.15), ty, (int)(W * 0.85), ty + th);
+            }
+            if (it.Icon != 0 && !soIcones && _estilo != Estilo.CirculoCentro) DrawIconEx(dc, W / 2 - icon / 2, ty - icon - (int)(H * 0.012), it.Icon, icon, icon, 0, 0, 3);
             DrawTextW(dc, it.Title, it.Title.Length, ref tr, 0x1 | 0x4 | 0x20 | 0x8000);
             SelectObject(dc, oldFont);
         }
 
+        // Fundo fosco/transparente: onde só tem fundo fica "vazado" (mostra o efeito), o resto fica opaco.
+        if (_fundo != "Escuro" && bits != 0)
+        {
+            uint* px = (uint*)bits;
+            uint key = px[0] & 0xFFFFFF;
+            for (int k = 0, total = W * H; k < total; k++)
+                px[k] = (px[k] & 0xFFFFFF) == key ? 0 : px[k] | 0xFF000000;
+        }
         BitBlt(screen, 0, 0, W, H, dc, 0, 0, 0x00CC0020);
         SelectObject(dc, oldBmp);
         DeleteObject(bmp);
@@ -634,6 +714,105 @@ sealed unsafe class Troca
     // ------------------------------------------------------------------ preferências (o painel grava)
 
     /// <summary>Liga ou desliga cada parte conforme o painel gravou. Devolve false se nada está ligado.</summary>
+    // ------------------------------------------------------------------ círculo: desenho e mouse
+
+    /// <summary>Gomos escuros em volta e o gomo da escolhida na cor de destaque (anda junto com a animação).</summary>
+    void PintarRoda(nint dc)
+    {
+        int n = _items.Count;
+        double slot = 2 * Math.PI / n, gap = n > 1 ? Math.Min(0.035, slot * 0.08) : 0;
+        double r0 = _ringR - _ringBand, r1 = _ringR + _ringBand;
+        var oldPen = SelectObject(dc, GetStockObject(8)); // sem contorno
+        var gomo = CreateSolidBrush(Rgb(32, 34, 43));
+        var oldBrush = SelectObject(dc, gomo);
+        if (n == 1) Ellipse(dc, (int)(_ringCx - r1), (int)(_ringCy - r1), (int)(_ringCx + r1), (int)(_ringCy + r1));
+        else
+            for (int k = 0; k < n; k++)
+            {
+                double a = -Math.PI / 2 + slot * k;
+                Setor(dc, _ringCx, _ringCy, r0, r1, a - slot / 2 + gap, a + slot / 2 - gap);
+            }
+
+        var destaque = CreateSolidBrush(_accent);
+        SelectObject(dc, destaque);
+        double aSel = -Math.PI / 2 + slot * _pos;
+        if (n > 1) Setor(dc, _ringCx, _ringCy, r0 - _ringBand * 0.06, r1 + _ringBand * 0.12, aSel - slot / 2 + gap, aSel + slot / 2 - gap);
+
+        // Miolo: um disco mais escuro onde ficam o mouse e o nome.
+        var miolo = CreateSolidBrush(Rgb(22, 23, 30));
+        SelectObject(dc, miolo);
+        double rm = r0 - _ringBand * 0.22;
+        if (_estilo == Estilo.Circulo && rm > 10)
+            Ellipse(dc, (int)(_ringCx - rm), (int)(_ringCy - rm), (int)(_ringCx + rm), (int)(_ringCy + rm));
+
+        SelectObject(dc, oldBrush);
+        SelectObject(dc, oldPen);
+        DeleteObject(gomo); DeleteObject(destaque); DeleteObject(miolo);
+    }
+
+    static void Setor(nint dc, double cx, double cy, double r0, double r1, double a0, double a1)
+    {
+        int steps = Math.Clamp((int)((a1 - a0) / 0.04), 4, 150);
+        POINT* pts = stackalloc POINT[2 * (steps + 1)];
+        for (int j = 0; j <= steps; j++)
+        {
+            double a = a0 + (a1 - a0) * j / steps;
+            pts[j] = new POINT { X = (int)(cx + r1 * Math.Cos(a)), Y = (int)(cy + r1 * Math.Sin(a)) };
+            double b = a1 - (a1 - a0) * j / steps;
+            pts[steps + 1 + j] = new POINT { X = (int)(cx + r0 * Math.Cos(b)), Y = (int)(cy + r0 * Math.Sin(b)) };
+        }
+        Polygon(dc, pts, 2 * (steps + 1));
+    }
+
+    /// <summary>Escolhe pelo mouse: a direção em que ele aponta a partir do meio. Devolve true se mudou.</summary>
+    bool MouseNoCirculo()
+    {
+        if (!EhCirculo || !_moveuCursor || _items.Count < 2) return false;
+        GetCursorPos(out var p);
+        if (p.X == _ultimoMouse.X && p.Y == _ultimoMouse.Y) return false; // só escolhe quando o mouse se mexe (o Tab continua valendo)
+        _ultimoMouse = p;
+        double dx = p.X - (_mon.Left + _ringCx), dy = p.Y - (_mon.Top + _ringCy);
+        double morta = (_ringR - _ringBand) * 0.35;
+        if (dx * dx + dy * dy < morta * morta) return false;  // perto do meio: não escolhe nada
+        int n = _items.Count;
+        double ang = Math.Atan2(dy, dx) + Math.PI / 2;
+        int k = (((int)Math.Round(ang / (2 * Math.PI) * n)) % n + n) % n;
+        if (k == _sel) return false;
+        _target += Wrap(k - _target, n);
+        _sel = k;
+        StartAnim();
+        return true;
+    }
+
+    // ------------------------------------------------------------------ fundo (escuro, fosco, transparente...)
+
+    static readonly string[] Fundos = ["Escuro", "Fosco", "Desfocado", "Transparente", "Destaque"];
+
+    static string LerFundo()
+    {
+        var v = Registry.GetValue(@"HKEY_CURRENT_USER\Software\Aurora", "AltTabFundo", null) as string;
+        return v != null && Fundos.Contains(v) ? v : "Escuro";
+    }
+
+    void AplicarFundo()
+    {
+        // Cor no formato do Windows para este efeito: transparência, azul, verde, vermelho.
+        uint escuroDestaque = ((_accent & 0xFF) * 45 / 100) | (((_accent >> 8) & 0xFF) * 45 / 100) << 8 | (((_accent >> 16) & 0xFF) * 45 / 100) << 16;
+        var (estado, cor) = _fundo switch
+        {
+            "Fosco" => (4, 0xA8161110u),          // vidro fosco escuro (acrílico)
+            "Desfocado" => (3, 0x50000000u),      // só desfoca o que está atrás
+            "Transparente" => (2, 0x88000000u),   // escurece sem desfocar
+            "Destaque" => (4, 0xB0000000u | escuroDestaque), // vidro fosco tingido com a cor de destaque
+            _ => (0, 0u),
+        };
+        var ap = new ACCENT_POLICY { AccentState = estado, AccentFlags = 2, GradientColor = cor };
+        var d = new WINCOMPATTRDATA { Attrib = 19 /*WCA_ACCENT_POLICY*/, Data = &ap, Size = sizeof(ACCENT_POLICY) };
+        SetWindowCompositionAttribute(_hwnd, ref d);
+    }
+
+    bool _papelLigado;
+
     bool AplicarPreferencias()
     {
         bool altTab = LerLigado("AltTab", padrao: true);  // versões antigas só tinham o Alt+Tab
@@ -641,7 +820,9 @@ sealed unsafe class Troca
 
         if (altTab && _hook == 0) _hook = SetWindowsHookExW(WH_KEYBOARD_LL, _hookProc, GetModuleHandleW(0), 0);
         if (!altTab && _hook != 0) { UnhookWindowsHookEx(_hook); _hook = 0; }
-        if (papel) _papel.Start(); else _papel.Stop();
+        _papelLigado = papel;
+        if (papel) { _papel.Start(); SetTimer(_hwnd, TimerPapel, 2000, 0); }
+        else { KillTimer(_hwnd, TimerPapel); _papel.Stop(); }
         return altTab || papel;
     }
 

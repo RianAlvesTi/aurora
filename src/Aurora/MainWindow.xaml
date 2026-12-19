@@ -257,7 +257,7 @@
                         <TextBlock Style="{StaticResource Secao}" Text="Estilo" />
                         <Border Style="{StaticResource Cartao}">
                             <StackPanel>
-                                <UniformGrid x:Name="PainelEstilos" Columns="4" />
+                                <UniformGrid x:Name="PainelEstilos" Columns="5" />
                                 <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
                                     <Button x:Name="BtnVerAltTab" Content="Ver como fica" Click="VerAltTab_Click" Padding="16,6" />
                                     <TextBlock Text="Mostra o estilo na tela por uns 4 segundos, sem trocar de janela."
@@ -266,10 +266,19 @@
                             </StackPanel>
                         </Border>
 
+                        <TextBlock Style="{StaticResource Secao}" Text="Fundo" />
+                        <Border Style="{StaticResource Cartao}">
+                            <StackPanel>
+                                <WrapPanel x:Name="PainelFundos" />
+                                <TextBlock Opacity="0.6" FontSize="12" Margin="0,8,0,0" TextWrapping="Wrap"
+                                           Text="O que aparece atrás das janelas quando o Alt+Tab abre. Fosco e Desfocado embaçam o que está atrás, Transparente só escurece e Cor de destaque é o fosco na sua cor. Use &quot;Ver como fica&quot; para comparar." />
+                            </StackPanel>
+                        </Border>
+
                         <TextBlock Style="{StaticResource Secao}" Text="Enquanto ele está aberto" />
                         <Border Style="{StaticResource Cartao}">
                             <TextBlock TextWrapping="Wrap" LineHeight="22" Opacity="0.85"
-                                       Text="Tab: próxima janela  •  Shift+Tab: volta  •  Setas: andam  •  Soltar o Alt ou Enter: vai para a janela  •  Esc: cancela  •  Clique numa janela: vai direto" />
+                                       Text="Tab: próxima janela  •  Shift+Tab: volta  •  Setas: andam  •  Soltar o Alt ou Enter: vai para a janela  •  Esc: cancela  •  Clique numa janela: vai direto  •  Nos estilos em círculo o mouse vai para o meio: é só apontar para o gomo e soltar o Alt" />
                         </Border>
                     </StackPanel>
                 </ScrollViewer>

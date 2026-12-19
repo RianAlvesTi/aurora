@@ -14,7 +14,7 @@ namespace AuroraAjudante;
 sealed unsafe class Papel
 {
     const string ClassName = "AuroraPapel";
-    const nint TimerFrame = 1, TimerCheck = 2;
+    const nint TimerFrame = 1;
 
     readonly WndProc _proc;
     nint _hwnd, _progman;
@@ -27,7 +27,7 @@ sealed unsafe class Papel
     int[] _x0 = [], _fx = [];
     double _t;              // tempo da animação (segundos)
     long _last;
-    bool _paused;
+    bool _paused, _comWorkerW;
     double _speed = 1;
     (double r, double g, double b)[] _cores = new (double, double, double)[3];
     static bool _registered;
@@ -49,6 +49,7 @@ sealed unsafe class Papel
 
         // Pede ao Windows a camada de fundo (atrás dos ícones).
         SendMessageTimeoutW(_progman, 0x052C, 0xD, 1, 0, 1000, out _);
+        _comWorkerW = FindWorkerW(_progman) != 0; // Windows 11 24H2+: a camada de fundo fica dentro do Progman
 
         var inst = GetModuleHandleW(0);
         if (!_registered)
@@ -83,30 +84,39 @@ sealed unsafe class Papel
         }
         LerPreferencias();
 
-        // Filha da Área de Trabalho, logo abaixo da camada dos ícones.
-        // Cria solta e depois coloca dentro da Área de Trabalho (criar já como filha de outro programa falha).
-        _hwnd = CreateWindowExW(WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE, ClassName, "Aurora papel animado", WS_POPUP,
+        // Filha da Área de Trabalho, logo abaixo da camada dos ícones (Windows 11 24H2+).
+        // Ordem que funciona: nasce solta e já "transparente por camadas" com opacidade total,
+        // vira filha (sem aparecer ainda) e só então entra na Área de Trabalho.
+        // Testado na tela real (Windows 11 26300): só aparece com a imagem entregue pela placa de vídeo E com a
+        // transparência ligada DEPOIS de a janela entrar na Área de Trabalho. As outras ordens ficam invisíveis.
+        var variante = TestPhoto != null ? Environment.GetEnvironmentVariable("AURORA_PAPEL_SLWA") ?? "depois" : "depois";
+        _hwnd = CreateWindowExW(WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | (variante == "nenhum" ? 0 : WS_EX_LAYERED), ClassName, "Aurora papel animado", WS_POPUP,
             0, 0, _w, _h, 0, 0, inst, 0);
-        Log($"criada={_hwnd} erro={Marshal.GetLastWin32Error()}");
-        if (_hwnd != 0)
-        {
-            SetWindowLongPtrW(_hwnd, GWL_STYLE, unchecked((nint)(WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS)));
-            SetWindowLongPtrW(_hwnd, GWL_EXSTYLE, (nint)(WS_EX_LAYERED | WS_EX_NOACTIVATE));
-            var pai = SetParent(_hwnd, _progman);
-            Log($"SetParent={pai} erro={Marshal.GetLastWin32Error()} paiAgora={GetParent(_hwnd)}");
-        }
-        Log($"janela={_hwnd} erro={Marshal.GetLastWin32Error()} tela={_w}x{_h} imagem={_lw}x{_lh}");
+        Log($"criada={_hwnd} erro={Marshal.GetLastWin32Error()} variante={variante}");
         if (_hwnd == 0) return;
-        SetLayeredWindowAttributes(_hwnd, 0, 255, 2);
+        var camadasOk = variante == "antes" ? SetLayeredWindowAttributes(_hwnd, 0, 255, 2 /*LWA_ALPHA*/) : -1;
+        SetWindowLongPtrW(_hwnd, GWL_STYLE, unchecked((nint)(WS_CHILD | WS_CLIPSIBLINGS)));
+        var pai = SetParent(_hwnd, _progman);
+        Log($"camadas={camadasOk} SetParent={pai} erro={Marshal.GetLastWin32Error()} paiAgora={GetParent(_hwnd)} " +
+            $"estiloEx={GetWindowLongPtrW(_hwnd, GWL_EXSTYLE):X} estilo={GetWindowLongPtrW(_hwnd, GWL_STYLE):X} tela={_w}x{_h}");
         var icones = FindChild(_progman, "SHELLDLL_DefView");
-        SetWindowPos(_hwnd, icones != 0 ? icones : 1 /*HWND_BOTTOM*/, 0, 0, _w, _h, SWP_NOACTIVATE);
+        // Mudar o estilo não basta para a janela aparecer: precisa avisar o Windows (FRAMECHANGED) e mostrar.
+        nint depois = icones != 0 ? icones : 1 /*HWND_BOTTOM*/;
+        if (TestPhoto != null && Environment.GetEnvironmentVariable("AURORA_PAPEL_TOPO") == "1") depois = 0; // só em teste: por cima de tudo
+        SetWindowPos(_hwnd, depois, 0, 0, _w, _h, SWP_NOACTIVATE | SWP_SHOWWINDOW | 0x20 /*SWP_FRAMECHANGED*/);
+        ShowWindow(_hwnd, 8 /*SW_SHOWNA*/);
+        if (variante == "depois") Log($"SLWA depois={SetLayeredWindowAttributes(_hwnd, 0, 255, 2)}");
+        GetWindowRect(_hwnd, out var rr);
+        Log($"retangulo={rr.Left},{rr.Top},{rr.Right},{rr.Bottom} visivel={IsWindowVisible(_hwnd)}");
+        _dx = Dx.Create(_hwnd, _mw, _mh);
+        Log($"placa de vídeo={(_dx != null ? "ok" : "não deu " + Dx.LastError.ToString("X"))}");
 
         _last = Environment.TickCount64;
         _t = (DateTime.Now.TimeOfDay.TotalSeconds) % 3600; // começa num ponto diferente a cada vez
         Render();
         InvalidateRect(_hwnd, 0, 0);
+        _paused = false;
         SetTimer(_hwnd, TimerFrame, 66, 0);   // ~15 quadros por segundo: o movimento é lento
-        SetTimer(_hwnd, TimerCheck, 2000, 0);
     }
 
     public void Stop()
@@ -120,8 +130,10 @@ sealed unsafe class Papel
         }
         var h = _hwnd;
         _hwnd = 0;
+        FreeDib(); // solta a placa de vídeo antes de fechar a janela
         if (IsWindow(h) != 0) DestroyWindow(h);
         _px = []; _mid = [];
+        FreeDib();
         // Redesenha o papel de parede normal no lugar.
         var buf = stackalloc char[520];
         if (SystemParametersInfoW(0x0073 /*SPI_GETDESKWALLPAPER*/, 520, buf, 0) != 0)
@@ -143,7 +155,6 @@ sealed unsafe class Papel
         {
             case WM_TIMER:
                 if (w == TimerFrame) Frame();
-                else if (w == TimerCheck) Check();
                 return 0;
             case WM_ERASEBKGND: return 1;
             case WM_PAINT: Blit(); ValidateRect(h, 0); return 0;
@@ -167,11 +178,18 @@ sealed unsafe class Papel
     }
 
     /// <summary>A cada 2 segundos: a Área de Trabalho está aparecendo? Se não, pausa (0% de processador).</summary>
-    void Check()
+    /// <summary>
+    /// Chamado a cada 2 segundos pelo ajudante (não pela janela do papel: se o Explorador reinicia,
+    /// ela some junto). Monta de novo se precisar e pausa quando a Área de Trabalho não aparece.
+    /// </summary>
+    public void Check()
     {
-        if (IsWindow(_progman) == 0 || IsWindow(_hwnd) == 0)
+        if (_hwnd == 0 || IsWindow(_progman) == 0 || IsWindow(_hwnd) == 0
+            || GetParent(_hwnd) != _progman || (_comWorkerW && FindWorkerW(_progman) == 0))
         {
-            // O Explorador reiniciou: monta de novo.
+            // O Explorador reiniciou (ou ainda não estava pronto): monta de novo.
+            FreeDib();
+            if (_hwnd != 0 && IsWindow(_hwnd) != 0) DestroyWindow(_hwnd);
             _hwnd = 0;
             Start();
             return;
@@ -184,8 +202,20 @@ sealed unsafe class Papel
         if (!pausar && fg != 0 && CobreAMonitor(fg)) pausar = true;
         if (pausar == _paused) return;
         _paused = pausar;
-        if (_paused) { KillTimer(_hwnd, TimerFrame); TrimMemory(); }
-        else { _last = Environment.TickCount64; SetTimer(_hwnd, TimerFrame, 66, 0); }
+        if (_paused)
+        {
+            // Escondido: solta a placa de vídeo (é o que mais ocupa memória) e fica parado.
+            KillTimer(_hwnd, TimerFrame);
+            FreeDib();
+            TrimMemory();
+        }
+        else
+        {
+            _dx ??= Dx.Create(_hwnd, _mw, _mh);
+            _last = Environment.TickCount64;
+            Frame();
+            SetTimer(_hwnd, TimerFrame, 66, 0);
+        }
     }
 
     static bool CobreAMonitor(nint fg)
@@ -241,10 +271,19 @@ sealed unsafe class Papel
         }
     }
 
+    Dx? _dx;
+
     void Blit()
     {
         if (_hwnd == 0 || _px.Length == 0) return;
         Upscale();
+        if (_dx != null)
+        {
+            // Caminho principal: a placa de vídeo recebe meia tela e estica (é o único que a Área de Trabalho mostra no 24H2+).
+            fixed (uint* mid = _mid)
+                if (!_dx.Present(mid) && _frames < 3) Log($"Present falhou {Dx.LastError:X}");
+            return;
+        }
         var dc = GetDC(_hwnd);
         SetStretchBltMode(dc, 3 /*COLORONCOLOR: só dobra, rápido*/);
         var bmi = new BITMAPINFOHEADER
@@ -254,6 +293,12 @@ sealed unsafe class Papel
         fixed (uint* mid = _mid)
             StretchDIBits(dc, 0, 0, _w, _h, 0, 0, _mw, _mh, mid, ref bmi, 0, 0x00CC0020);
         ReleaseDC(_hwnd, dc);
+    }
+
+    void FreeDib()
+    {
+        _dx?.Dispose();
+        _dx = null;
     }
 
     /// <summary>Aumenta a imagem pequena até a metade da tela misturando as cores vizinhas (sem degraus).</summary>
@@ -282,7 +327,7 @@ sealed unsafe class Papel
                     uint p = row[x0[x]], q = row[x0[x] + 1], f = (uint)fx[x], i = 256 - f;
                     uint rb = ((p & 0xFF00FF) * i + (q & 0xFF00FF) * f) >> 8 & 0xFF00FF;
                     uint g = ((p & 0x00FF00) * i + (q & 0x00FF00) * f) >> 8 & 0x00FF00;
-                    o[x] = rb | g;
+                    o[x] = rb | g | 0xFF000000; // opaco: a camada nova da Área de Trabalho respeita a transparência de cada ponto
                 }
             }
         }
@@ -349,6 +394,8 @@ sealed unsafe class Papel
         EnumWindows((h, l) => { if (Win.ClassName(h) == "Progman") { found = h; return 0; } return 1; }, 0);
         return found;
     }
+
+    static nint FindWorkerW(nint progman) => FindChild(progman, "WorkerW");
 
     static nint FindChild(nint parent, string cls)
     {

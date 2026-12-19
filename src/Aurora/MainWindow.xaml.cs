@@ -127,6 +127,8 @@ public partial class MainWindow : Window
                 ["Roda"] = ("Roda gigante", "Giram de cima para baixo"),
                 ["Icones"] = ("Só ícones", "Só os ícones dos programas: o mais leve e rápido"),
                 ["Destaque"] = ("Destaque", "A escolhida bem grande e as outras numa lista ao lado"),
+                ["Circulo"] = ("Círculo", "Em roda, com o mouse no meio: aponte para escolher"),
+                ["CirculoCentro"] = ("Círculo central", "Em roda, e a escolhida vai para o meio, bem grande"),
             };
             foreach (var estilo in AltTab.Styles)
             {
@@ -144,6 +146,15 @@ public partial class MainWindow : Window
         }
         var atual = AltTab.Style;
         foreach (RadioButton rb in PainelEstilos.Children) rb.IsChecked = (string)rb.Tag == atual;
+        if (PainelFundos.Children.Count == 0)
+            foreach (var (key, nome) in AltTab.Fundos)
+            {
+                var rb = new RadioButton { GroupName = "FundoAltTab", Tag = key, Content = nome, MinWidth = 0, Margin = new Thickness(0, 0, 22, 0) };
+                rb.Checked += FundoAltTab_Checked;
+                PainelFundos.Children.Add(rb);
+            }
+        var fundo = AltTab.Fundo;
+        foreach (RadioButton rb in PainelFundos.Children) rb.IsChecked = (string)rb.Tag == fundo;
         ChkAltTab.IsChecked = AltTab.Enabled;
         bool tem = AltTab.Available;
         ChkAltTab.IsEnabled = BtnVerAltTab.IsEnabled = tem;
@@ -169,6 +180,46 @@ public partial class MainWindow : Window
             _ => [(6, 38, 26, 18, .35, false), (128, 38, 26, 18, .35, false), (24, 32, 38, 26, .65, false), (98, 32, 38, 26, .65, false), (46, 22, 68, 44, 1, true)],
         };
         var canvas = new System.Windows.Controls.Canvas { Width = 160, Height = 92 };
+        if (estilo.StartsWith("Circulo"))
+        {
+            // Anel com gomos e o gomo de baixo na cor de destaque.
+            var cor = (Brush)Application.Current.FindResource(SystemColors.AccentColorBrushKey);
+            var anel = new System.Windows.Shapes.Ellipse { Width = 84, Height = 84, Stroke = new SolidColorBrush(Color.FromRgb(0x2C, 0x2E, 0x38)), StrokeThickness = 22 };
+            System.Windows.Controls.Canvas.SetLeft(anel, 38); System.Windows.Controls.Canvas.SetTop(anel, 4);
+            canvas.Children.Add(anel);
+            var arco = new System.Windows.Shapes.Path
+            {
+                Stroke = cor, StrokeThickness = 22,
+                Data = Geometry.Parse("M 59.4,66.6 A 31,31 0 0 0 100.6,66.6"),
+            };
+            canvas.Children.Add(arco);
+            bool centro = estilo == "CirculoCentro";
+            (double x, double y, double w, double h, bool sel)[] cartoes = centro
+                ? [(72, 8, 16, 11, false), (43, 40, 16, 11, false), (101, 40, 16, 11, false), (66, 37, 28, 18, true)]
+                : [(71, 9, 18, 12, false), (42, 40, 18, 12, false), (100, 40, 18, 12, false), (68, 68, 24, 16, true)];
+            foreach (var (x, y, w, h, sel) in cartoes)
+            {
+                var c = new System.Windows.Shapes.Rectangle
+                {
+                    Width = w, Height = h, RadiusX = 2, RadiusY = 2,
+                    Fill = new SolidColorBrush(Color.FromRgb(0x4A, 0x4D, 0x5A)),
+                    Stroke = sel ? Brushes.White : new SolidColorBrush(Color.FromArgb(70, 255, 255, 255)), StrokeThickness = sel ? 1.5 : 1,
+                };
+                System.Windows.Controls.Canvas.SetLeft(c, x); System.Windows.Controls.Canvas.SetTop(c, y);
+                canvas.Children.Add(c);
+            }
+            if (!centro)
+            {
+                var mouse = new System.Windows.Shapes.Path
+                {
+                    Fill = Brushes.White, Stroke = Brushes.Black, StrokeThickness = 0.8,
+                    Data = Geometry.Parse("M 80,40 L 80,52 L 83,49 L 85.5,54 L 87.5,53 L 85,48 L 89,48 Z"),
+                };
+                canvas.Children.Add(mouse);
+            }
+            return new Border { Background = new SolidColorBrush(Color.FromRgb(0x14, 0x15, 0x1A)), CornerRadius = new CornerRadius(8),
+                Child = canvas, HorizontalAlignment = HorizontalAlignment.Left };
+        }
         if (estilo == "Carrossel")
         {
             var anel = new System.Windows.Shapes.Ellipse { Width = 128, Height = 46, Stroke = new SolidColorBrush(Color.FromArgb(50, 255, 255, 255)), StrokeThickness = 1 };
@@ -190,6 +241,13 @@ public partial class MainWindow : Window
         }
         return new Border { Background = new SolidColorBrush(Color.FromRgb(0x14, 0x15, 0x1A)), CornerRadius = new CornerRadius(8),
             Child = canvas, HorizontalAlignment = HorizontalAlignment.Left };
+    }
+
+    void FundoAltTab_Checked(object sender, RoutedEventArgs e)
+    {
+        if (_carregandoAltTab || sender is not RadioButton { Tag: string fundo, Content: string nome }) return;
+        AltTab.Fundo = fundo;
+        Status($"Fundo do Alt+Tab: {nome}. Já vale na próxima vez que você apertar Alt+Tab.");
     }
 
     void EstiloAltTab_Checked(object sender, RoutedEventArgs e)
