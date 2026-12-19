@@ -65,6 +65,7 @@ public partial class MainWindow : Window
             // Primeira coisa: guardar como o Windows está (cada configuração só na primeira vez).
             _snapshot = Snapshot.EnsureCaptured();
             CarregarTudo();
+            MontarMenu();
             Dispatcher.BeginInvoke(() => Rolagem.ScrollToTop(), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
             Status($"Tudo pronto. O jeito original do seu Windows está guardado desde {_snapshot.Created:dd/MM/yyyy HH:mm}.");
         };
@@ -582,7 +583,12 @@ public partial class MainWindow : Window
     /// <summary>Desenha uma Área de Trabalho em miniatura com as escolhas de agora (nada muda no Windows).</summary>
     void DesenharPrevia()
     {
-        var c = PreviaVisual;
+        DesenharPreviaEm(PreviaVisual);
+        DesenharPreviaEm(PreviaInicio);
+    }
+
+    void DesenharPreviaEm(System.Windows.Controls.Canvas c)
+    {
         c.Children.Clear();
         double W = c.Width, H = c.Height;
         bool escuro = RbEscuro.IsChecked == true, vidro = ChkTransparencia.IsChecked == true;
@@ -651,7 +657,7 @@ public partial class MainWindow : Window
         }
         Add(new TextBlock { Text = "12:00", FontSize = 8, Foreground = escuro ? S(0xDD, 0xDD, 0xE2) : S(0x30, 0x30, 0x36) }, W - 34, H - 18);
 
-        TxtPreviaVisual.Text = $"Tema {(escuro ? "escuro" : "claro")}, {TxtCorAtual.Text.ToLowerInvariant()}, {deOnde}. É só um desenho: nada muda até você clicar em Aplicar.";
+        TxtPreviaVisual.Text = TxtPreviaInicio.Text = $"Tema {(escuro ? "escuro" : "claro")}, {TxtCorAtual.Text.ToLowerInvariant()}, {deOnde}. É só um desenho: nada muda até você clicar em Aplicar.";
     }
 
     void Tema_Changed(object sender, RoutedEventArgs e) =>
@@ -951,7 +957,8 @@ public partial class MainWindow : Window
 
     void Abas_Changed(object sender, SelectionChangedEventArgs e)
     {
-        if (e.OriginalSource != Abas || Abas.SelectedItem is not TabItem { Content: ScrollViewer sv }) return;
+        if (e.OriginalSource != Abas || Abas.SelectedItem is not TabItem { Content: ScrollViewer sv } aba) return;
+        if (Menu.SelectedItem is not Pagina { } p || p.Aba != aba) Menu.SelectedItem = _paginas.FirstOrDefault(x => x.Aba == aba);
         Dispatcher.BeginInvoke(() => sv.ScrollToTop(), System.Windows.Threading.DispatcherPriority.Loaded);
     }
 
