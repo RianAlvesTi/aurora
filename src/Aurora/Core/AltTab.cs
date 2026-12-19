@@ -6,97 +6,145 @@ using Microsoft.Win32;
 namespace Aurora.Core;
 
 /// <summary>
-/// Liga, desliga e configura o Alt+Tab do Aurora (o programa AuroraAjudante.exe, na mesma pasta).
-/// Ligado = o ajudante abre junto com o Windows (entrada "Aurora" em Inicializar do usuário).
+/// O ajudante do Aurora (AuroraAjudante.exe, na mesma pasta): um programa pequeno que fica ligado só
+/// quando alguma parte dele está em uso, o Alt+Tab e/ou o papel de parede animado.
+/// Ligado = abre junto com o Windows (entrada "Aurora" em Inicializar do usuário).
+/// As escolhas ficam em HKCU\Software\Aurora e o ajudante relê quando o painel avisa.
 /// </summary>
-public static class AltTab
+public static class Ajudante
 {
-    public static readonly string[] Styles = ["Fileira", "Carrossel", "Pilha", "Grade", "Arco", "Roda", "Icones", "Destaque"];
-
     const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
-    const string RunName = "Aurora Alt+Tab";
-    const string ConfigKey = @"Software\Aurora";
-    const string StyleName = "AltTabEstilo";
+    const string RunName = "Aurora";
+    const string OldRunName = "Aurora Alt+Tab";     // nome usado na v0.3.0
+    public const string ConfigKey = @"Software\Aurora";
+    const uint MsgReload = 0x8000 + 20;              // o mesmo número do ajudante
 
     public static string HelperPath => Path.Combine(AppContext.BaseDirectory, "AuroraAjudante.exe");
     public static bool Available => File.Exists(HelperPath);
     public static bool Running => FindWindowW("AuroraAjudante", null) != 0;
 
-    public static bool Enabled
+    public static bool AltTabOn => Flag("AltTab") ?? HasRun(OldRunName) || HasRun(RunName);
+    public static bool PapelOn => Flag("PapelAnimado") ?? false;
+
+    public static string? GetText(string name)
     {
-        get
-        {
-            using var k = Registry.CurrentUser.OpenSubKey(RunKey);
-            return k?.GetValue(RunName) is string;
-        }
+        using var k = Registry.CurrentUser.OpenSubKey(ConfigKey);
+        return k?.GetValue(name) as string;
     }
 
-    public static string Style
+    public static void SetText(string name, string value)
     {
-        get
-        {
-            using var k = Registry.CurrentUser.OpenSubKey(ConfigKey);
-            var v = k?.GetValue(StyleName) as string;
-            return Styles.Contains(v) ? v! : "Fileira";
-        }
-        set
-        {
-            using var k = Registry.CurrentUser.CreateSubKey(ConfigKey);
-            k.SetValue(StyleName, value); // o ajudante lê na próxima vez que o Alt+Tab abrir
-        }
+        using var k = Registry.CurrentUser.CreateSubKey(ConfigKey);
+        k.SetValue(name, value);
     }
 
-    public static void Enable()
-    {
-        using (var k = Registry.CurrentUser.CreateSubKey(RunKey))
-            k.SetValue(RunName, $"\"{HelperPath}\"");
-        if (!Running) Process.Start(new ProcessStartInfo(HelperPath) { UseShellExecute = false })?.Dispose();
-    }
-
-    /// <summary>Desliga e tira do Inicializar. Devolve um texto se algo não deu certo.</summary>
-    public static string? Disable()
+    /// <summary>Liga ou desliga uma parte e deixa o ajudante do jeito certo. Devolve um texto se algo falhou.</summary>
+    public static string? Set(bool? altTab = null, bool? papel = null)
     {
         try
         {
-            using (var k = Registry.CurrentUser.OpenSubKey(RunKey, true))
-                k?.DeleteValue(RunName, false);
-            Stop();
+            bool a = altTab ?? AltTabOn, p = papel ?? PapelOn;
+            using (var k = Registry.CurrentUser.CreateSubKey(ConfigKey))
+            {
+                k.SetValue("AltTab", a ? 1 : 0, RegistryValueKind.DWord);
+                k.SetValue("PapelAnimado", p ? 1 : 0, RegistryValueKind.DWord);
+            }
+            using (var run = Registry.CurrentUser.CreateSubKey(RunKey))
+            {
+                run.DeleteValue(OldRunName, false);
+                if (a || p) run.SetValue(RunName, $"\"{HelperPath}\"");
+                else run.DeleteValue(RunName, false);
+            }
+            Notify();
             return null;
         }
-        catch (Exception ex) { return "Alt+Tab do Aurora (" + ex.Message + ")"; }
+        catch (Exception ex) { return "ajudante do Aurora (" + ex.Message + ")"; }
     }
 
-    static void Stop()
+    /// <summary>Avisa o ajudante que algo mudou (ou abre ele, se precisar e não estiver aberto).</summary>
+    public static void Notify()
     {
-        for (int i = 0; i < 20; i++)
-        {
-            var h = FindWindowW("AuroraAjudante", null);
-            if (h == 0) return;
-            PostMessageW(h, 0x0010 /*WM_CLOSE*/, 0, 0);
-            Thread.Sleep(50);
-        }
+        var h = FindWindowW("AuroraAjudante", null);
+        if (h != 0) PostMessageW(h, MsgReload, 0, 0);
+        else if ((AltTabOn || PapelOn) && Available)
+            Process.Start(new ProcessStartInfo(HelperPath) { UseShellExecute = false })?.Dispose();
     }
 
-    /// <summary>Mostra o estilo por alguns segundos, sem trocar de janela.</summary>
-    public static void Demo(string style)
-    {
-        if (!Available || !Styles.Contains(style)) return;
-        Process.Start(new ProcessStartInfo(HelperPath, "--demo " + style) { UseShellExecute = false })?.Dispose();
-    }
-
-    /// <summary>Usado pelo "Desfazer tudo": desliga e apaga a preferência de estilo.</summary>
+    /// <summary>Usado pelo "Desfazer tudo": desliga tudo e apaga as preferências do ajudante.</summary>
     public static string? RestoreOriginal()
     {
-        var problem = Disable();
+        var problem = Set(false, false);
         try
         {
             using var k = Registry.CurrentUser.OpenSubKey(ConfigKey, true);
-            k?.DeleteValue(StyleName, false);
+            foreach (var n in new[] { "AltTab", "PapelAnimado", "AltTabEstilo", "PapelVelocidade" }) k?.DeleteValue(n, false);
         }
         catch (Exception) { }
         return problem;
     }
 
+    public static void Demo(string style)
+    {
+        if (!Available) return;
+        Process.Start(new ProcessStartInfo(HelperPath, "--demo " + style) { UseShellExecute = false })?.Dispose();
+    }
+
+    static bool? Flag(string name)
+    {
+        using var k = Registry.CurrentUser.OpenSubKey(ConfigKey);
+        return k?.GetValue(name) is int v ? v != 0 : null;
+    }
+
+    static bool HasRun(string name)
+    {
+        using var k = Registry.CurrentUser.OpenSubKey(RunKey);
+        return k?.GetValue(name) is string;
+    }
+
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern nint FindWindowW(string cls, string? name);
     [DllImport("user32.dll")] static extern int PostMessageW(nint h, uint m, nint w, nint l);
+}
+
+/// <summary>Alt+Tab do Aurora (parte do ajudante).</summary>
+public static class AltTab
+{
+    public static readonly string[] Styles = ["Fileira", "Carrossel", "Pilha", "Grade", "Arco", "Roda", "Icones", "Destaque"];
+
+    public static bool Available => Ajudante.Available;
+    public static bool Running => Ajudante.Running;
+    public static bool Enabled => Ajudante.AltTabOn;
+
+    public static string Style
+    {
+        get => Ajudante.GetText("AltTabEstilo") is { } v && Styles.Contains(v) ? v : "Fileira";
+        set => Ajudante.SetText("AltTabEstilo", value); // o ajudante lê na próxima vez que o Alt+Tab abrir
+    }
+
+    public static void Enable()
+    {
+        if (Ajudante.Set(altTab: true) is { } p) throw new InvalidOperationException(p);
+    }
+
+    public static string? Disable() => Ajudante.Set(altTab: false);
+
+    public static void Demo(string style) => Ajudante.Demo(style);
+}
+
+/// <summary>Papel de parede animado "Aurora" (parte do ajudante).</summary>
+public static class PapelAnimado
+{
+    public static readonly string[] Speeds = ["Calma", "Normal", "Viva"];
+
+    public static bool Enabled => Ajudante.PapelOn;
+
+    public static string Speed
+    {
+        get => Ajudante.GetText("PapelVelocidade") is { } v && Speeds.Contains(v) ? v : "Normal";
+        set { Ajudante.SetText("PapelVelocidade", value); Ajudante.Notify(); }
+    }
+
+    public static string? Set(bool on) => Ajudante.Set(papel: on);
+
+    /// <summary>Quando a cor de destaque muda, o papel animado troca de cor junto.</summary>
+    public static void Refresh() { if (Enabled) Ajudante.Notify(); }
 }

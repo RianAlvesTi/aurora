@@ -45,7 +45,14 @@
   (WH_KEYBOARD_LL, sem entrar em outros programas). Liga pela aba "Alt+Tab" (entrada em Inicializar);
   "Desfazer tudo" desliga. Medido: parado ~2 MB de memória ativa (7 MB reservados) e 0% de processador.
   Limite do Windows: com uma janela de administrador na frente, aparece o Alt+Tab normal.
-- **Papel de parede animado** que pausa sozinho com jogo ou janela em tela cheia.
+- [feito] Mais estilos de Alt+Tab: Arco, Roda gigante, Só ícones e Destaque (8 no total).
+- [feito] **Papel de parede animado "Aurora"**: faixas de luz nas cores do destaque, atrás dos ícones
+  (camada de fundo do Windows pedida com 0x052C; no Windows 11 24H2+ a janela vira filha do Progman,
+  logo abaixo do SHELLDLL_DefView, com WS_EX_LAYERED). Desenha 320x180, suaviza até a metade da tela e
+  o Windows só dobra. Medido: ~2 ms por quadro a 15 quadros/s = 1,8% de um núcleo; pausa (0%) com jogo,
+  tela cheia, apresentação ou janela maximizada. Velocidade: Calma / Normal / Viva.
+- O ajudante liga só o que estiver marcado (HKCU\Software\Aurora: AltTab, PapelAnimado) e fecha sozinho
+  se nada estiver ligado. Inicializar: valor "Aurora".
 - Meta: menos de 30 MB e perto de 0% de processador parado.
 - Religar as animações oficiais de janelas (abrir, minimizar e maximizar) como opção.
 

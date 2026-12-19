@@ -13,6 +13,8 @@ sealed unsafe class Troca
 {
     public const string ClassName = "AuroraAjudante";
     const uint MsgOpen = WM_APP + 1, MsgStep = WM_APP + 2, MsgCommit = WM_APP + 3, MsgCancel = WM_APP + 4;
+    /// <summary>O painel avisa que mudou o que está ligado (Alt+Tab, papel animado, velocidade).</summary>
+    const uint MsgReload = WM_APP + 20;
     const nint TimerAnim = 1, TimerDemo = 2;
     const int FrameMs = 12;
 
@@ -55,6 +57,9 @@ sealed unsafe class Troca
 
     /// <summary>Estilo da demonstração; quando tem valor, o ajudante não escuta o teclado.</summary>
     public string? Demo { get; init; }
+    /// <summary>Teste do papel animado por alguns segundos (só para testes).</summary>
+    public int PapelTeste { get; init; }
+    readonly Papel _papel = new();
     int _demoSteps;
 
     public Troca()
@@ -84,9 +89,15 @@ sealed unsafe class Troca
         int round = 1; // sem cantos arredondados na janela de tela cheia
         DwmSetWindowAttribute(_hwnd, 33, ref round, 4);
 
-        if (Demo == null)
+        if (PapelTeste > 0)
         {
-            _hook = SetWindowsHookExW(WH_KEYBOARD_LL, _hookProc, inst, 0);
+            _papel.TestPhoto = Environment.GetEnvironmentVariable("AURORA_PAPEL_FOTO");
+            _papel.Start();
+            SetTimer(_hwnd, TimerDemo, (uint)(PapelTeste * 1000), 0);
+        }
+        else if (Demo == null)
+        {
+            if (!AplicarPreferencias()) return 0; // nada ligado: não precisa ficar aberto
             TrimMemory();
         }
         else
@@ -149,6 +160,7 @@ sealed unsafe class Troca
             case MsgCancel: Close(false); return 0;
             case WM_TIMER:
                 if (w == TimerAnim) Tick();
+                else if (w == TimerDemo && PapelTeste > 0) DestroyWindow(h);
                 else if (w == TimerDemo)
                 {
                     if (++_demoSteps <= 3) Step(1);
@@ -174,7 +186,11 @@ sealed unsafe class Troca
             case WM_ERASEBKGND: return 1;
             case WM_PAINT: Paint(); ValidateRect(h, 0); return 0;
             case WM_CLOSE: DestroyWindow(h); return 0;
-            case WM_DESTROY: PostQuitMessage(0); return 0;
+            case MsgReload:
+                if (!AplicarPreferencias()) DestroyWindow(h);
+                else _papel.Reload();
+                return 0;
+            case WM_DESTROY: _papel.Stop(); PostQuitMessage(0); return 0;
         }
         return DefWindowProcW(h, m, w, l);
     }
@@ -616,6 +632,21 @@ sealed unsafe class Troca
     }
 
     // ------------------------------------------------------------------ preferências (o painel grava)
+
+    /// <summary>Liga ou desliga cada parte conforme o painel gravou. Devolve false se nada está ligado.</summary>
+    bool AplicarPreferencias()
+    {
+        bool altTab = LerLigado("AltTab", padrao: true);  // versões antigas só tinham o Alt+Tab
+        bool papel = LerLigado("PapelAnimado", padrao: false);
+
+        if (altTab && _hook == 0) _hook = SetWindowsHookExW(WH_KEYBOARD_LL, _hookProc, GetModuleHandleW(0), 0);
+        if (!altTab && _hook != 0) { UnhookWindowsHookEx(_hook); _hook = 0; }
+        if (papel) _papel.Start(); else _papel.Stop();
+        return altTab || papel;
+    }
+
+    static bool LerLigado(string nome, bool padrao) =>
+        Registry.GetValue(@"HKEY_CURRENT_USER\Software\Aurora", nome, null) is int v ? v != 0 : padrao;
 
     static Estilo LerEstilo()
     {

@@ -99,6 +99,23 @@
                                 <TextBlock x:Name="TxtImagem" Opacity="0.6" FontSize="12" Margin="0,4,0,0" TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                         </Border>
+
+                        <TextBlock Style="{StaticResource Secao}" Text="Papel de parede animado" />
+                        <Border Style="{StaticResource Cartao}" Margin="0,0,0,8">
+                            <StackPanel>
+                                <CheckBox x:Name="ChkPapelAnimado" FontSize="15" Content="Aurora animada atrás dos ícones"
+                                          Checked="PapelAnimado_Ligar" Unchecked="PapelAnimado_Desligar" />
+                                <TextBlock TextWrapping="Wrap" Opacity="0.75" Margin="0,8,0,0"
+                                           Text="Faixas de luz suaves, como uma aurora no céu, nas cores do seu destaque. Muda na hora. Pausa sozinha quando a Área de Trabalho não aparece (jogo, tela cheia ou janela maximizada): aí não gasta nada." />
+                                <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                                    <TextBlock Text="Velocidade:" VerticalAlignment="Center" Margin="0,0,14,0" />
+                                    <RadioButton x:Name="RbVelCalma" GroupName="VelPapel" Content="Calma" Tag="Calma" Checked="VelPapel_Checked" MinWidth="0" Margin="0,0,18,0" />
+                                    <RadioButton x:Name="RbVelNormal" GroupName="VelPapel" Content="Normal" Tag="Normal" Checked="VelPapel_Checked" MinWidth="0" Margin="0,0,18,0" />
+                                    <RadioButton x:Name="RbVelViva" GroupName="VelPapel" Content="Viva" Tag="Viva" Checked="VelPapel_Checked" MinWidth="0" />
+                                </StackPanel>
+                                <TextBlock x:Name="TxtPapelAnimado" TextWrapping="Wrap" Opacity="0.6" FontSize="12" Margin="0,8,0,0" />
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>

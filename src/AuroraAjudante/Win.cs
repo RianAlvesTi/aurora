@@ -21,6 +21,7 @@ static unsafe class Win
     public const int GWL_STYLE = -16, GWL_EXSTYLE = -20, GCLP_HICON = -14, GCLP_HICONSM = -34;
     public const uint WS_POPUP = 0x80000000, WS_EX_TOPMOST = 0x8, WS_EX_TOOLWINDOW = 0x80, WS_EX_APPWINDOW = 0x40000,
         WS_EX_NOACTIVATE = 0x08000000, WS_EX_LAYERED = 0x80000;
+    public const uint WS_CHILD = 0x40000000, WS_VISIBLE = 0x10000000, WS_CLIPSIBLINGS = 0x04000000;
     public const int SW_HIDE = 0, SW_SHOWNOACTIVATE = 4, SW_RESTORE = 9;
     public const uint SWP_NOACTIVATE = 0x10, SWP_SHOWWINDOW = 0x40;
     public const uint GW_OWNER = 4;
@@ -67,6 +68,13 @@ static unsafe class Win
         public int fVisible, fSourceClientAreaOnly;
     }
 
+    [StructLayout(LayoutKind.Sequential)]
+    public struct BITMAPINFOHEADER
+    {
+        public uint biSize; public int biWidth, biHeight; public ushort biPlanes, biBitCount;
+        public uint biCompression, biSizeImage; public int biXPelsPerMeter, biYPelsPerMeter; public uint biClrUsed, biClrImportant;
+    }
+
     public delegate nint WndProc(nint hwnd, uint msg, nint wParam, nint lParam);
     public delegate nint HookProc(int code, nint wParam, nint lParam);
     public delegate int EnumProc(nint hwnd, nint lParam);
@@ -74,7 +82,7 @@ static unsafe class Win
     const string U = "user32.dll", G = "gdi32.dll", D = "dwmapi.dll", K = "kernel32.dll";
 
     [DllImport(U)] public static extern ushort RegisterClassExW(ref WNDCLASSEX wc);
-    [DllImport(U, CharSet = CharSet.Unicode)] public static extern nint CreateWindowExW(uint ex, string cls, string name, uint style,
+    [DllImport(U, CharSet = CharSet.Unicode, SetLastError = true)] public static extern nint CreateWindowExW(uint ex, string cls, string name, uint style,
         int x, int y, int w, int h, nint parent, nint menu, nint inst, nint param);
     [DllImport(U)] public static extern nint DefWindowProcW(nint h, uint m, nint w, nint l);
     [DllImport(U)] public static extern int GetMessageW(out MSG m, nint h, uint min, uint max);
@@ -148,6 +156,19 @@ static unsafe class Win
     [DllImport(D)] public static extern int DwmSetWindowAttribute(nint h, int attr, ref int value, int size);
 
     [DllImport(U)] public static extern int DestroyIcon(nint icon);
+    [DllImport(U, SetLastError = true)] public static extern nint SetParent(nint child, nint parent);
+    [DllImport(U)] public static extern nint SetWindowLongPtrW(nint h, int idx, nint value);
+    [DllImport(U)] public static extern int EnumChildWindows(nint parent, EnumProc proc, nint l);
+    [DllImport(U)] public static extern nint GetParent(nint h);
+    [DllImport(U)] public static extern int GetSystemMetrics(int idx);
+    [DllImport(U)] public static extern int IsZoomed(nint h);
+    [DllImport(U)] public static extern int GetWindowRect(nint h, out RECT r);
+    [DllImport(U, CharSet = CharSet.Unicode)] public static extern int SystemParametersInfoW(uint action, uint param, char* pv, uint flags);
+    [DllImport("shell32.dll")] public static extern int SHQueryUserNotificationState(out int state);
+    [DllImport(G)] public static extern int SetStretchBltMode(nint dc, int mode);
+    [DllImport(G)] public static extern int SetBrushOrgEx(nint dc, int x, int y, nint old);
+    [DllImport(G)] public static extern int StretchDIBits(nint dc, int xd, int yd, int wd, int hd, int xs, int ys, int ws, int hs,
+        void* bits, ref BITMAPINFOHEADER bmi, uint usage, uint rop);
     [DllImport("shell32.dll", CharSet = CharSet.Unicode)] public static extern int SHDefExtractIconW(string file, int index, uint flags,
         out nint large, out nint small, uint sizes);
     [DllImport(K)] public static extern nint OpenProcess(uint access, int inherit, uint pid);

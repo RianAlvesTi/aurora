@@ -207,7 +207,7 @@ public sealed class Snapshot
         SystemSettings.BroadcastAll();
 
         problems.AddRange(FolderIcons.RestoreAll());
-        if (AltTab.RestoreOriginal() is { } altTab) problems.Add(altTab);
+        if (Ajudante.RestoreOriginal() is { } ajudante) problems.Add(ajudante);
 
         // Windhawk: volta cada extensão ao visual de antes (normalmente o normal do Windows).
         var voltar = new Dictionary<string, string>();
