@@ -124,6 +124,21 @@
             <TabItem Header="Barra e Iniciar">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,10,0">
                     <StackPanel>
+                        <Border x:Name="CartaoInstalar" Style="{StaticResource Cartao}" Margin="0,14,0,0" Visibility="Collapsed"
+                                BorderBrush="{DynamicResource AccentFillColorDefaultBrush}" BorderThickness="2">
+                            <DockPanel>
+                                <Button x:Name="BtnInstalar" DockPanel.Dock="Right" Content="Instalar com 1 clique" Padding="18,9"
+                                        Style="{DynamicResource AccentButtonStyle}" VerticalAlignment="Center" Click="Instalar_Click" />
+                                <StackPanel Margin="0,0,16,0">
+                                    <TextBlock Text="Falta uma peça para mudar a barra e o Iniciar" FontWeight="SemiBold" FontSize="15" />
+                                    <TextBlock TextWrapping="Wrap" Opacity="0.8" Margin="0,4,0,0"
+                                               Text="Para redesenhar a barra e o Iniciar, o Aurora usa o Windhawk: um programa gratuito e de código aberto, usado por milhões de pessoas, que entra no Explorador do Windows para trocar o desenho. O Aurora instala ele e as 2 extensões (Taskbar Styler e Start Menu Styler) direto das fontes oficiais. O Windows vai pedir permissão uma vez." />
+                                    <TextBlock TextWrapping="Wrap" Opacity="0.6" FontSize="12" Margin="0,4,0,0"
+                                               Text="Alguns antivírus estranham programas que mexem por dentro de outros, como o Windhawk. Se a barra travar um dia, reinicie o PC ou use Desfazer tudo." />
+                                    <TextBlock x:Name="TxtInstalar" TextWrapping="Wrap" FontSize="12" Margin="0,6,0,0" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
                         <Border Style="{StaticResource Cartao}" Margin="0,14,0,0" BorderBrush="{DynamicResource AccentFillColorDefaultBrush}">
                             <DockPanel>
                                 <ToggleButton x:Name="BtnAoVivo" DockPanel.Dock="Right" Content="Testar ao vivo" Padding="16,8"

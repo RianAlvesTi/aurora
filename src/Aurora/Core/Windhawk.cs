@@ -19,9 +19,9 @@ public static class Windhawk
 
     const string ModsKey = @"SOFTWARE\Windhawk\Engine\Mods\";
 
-    /// <summary>Só aceita nomes simples de visual (letras, números, _ - &amp;), nunca outro tipo de texto.</summary>
+    /// <summary>Só aceita nomes simples de visual (letras, números, espaço, _ - &amp;), nunca outro tipo de texto.</summary>
     public static bool IsValidName(string theme) =>
-        theme.Length <= 80 && theme.All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '-' or '&');
+        theme.Length <= 80 && theme.Trim() == theme && theme.All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '-' or '&' or ' ');
 
     /// <summary>Um visual oferecido pela extensão: o nome interno e o nome que aparece na tela.</summary>
     public sealed record Theme(string Key, string Label)
@@ -72,9 +72,11 @@ public static class Windhawk
         return k != null && (k.GetValue("Disabled") is not int d || d == 0);
     }
 
+    /// <summary>Visual ligado agora. Se for um tema do Aurora, devolve o nome dele (ex.: Aurora_Ilha).</summary>
     public static string? CurrentTheme(string mod)
     {
         using var k = Registry.LocalMachine.OpenSubKey(ModsKey + mod + @"\Settings");
+        if (k?.GetValue(AuroraThemes.Marker) is string aurora && AuroraThemes.IsAurora(aurora)) return aurora;
         return k?.GetValue("theme") as string;
     }
 
@@ -102,8 +104,8 @@ public static class Windhawk
     }
 
     /// <summary>
-    /// Roda só no modo com permissão de administrador. Só grava o nome de um visual nas duas
-    /// extensões conhecidas, nada mais.
+    /// Roda só no modo com permissão de administrador. Grava o nome de um visual nas duas extensões
+    /// conhecidas. Um tema do Aurora (só na barra) também grava os estilos dele, lidos da pasta Temas\Barra.
     /// </summary>
     public static int ApplyElevated(IEnumerable<string> args)
     {
@@ -116,7 +118,16 @@ public static class Windhawk
                 using var mod = Registry.LocalMachine.OpenSubKey(ModsKey + parts[0], true);
                 using var settings = Registry.LocalMachine.OpenSubKey(ModsKey + parts[0] + @"\Settings", true);
                 if (mod == null || settings == null) return 3;
-                settings.SetValue("theme", parts[1], RegistryValueKind.String);
+                if (AuroraThemes.IsAurora(parts[1]))
+                {
+                    if (parts[0] != TaskbarMod || AuroraThemes.Load(parts[1]) is not { } aurora) return 4;
+                    AuroraThemes.Write(settings, parts[0], aurora);
+                }
+                else
+                {
+                    AuroraThemes.Remove(settings, parts[0]); // volta os estilos de antes, se havia tema do Aurora
+                    settings.SetValue("theme", parts[1], RegistryValueKind.String);
+                }
                 // O Windhawk vê esse horário mudar e recarrega o visual na hora.
                 mod.SetValue("SettingsChangeTime", (int)DateTimeOffset.UtcNow.ToUnixTimeSeconds(), RegistryValueKind.DWord);
             }

@@ -1,0 +1,17 @@
+{
+  "nome": "Aurora Ilha",
+  "descricao": "Barra flutuante no centro, de vidro tingido com a sua cor de destaque e cantos redondos.",
+  "base": "DockLike",
+  "clicarAtraves": true,
+  "constantes": [
+    "DockBackground=<WindhawkBlur BlurAmount=\"24\" TintColor=\"{ThemeResource SystemAccentColorDark3}\" TintOpacity=\"0.55\" FallbackColor=\"{ThemeResource SystemAccentColorDark3}\" />",
+    "DockTopGap=2",
+    "DockBottomGap=6"
+  ],
+  "estilos": [
+    {
+      "alvo": "Taskbar.TaskbarFrame > Grid#RootGrid > Taskbar.TaskbarBackground > Grid",
+      "estilos": [ "CornerRadius=14" ]
+    }
+  ]
+}

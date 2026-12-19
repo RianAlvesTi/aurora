@@ -17,6 +17,11 @@
     <SatelliteResourceLanguages>pt-BR</SatelliteResourceLanguages>
   </PropertyGroup>
 
+  <!-- Temas próprios do Aurora para a barra: ficam como arquivos ao lado do Aurora.exe para qualquer um mudar -->
+  <ItemGroup>
+    <None Include="Temas\**\*.json;Temas\**\*.md" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <!-- O ajudante do Alt+Tab é compilado junto e fica na mesma pasta do Aurora.exe -->
   <ItemGroup>
     <ProjectReference Include="..\AuroraAjudante\AuroraAjudante.csproj" ReferenceOutputAssembly="false" />

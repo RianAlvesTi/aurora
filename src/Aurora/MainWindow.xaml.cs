@@ -238,8 +238,35 @@ public partial class MainWindow : Window
 
     void CarregarWindhawk()
     {
+        CartaoInstalar.Visibility = WindhawkInstaller.Missing ? Visibility.Visible : Visibility.Collapsed;
         CarregarCombo(CmbBarra, TxtBarra, Windhawk.TaskbarMod, SugeridosBarra, "Windows 11 Taskbar Styler");
         CarregarCombo(CmbIniciar, TxtIniciar, Windhawk.StartMod, SugeridosIniciar, "Windows 11 Start Menu Styler");
+    }
+
+    async void Instalar_Click(object sender, RoutedEventArgs e)
+    {
+        BtnInstalar.IsEnabled = false;
+        TxtInstalar.Text = "Instalando... pode levar alguns minutos. Deixe o Aurora aberto.";
+        Status("Instalando o Windhawk e as extensões...");
+        var code = await WindhawkInstaller.RequestAsync();
+        BtnInstalar.IsEnabled = true;
+        if (code == -1)
+        {
+            TxtInstalar.Text = "Você disse \"Não\" na permissão do Windows. Nada foi instalado.";
+            Status("Instalação cancelada.");
+            return;
+        }
+        CarregarWindhawk();
+        if (code == 0 && !WindhawkInstaller.Missing)
+        {
+            TxtInstalar.Text = "";
+            Status("Pronto! Windhawk e extensões instalados. Escolha um visual abaixo (os com ✦ são do Aurora).");
+        }
+        else
+        {
+            TxtInstalar.Text = code == 0 ? "Instalou, mas o Aurora ainda não encontrou tudo. Feche e abra o Aurora." : WindhawkInstaller.Message(code);
+            Status("A instalação não terminou.");
+        }
     }
 
     static void CarregarCombo(System.Windows.Controls.Primitives.Selector combo, TextBlock info, string mod, string[] sugeridos, string nomeExtensao)
@@ -247,6 +274,8 @@ public partial class MainWindow : Window
         var pronto = Windhawk.IsInstalled && Windhawk.ModInstalled(mod);
         combo.IsEnabled = pronto;
         var itens = new List<ThemeItem> { new("", "Normal do Windows") };
+        var doAurora = pronto && mod == Windhawk.TaskbarMod ? AuroraThemes.List() : [];
+        itens.AddRange(doAurora.Select(t => new ThemeItem(t.Key, $"✦ {t.Nome}  ·  {t.Descricao}")));
         var temas = pronto ? Windhawk.ListThemes(mod).Where(t => t.Key != "").ToList() : [];
         itens.AddRange(temas.Where(t => sugeridos.Contains(t.Key)).Select(t => new ThemeItem(t.Key, "★ " + t.Label)));
         itens.AddRange(temas.Where(t => !sugeridos.Contains(t.Key)).Select(t => new ThemeItem(t.Key, t.Label)));
@@ -257,13 +286,12 @@ public partial class MainWindow : Window
         combo.SelectedItem = itens.First(i => i.Key == atual);
         if (combo is ListBox lb) lb.ScrollIntoView(combo.SelectedItem);
 
-        info.Text = !Windhawk.IsInstalled
-            ? "Para usar, instale o Windhawk (windhawk.net)."
-            : !pronto
-                ? $"No Windhawk, vá em Explorar e instale a extensão \"{nomeExtensao}\". Depois feche e abra o Aurora."
-                : (Windhawk.ModEnabled(mod) ? "" : "A extensão está desligada no Windhawk. ") +
-                  $"{temas.Count} visuais. ★ = combinam com o estilo limpo. Use \"Testar ao vivo\" para ver cada um na hora. " +
-                  "Se travar, reinicie o PC ou use Desfazer tudo.";
+        info.Text = !pronto
+            ? $"Falta instalar o Windhawk e a extensão \"{nomeExtensao}\": use o botão \"Instalar com 1 clique\" lá em cima."
+            : (Windhawk.ModEnabled(mod) ? "" : "A extensão está desligada no Windhawk. ") +
+              (doAurora.Count > 0 ? "✦ = temas do próprio Aurora. " : "") +
+              $"{temas.Count} visuais da extensão. ★ = combinam com o estilo limpo. Use \"Testar ao vivo\" para ver cada um na hora. " +
+              "Se travar, reinicie o PC ou use Desfazer tudo.";
     }
 
     void SelectAccent(Color c)

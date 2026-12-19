@@ -1,0 +1,20 @@
+{
+  "nome": "Aurora Faixa",
+  "descricao": "Barra escura de vidro com uma faixa de luz em cima, nas cores da aurora (verde, a sua cor e lilás).",
+  "base": "",
+  "clicarAtraves": false,
+  "estilos": [
+    {
+      "alvo": "Taskbar.TaskbarFrame > Grid#RootGrid > Taskbar.TaskbarBackground > Grid > Rectangle#BackgroundFill",
+      "estilos": [ "Fill:=<WindhawkBlur BlurAmount=\"26\" TintColor=\"#C0101116\" FallbackColor=\"#FF101116\" />" ]
+    },
+    {
+      "alvo": "Rectangle#BackgroundStroke",
+      "estilos": [
+        "Height=2",
+        "VerticalAlignment=Top",
+        "Fill:=<LinearGradientBrush StartPoint=\"0,0.5\" EndPoint=\"1,0.5\"><GradientStop Color=\"#0034D3B0\" Offset=\"0\" /><GradientStop Color=\"#FF34D3B0\" Offset=\"0.25\" /><GradientStop Color=\"{ThemeResource SystemAccentColorLight2}\" Offset=\"0.55\" /><GradientStop Color=\"#FFC86BE0\" Offset=\"0.8\" /><GradientStop Color=\"#00C86BE0\" Offset=\"1\" /></LinearGradientBrush>"
+      ]
+    }
+  ]
+}

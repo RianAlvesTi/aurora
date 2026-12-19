@@ -53,6 +53,13 @@
   tela cheia, apresentação ou janela maximizada. Velocidade: Calma / Normal / Viva.
 - O ajudante liga só o que estiver marcado (HKCU\Software\Aurora: AltTab, PapelAnimado) e fecha sozinho
   se nada estiver ligado. Inicializar: valor "Aurora".
+
+- [feito] **Instalar com 1 clique** (aba Barra e Iniciar): instala o Windhawk pelo winget e as extensões
+  Taskbar Styler e Start Menu Styler direto de mods.windhawk.net (versions.json → <versão>.wh.cpp + <versão>_64.dll),
+  registrando igual ao botão "Instalar" do Windhawk (Engine\Mods\64, ModsSource, HKLM\SOFTWARE\Windhawk\Engine\Mods,
+  opções iniciais lidas do código, userprofile.json). Decisão: o Aurora NÃO injeta código por conta própria; usa o Windhawk.
+- [feito] **Temas próprios do Aurora para a barra** (src/Aurora/Temas/Barra/*.json, aparecem com ✦): Aurora Ilha,
+  Aurora Vidro, Aurora Faixa. Ao trocar para outro visual ou Desfazer tudo, voltam os estilos que a pessoa tinha.
 - Meta: menos de 30 MB e perto de 0% de processador parado.
 - Religar as animações oficiais de janelas (abrir, minimizar e maximizar) como opção.
 
