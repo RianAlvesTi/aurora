@@ -7,6 +7,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>Aurora</AssemblyName>
+    <ApplicationIcon>Assets\aurora.ico</ApplicationIcon>
     <RootNamespace>Aurora</RootNamespace>
     <Version>0.1.0</Version>
     <!-- O tema Fluent (visual do Windows 11) do WPF ainda é marcado como experimental -->
@@ -27,4 +28,7 @@
     <ProjectReference Include="..\AuroraAjudante\AuroraAjudante.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Resource Include="Assets\aurora.ico" />
+  </ItemGroup>
 </Project>

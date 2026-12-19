@@ -15,7 +15,7 @@ sealed unsafe class Troca
     const uint MsgOpen = WM_APP + 1, MsgStep = WM_APP + 2, MsgCommit = WM_APP + 3, MsgCancel = WM_APP + 4;
     /// <summary>O painel avisa que mudou o que está ligado (Alt+Tab, papel animado, velocidade).</summary>
     const uint MsgReload = WM_APP + 20;
-    const nint TimerAnim = 1, TimerDemo = 2, TimerPapel = 3;
+    const nint TimerAnim = 1, TimerDemo = 2, TimerPapel = 3, TimerCor = 4;
     readonly uint _msgTaskbarCreated = RegisterWindowMessageW("TaskbarCreated");
     const int FrameMs = 12;
 
@@ -169,6 +169,7 @@ sealed unsafe class Troca
             case WM_TIMER:
                 if (w == TimerAnim) Tick();
                 else if (w == TimerPapel) _papel.Check();
+                else if (w == TimerCor) { KillTimer(h, TimerCor); _papel.Reload(); }
                 else if (w == TimerDemo && PapelTeste > 0) DestroyWindow(h);
                 else if (w == TimerDemo)
                 {
@@ -198,6 +199,9 @@ sealed unsafe class Troca
             case var _ when m == _msgTaskbarCreated && _msgTaskbarCreated != 0:
                 // O Explorador acabou de reiniciar: monta o papel animado de novo daqui a pouco.
                 if (_papelLigado) SetTimer(h, TimerPapel, 1500, 0);
+                return 0;
+            case 0x0320: // WM_DWMCOLORIZATIONCOLORCHANGED: a pessoa trocou a cor de destaque
+                if (_papelLigado) SetTimer(h, TimerCor, 600, 0); // espera o Windows terminar de gravar a cor nova
                 return 0;
             case MsgReload:
                 if (!AplicarPreferencias()) DestroyWindow(h);

@@ -30,6 +30,7 @@ sealed unsafe class Papel
     bool _paused, _comWorkerW;
     double _speed = 1;
     (double r, double g, double b)[] _cores = new (double, double, double)[3];
+    (double r, double g, double b) _ceuTopo = (6, 8, 18), _ceuBase = (12, 16, 32);
     static bool _registered;
     // Tabela pronta de e^(-d²) para d² de 0 a 10,24 (a conta exata é cara e não muda nada na tela).
     static readonly float[] Brilho = Enumerable.Range(0, 1025).Select(i => (float)Math.Exp(-i / 100.0)).ToArray();
@@ -236,6 +237,7 @@ sealed unsafe class Papel
         int lw = _lw, lh = _lh;
         double t = _t;
         var (c0, c1, c2) = (_cores[0], _cores[1], _cores[2]);
+        var (st, sb) = (_ceuTopo, _ceuBase);
         Span<double> cen = stackalloc double[3], wid = stackalloc double[3], bri = stackalloc double[3];
         fixed (uint* px = _px)
         {
@@ -253,8 +255,8 @@ sealed unsafe class Papel
                 for (int y = 0; y < lh; y++)
                 {
                     double v = y / (double)lh;
-                    // Céu: azul bem escuro, um pouco mais claro embaixo.
-                    double r = 6 + 6 * v, g = 8 + 8 * v, b = 18 + 14 * v;
+                    // Céu: bem escuro no tom do destaque, um pouco mais claro embaixo.
+                    double r = st.r + (sb.r - st.r) * v, g = st.g + (sb.g - st.g) * v, b = st.b + (sb.b - st.b) * v;
                     for (int k = 0; k < 3; k++)
                     {
                         double d = (v - cen[k]) / wid[k];
@@ -358,16 +360,25 @@ sealed unsafe class Papel
         var vel = Registry.GetValue(@"HKEY_CURRENT_USER\Software\Aurora", "PapelVelocidade", null) as string;
         _speed = vel switch { "Calma" => 0.5, "Viva" => 2.0, _ => 1.0 };
 
-        // Cores: o destaque do Windows e dois vizinhos dele na roda de cores.
-        double hue = 160;
+        // Cores: tudo no tom da cor de destaque do Windows (as faixas variam só um pouquinho em volta dela).
+        double hue = 160, sat = 0.75;
         if (Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\DWM", "AccentColor", null) is int abgr)
         {
             int r = abgr & 0xFF, g = (abgr >> 8) & 0xFF, b = (abgr >> 16) & 0xFF;
             hue = HueOf(r, g, b);
+            sat = SatOf(r, g, b) < 0.12 ? 0.08 : 0.75;   // destaque cinza: aurora prateada
         }
-        _cores[0] = Hsl(hue - 70, 0.80, 0.55);   // verde-água, como uma aurora de verdade
-        _cores[1] = Hsl(hue, 0.75, 0.58);
-        _cores[2] = Hsl(hue + 40, 0.70, 0.55);
+        _cores[0] = Hsl(hue - 22, sat, 0.50);
+        _cores[1] = Hsl(hue, sat, 0.60);
+        _cores[2] = Hsl(hue + 22, sat * 0.95, 0.56);
+        _ceuTopo = Hsl(hue, sat * 0.55, 0.035);    // céu quase preto, puxado para a mesma cor
+        _ceuBase = Hsl(hue, sat * 0.55, 0.075);
+    }
+
+    static double SatOf(int r, int g, int b)
+    {
+        double max = Math.Max(r, Math.Max(g, b)) / 255.0, min = Math.Min(r, Math.Min(g, b)) / 255.0, l = (max + min) / 2;
+        return max - min < 1e-6 ? 0 : (max - min) / (1 - Math.Abs(2 * l - 1));
     }
 
     static double HueOf(int r, int g, int b)

@@ -67,6 +67,8 @@
   (o relógio de conferência agora fica no ajudante, não na janela do papel).
 - [feito] Alt+Tab: estilos Círculo (mouse vai para o meio, aponta para escolher) e Círculo central (a escolhida vai
   para o meio). Fundo do Alt+Tab: Escuro, Fosco, Desfocado, Transparente, Cor de destaque (AltTabFundo).
+- [feito] Aurora no tom da cor de destaque (faixas e céu) e troca sozinha quando a cor do Windows muda.
+- [feito] Ícone próprio do Aurora (docs/icone.png; desenhado por scripts/icone/desenhar-icone.py).
 - [corrigido] "Instalar com 1 clique" travava para sempre (o download esperava a tela do Aurora, parada esperando ele).
 - Meta: menos de 30 MB e perto de 0% de processador parado.
 - Religar as animações oficiais de janelas (abrir, minimizar e maximizar) como opção.

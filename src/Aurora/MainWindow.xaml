@@ -1,7 +1,7 @@
 <Window x:Class="Aurora.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Aurora" Width="900" Height="780" MinWidth="740" MinHeight="580"
+        Title="Aurora" Icon="Assets/aurora.ico" Width="900" Height="780" MinWidth="740" MinHeight="580"
         WindowStartupLocation="CenterScreen" WindowState="Maximized">
     <Grid Margin="28,16,28,18">
         <Grid.RowDefinitions>

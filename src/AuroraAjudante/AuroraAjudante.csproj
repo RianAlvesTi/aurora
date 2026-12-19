@@ -11,6 +11,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>aurora.ico</ApplicationIcon>
     <AssemblyName>AuroraAjudante</AssemblyName>
     <RootNamespace>AuroraAjudante</RootNamespace>
     <Version>0.3.0</Version>
