@@ -60,10 +60,23 @@ public static class Limpeza
             using var p = Process.Start(psi);
             p!.WaitForExit(30_000);
             if (p.ExitCode != 0) return false;
+            AtualizarCacheDeIcones();
             PrecisaReiniciar = true;
             return true;
         }
         catch (Win32Exception) { return false; } // clicou em "Não"
+    }
+
+    /// <summary>Faz o Windows desenhar os ícones de novo (sem isso ele pode continuar usando a setinha guardada).</summary>
+    public static void AtualizarCacheDeIcones()
+    {
+        try
+        {
+            using var p = Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "ie4uinit.exe"), "-show")
+                { UseShellExecute = false, CreateNoWindow = true });
+            p?.WaitForExit(10_000);
+        }
+        catch (Exception) { }
     }
 
     /// <summary>Roda só no modo com permissão de administrador.</summary>
@@ -96,7 +109,9 @@ public static class Limpeza
         w.Write((byte)S); w.Write((byte)S); w.Write((byte)0); w.Write((byte)0);
         w.Write((short)1); w.Write((short)32); w.Write(img); w.Write(22);         // tamanho e onde começa
         w.Write(40); w.Write(S); w.Write(S * 2); w.Write((short)1); w.Write((short)32); // cabeçalho da imagem
-        // o resto já é zero: pontos transparentes e máscara vazia
+        // Cores: tudo zero (transparente). A máscara precisa ser toda 1 (= "não pinta"): quando todos os pontos têm
+        // transparência zero, o Windows ignora a transparência e usa só a máscara; com máscara zero sai um quadrado preto.
+        Array.Fill(b, (byte)0xFF, 6 + 16 + 40 + S * S * 4, S * 4);
         return b;
     }
 

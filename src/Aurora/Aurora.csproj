@@ -30,6 +30,5 @@
 
   <ItemGroup>
     <Resource Include="Assets\aurora.ico" />
-    <None Include="Assets\Sons\*.wav" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

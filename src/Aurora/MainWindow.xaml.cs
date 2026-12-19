@@ -81,7 +81,6 @@ public partial class MainWindow : Window
         CarregarAltTab();
         CarregarPapelAnimado();
         CarregarTemaAuto();
-        CarregarSons();
         CarregarBusca();
     }
 
@@ -118,37 +117,6 @@ public partial class MainWindow : Window
     }
 
     void VerBusca_Click(object sender, RoutedEventArgs e) => BuscaRapida.Demo();
-
-    // ------------------------------------------------------------------ Sons
-
-    void CarregarSons()
-    {
-        ListaSons.ItemsSource ??= Sons.Todos;
-        bool tem = Sons.Disponiveis, ativos = tem && Sons.Ativos;
-        BtnUsarSons.IsEnabled = tem && !ativos;
-        BtnVoltarSons.IsEnabled = ativos;
-        TxtSons.Text = !tem ? "Os sons não estão na pasta do Aurora (Assets\\Sons)."
-            : ativos ? "Ligados: o Windows está usando os sons do Aurora." : "Desligados: o Windows usa os sons de antes.";
-    }
-
-    void OuvirSom_Click(object sender, RoutedEventArgs e)
-    {
-        if (sender is Button { Tag: Sons.Som s }) Sons.Ouvir(s);
-    }
-
-    void UsarSons_Click(object sender, RoutedEventArgs e)
-    {
-        try { Sons.Usar(); Status("Pronto: o Windows agora usa os sons do Aurora."); }
-        catch (Exception ex) { Status("Não deu para trocar os sons: " + ex.Message); }
-        CarregarSons();
-    }
-
-    void VoltarSons_Click(object sender, RoutedEventArgs e)
-    {
-        try { Sons.Voltar(_snapshot); Status("Os sons voltaram a ser os de antes."); }
-        catch (Exception ex) { Status("Não deu para voltar os sons: " + ex.Message); }
-        CarregarSons();
-    }
 
     // ------------------------------------------------------------------ Claro de dia, escuro de noite
 

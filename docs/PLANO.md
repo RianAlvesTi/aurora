@@ -77,7 +77,7 @@
   - Área de Trabalho: sem setinha nos atalhos (Shell Icons 29, com administrador), menu completo do botão direito
     (CLSID 86ca1aa0 em HKCU), esconder ícones (HideIcons + WM_COMMAND 0x7402). Pergunta antes de reiniciar o Explorador.
   - Prévia desenhada antes de aplicar (aba Visual).
-  - Sons do Aurora (8 sinos compostos por scripts/sons/compor-sons.py), com Voltar e no Desfazer tudo.
+  - (Sons do Aurora existiram na v0.4 e foram tirados a pedido: a pessoa não vai usar.)
   - Busca rápida Alt+Espaço (no ajudante, linha própria STA): apps do shell:AppsFolder, configurações, pastas, contas.
   - Lista do Iniciar só com os visuais escolhidos (OnlySearch, RosePine, Everblush, lançador escuro/claro) + "Mostrar todos".
 - [feito] Ícone próprio do Aurora (docs/icone.png; desenhado por scripts/icone/desenhar-icone.py).

@@ -46,7 +46,6 @@ public partial class MainWindow
             new("", "Busca rápida", PgBusca, "Alt+Espaço para abrir programas e pastas digitando.", NaHora,
                 "busca procurar pesquisar alt espaco lancador abrir programas contas calculadora"),
             new("", "Cursor", PgCursor, "A setinha do mouse e o tamanho dela.", Aplicar, "mouse ponteiro seta cursor tamanho"),
-            new("", "Sons", PgSons, "Sons suaves para avisos e notificações.", NaHora, "som sons audio notificacao aviso erro sino"),
             new("", "Ícones de pastas", PgPastas, "Cor e símbolo nas suas pastas.", "Muda ao clicar em \"Colocar o ícone\"",
                 "icone pasta pastas cor simbolo"),
         ];
@@ -298,7 +297,6 @@ public partial class MainWindow
             new("", "Alt+Tab do Aurora", ChkAltTab.IsChecked == true ? "Ligado  ·  " + estiloAltTab : "Desligado", Pg(PgAltTab)),
             new("", "Busca rápida", ChkBusca.IsChecked == true ? "Ligada  ·  Alt+Espaço" : "Desligada", Pg(PgBusca)),
             new("", "Cursor", (LstCursores.SelectedItem as CursorSet)?.Name ?? "Do Windows", Pg(PgCursor)),
-            new("", "Sons", Sons.Ativos ? "Sons do Aurora" : "Sons do Windows", Pg(PgSons)),
         };
         PedirPrevia();
     }

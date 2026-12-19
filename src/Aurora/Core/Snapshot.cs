@@ -61,8 +61,6 @@ public sealed class Snapshot
         (Reg.CursorsKey, "CursorBaseSize"),
         // Versão 0.4: ícones da Área de Trabalho
         (Reg.Advanced, "HideIcons"),
-        // Versão 0.4: sons
-        .. Sons.Rastreados,
     ];
 
     public static string DataDir { get; } =
