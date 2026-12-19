@@ -81,6 +81,10 @@ public partial class MainWindow : Window
                 ["Carrossel"] = ("Carrossel", "Giram em roda, como um carrossel"),
                 ["Pilha"] = ("Pilha 3D", "Empilhadas em profundidade, uma atrás da outra"),
                 ["Grade"] = ("Grade", "Todas de uma vez, lado a lado"),
+                ["Arco"] = ("Arco", "Em curva, como cartas na mão"),
+                ["Roda"] = ("Roda gigante", "Giram de cima para baixo"),
+                ["Icones"] = ("Só ícones", "Só os ícones dos programas: o mais leve e rápido"),
+                ["Destaque"] = ("Destaque", "A escolhida bem grande e as outras numa lista ao lado"),
             };
             foreach (var estilo in AltTab.Styles)
             {
@@ -90,7 +94,8 @@ public partial class MainWindow : Window
                 conteudo.Children.Add(new TextBlock { Text = nome, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 8, 0, 0) });
                 conteudo.Children.Add(new TextBlock { Text = texto, FontSize = 12, Opacity = 0.65, TextWrapping = TextWrapping.Wrap });
                 var rb = new RadioButton { GroupName = "EstiloAltTab", Tag = estilo, Content = conteudo,
-                    Margin = new Thickness(0, 0, 10, 0), VerticalContentAlignment = VerticalAlignment.Top };
+                    Margin = new Thickness(0, 0, 10, 14), VerticalContentAlignment = VerticalAlignment.Top,
+                    VerticalAlignment = VerticalAlignment.Top };
                 rb.Checked += EstiloAltTab_Checked;
                 PainelEstilos.Children.Add(rb);
             }
@@ -115,6 +120,10 @@ public partial class MainWindow : Window
             "Pilha" => [(84, 10, 48, 30, .3, false), (70, 17, 54, 34, .45, false), (56, 24, 60, 38, .65, false), (36, 34, 70, 46, 1, true)],
             "Grade" => [(14, 20, 40, 25, .75, false), (60, 20, 40, 25, .75, false), (106, 20, 40, 25, 1, true),
                         (14, 52, 40, 25, .75, false), (60, 52, 40, 25, .75, false)],
+            "Arco" => [(6, 52, 30, 20, .35, false), (124, 52, 30, 20, .35, false), (26, 34, 38, 26, .65, false), (96, 34, 38, 26, .65, false), (50, 16, 60, 40, 1, true)],
+            "Roda" => [(56, 6, 48, 22, .4, false), (56, 64, 48, 22, .4, false), (38, 24, 84, 44, 1, true)],
+            "Icones" => [(18, 28, 124, 36, .5, false), (26, 34, 24, 24, .9, false), (56, 34, 24, 24, .9, false), (86, 32, 28, 28, 1, true), (116, 34, 20, 24, .9, false)],
+            "Destaque" => [(10, 16, 96, 60, 1, true), (114, 8, 38, 22, .7, false), (114, 35, 38, 22, .7, false), (114, 62, 38, 22, .7, false)],
             _ => [(6, 38, 26, 18, .35, false), (128, 38, 26, 18, .35, false), (24, 32, 38, 26, .65, false), (98, 32, 38, 26, .65, false), (46, 22, 68, 44, 1, true)],
         };
         var canvas = new System.Windows.Controls.Canvas { Width = 160, Height = 92 };

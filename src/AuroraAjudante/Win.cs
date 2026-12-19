@@ -147,6 +147,12 @@ static unsafe class Win
     [DllImport(D)] public static extern int DwmGetWindowAttribute(nint h, int attr, out int value, int size);
     [DllImport(D)] public static extern int DwmSetWindowAttribute(nint h, int attr, ref int value, int size);
 
+    [DllImport(U)] public static extern int DestroyIcon(nint icon);
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode)] public static extern int SHDefExtractIconW(string file, int index, uint flags,
+        out nint large, out nint small, uint sizes);
+    [DllImport(K)] public static extern nint OpenProcess(uint access, int inherit, uint pid);
+    [DllImport(K)] public static extern int CloseHandle(nint h);
+    [DllImport(K, CharSet = CharSet.Unicode)] public static extern int QueryFullProcessImageNameW(nint proc, uint flags, char* buf, ref int size);
     [DllImport(K)] public static extern nint GetModuleHandleW(nint name);
     [DllImport(K)] public static extern nint GetCurrentProcess();
     [DllImport(K)] public static extern int SetProcessWorkingSetSize(nint proc, nint min, nint max);
@@ -167,6 +173,21 @@ static unsafe class Win
         var buf = stackalloc char[256];
         int got = GetClassNameW(h, buf, 256);
         return new string(buf, 0, got);
+    }
+
+    /// <summary>Caminho do programa dono da janela (ex.: C:\...\notepad.exe), ou "" se não der para saber.</summary>
+    public static string ExePath(nint h)
+    {
+        GetWindowThreadProcessId(h, out uint pid);
+        var proc = OpenProcess(0x1000 /*QUERY_LIMITED_INFORMATION*/, 0, pid);
+        if (proc == 0) return "";
+        try
+        {
+            var buf = stackalloc char[1024];
+            int size = 1024;
+            return QueryFullProcessImageNameW(proc, 0, buf, ref size) != 0 ? new string(buf, 0, size) : "";
+        }
+        finally { CloseHandle(proc); }
     }
 
     /// <summary>Devolve ao Windows a memória que o ajudante não está usando agora.</summary>

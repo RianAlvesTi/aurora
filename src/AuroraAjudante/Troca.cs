@@ -16,13 +16,14 @@ sealed unsafe class Troca
     const nint TimerAnim = 1, TimerDemo = 2;
     const int FrameMs = 12;
 
-    enum Estilo { Fileira, Carrossel, Pilha, Grade }
+    enum Estilo { Fileira, Carrossel, Pilha, Grade, Arco, Roda, Icones, Destaque }
 
     sealed class Item
     {
         public nint Hwnd;
         public string Title = "";
         public nint Icon;
+        public bool OwnIcon;   // ícone grande tirado do programa: precisa ser devolvido ao fechar
         public nint Thumb;
         public double Aspect = 16.0 / 10.0;
         public RECT Rect;
@@ -49,6 +50,8 @@ sealed unsafe class Troca
     double _animFrom;
     uint _accent = Rgb(96, 205, 255);
     nint _fontTitle;
+    RECT _hl;                         // moldura animada do estilo "Só ícones"
+    RECT _panel;                      // fundo do estilo "Só ícones"
 
     /// <summary>Estilo da demonstração; quando tem valor, o ajudante não escuta o teclado.</summary>
     public string? Demo { get; init; }
@@ -206,7 +209,7 @@ sealed unsafe class Troca
         {
             if (DwmRegisterThumbnail(_hwnd, it.Hwnd, out it.Thumb) != 0) it.Thumb = 0;
             it.Aspect = AspectOf(it);
-            it.Icon = IconOf(it.Hwnd);
+            (it.Icon, it.OwnIcon) = IconOf(it.Hwnd);
         }
         _order.Clear();
         _order.AddRange(_items);
@@ -228,7 +231,7 @@ sealed unsafe class Troca
         if (!_open || _items.Count == 0) return;
         int n = _items.Count;
         _sel = ((_sel + dir) % n + n) % n;
-        if (_estilo is Estilo.Carrossel or Estilo.Pilha) _target += dir; // gira sem dar a volta para trás
+        if (_estilo is Estilo.Carrossel or Estilo.Pilha or Estilo.Roda) _target += dir; // gira sem dar a volta para trás
         else _target = _sel;
         StartAnim();
     }
@@ -240,7 +243,10 @@ sealed unsafe class Troca
         KillTimer(_hwnd, TimerAnim);
         ShowWindow(_hwnd, SW_HIDE);
         foreach (var it in _items)
+        {
             if (it.Thumb != 0) { DwmUnregisterThumbnail(it.Thumb); it.Thumb = 0; }
+            if (it.OwnIcon && it.Icon != 0) { DestroyIcon(it.Icon); it.Icon = 0; }
+        }
 
         if (activate && _sel >= 0 && _sel < _items.Count)
         {
@@ -351,6 +357,61 @@ sealed unsafe class Troca
                     depth = 0;
                     break;
                 }
+                case Estilo.Arco:
+                {
+                    double r = i - _pos, a = Math.Abs(r);
+                    double phi = r * 0.34, R = H * 1.10;
+                    cx = W / 2 + R * Math.Sin(phi);
+                    cy = H * 0.42 + R * (1 - Math.Cos(phi));
+                    s = Math.Max(0.45, 1 - 0.16 * a);
+                    op = 255 - Math.Min(a, 4.5) * 38;
+                    depth = -a;
+                    vis = a <= 3.3;
+                    boxW = W * 0.30; boxH = H * 0.34;
+                    break;
+                }
+                case Estilo.Roda:
+                {
+                    double r = Wrap(i - _pos, n);
+                    double th = 2 * Math.PI * r / Math.Max(n, 3);
+                    depth = Math.Cos(th);
+                    double f = (depth + 1) / 2;
+                    cx = W / 2;
+                    cy = H * 0.40 + H * 0.22 * Math.Sin(th);
+                    s = 0.38 + 0.62 * Math.Pow(f, 1.4);
+                    op = 60 + 195 * f;
+                    boxW = W * 0.42; boxH = H * 0.36;
+                    break;
+                }
+                case Estilo.Destaque:
+                {
+                    double r = i - _pos, a = Math.Abs(r), t = Math.Min(a, 1);
+                    double lcx = W * 0.82, lcy = H * 0.44 + r * H * 0.16;
+                    cx = W * 0.37 + (lcx - W * 0.37) * t;
+                    cy = H * 0.44 + (lcy - H * 0.44) * t;
+                    boxW = W * 0.58 + (W * 0.17 - W * 0.58) * t;
+                    boxH = H * 0.62 + (H * 0.13 - H * 0.62) * t;
+                    s = 1;
+                    op = a <= 3.2 ? 255 : 255 * Math.Max(0, 1 - (a - 3.2));
+                    depth = -t;
+                    vis = a <= 4.2;
+                    break;
+                }
+                case Estilo.Icones:
+                {
+                    double cell = Math.Min(H * 0.14, W * 0.86 / n), size = cell * 0.70;
+                    double x0 = W / 2 - n * cell / 2, cyI = H * 0.44;
+                    double ic = (i + 0.5) * cell + x0;
+                    int sz = (int)(size * intro);
+                    it.Rect = new RECT((int)ic - sz / 2, (int)cyI - sz / 2, (int)ic - sz / 2 + sz, (int)cyI - sz / 2 + sz);
+                    it.Opacity = 255; it.Depth = 0; it.Visible = true;
+                    double hx = x0 + (_pos + 0.5) * cell;
+                    int hs = (int)(cell * 0.92);
+                    _hl = new RECT((int)hx - hs / 2, (int)cyI - hs / 2, (int)hx - hs / 2 + hs, (int)cyI - hs / 2 + hs);
+                    int pw = (int)(n * cell + cell * 0.4), ph = (int)(cell * 1.35);
+                    _panel = new RECT((int)(W / 2) - pw / 2, (int)cyI - ph / 2, (int)(W / 2) - pw / 2 + pw, (int)cyI - ph / 2 + ph);
+                    continue;
+                }
                 default: // Fileira
                 {
                     double r = i - _pos, a = Math.Abs(r);
@@ -393,7 +454,7 @@ sealed unsafe class Troca
                 dwFlags = DWM_TNP_RECTDESTINATION | DWM_TNP_OPACITY | DWM_TNP_VISIBLE | DWM_TNP_SOURCECLIENTAREAONLY,
                 rcDestination = it.Rect,
                 opacity = it.Opacity,
-                fVisible = it.Visible ? 1 : 0,
+                fVisible = it.Visible && _estilo != Estilo.Icones ? 1 : 0,
                 fSourceClientAreaOnly = 0,
             };
             DwmUpdateThumbnailProperties(it.Thumb, ref p);
@@ -435,13 +496,25 @@ sealed unsafe class Troca
         DeleteObject(bg);
 
         // Cartão escuro com o ícone, por baixo de cada miniatura (aparece em janelas minimizadas).
+        bool soIcones = _estilo == Estilo.Icones;
         var card = CreateSolidBrush(Rgb(38, 40, 48));
         var noPen = GetStockObject(8); // NULL_PEN
         var oldPen = SelectObject(dc, noPen);
         var oldBrush = SelectObject(dc, card);
+        if (soIcones)
+        {
+            RoundRect(dc, _panel.Left, _panel.Top, _panel.Right, _panel.Bottom, 36, 36);
+            var hl = CreateSolidBrush(Rgb(62, 65, 76));
+            SelectObject(dc, hl);
+            RoundRect(dc, _hl.Left, _hl.Top, _hl.Right, _hl.Bottom, 24, 24);
+            SelectObject(dc, card);
+            DeleteObject(hl);
+            foreach (var it in _items)
+                if (it.Icon != 0) DrawIconEx(dc, it.Rect.Left, it.Rect.Top, it.Icon, it.Rect.Width, it.Rect.Height, 0, 0, 3);
+        }
         foreach (var it in _order)
         {
-            if (!it.Visible) continue;
+            if (!it.Visible || soIcones) continue;
             var r = it.Rect;
             RoundRect(dc, r.Left, r.Top, r.Right, r.Bottom, 18, 18);
             int ic = Math.Max(24, Math.Min(r.Width, r.Height) / 3);
@@ -456,10 +529,12 @@ sealed unsafe class Troca
         {
             var it = _items[_sel];
             int pad = Math.Max(6, H / 160);
+            var moldura = soIcones ? _hl : it.Rect;
+            if (soIcones) pad = 0;
             var pen = CreatePen(0, Math.Max(3, H / 300), _accent);
             oldPen = SelectObject(dc, pen);
             oldBrush = SelectObject(dc, GetStockObject(5)); // NULL_BRUSH
-            RoundRect(dc, it.Rect.Left - pad, it.Rect.Top - pad, it.Rect.Right + pad, it.Rect.Bottom + pad, 24, 24);
+            RoundRect(dc, moldura.Left - pad, moldura.Top - pad, moldura.Right + pad, moldura.Bottom + pad, 24, 24);
             SelectObject(dc, oldBrush);
             SelectObject(dc, oldPen);
             DeleteObject(pen);
@@ -468,11 +543,11 @@ sealed unsafe class Troca
             SetBkMode(dc, 1);
             SetTextColor(dc, Rgb(240, 240, 244));
             var oldFont = SelectObject(dc, _fontTitle);
-            int ty = _estilo == Estilo.Grade ? (int)(H * 0.88) : (int)(H * 0.80);
+            int ty = _estilo == Estilo.Grade ? (int)(H * 0.88) : soIcones ? _panel.Bottom + (int)(H * 0.07) : (int)(H * 0.80);
             int th = (int)(H * 0.05);
             int icon = (int)(H * 0.034);
             var tr = new RECT((int)(W * 0.15), ty, (int)(W * 0.85), ty + th);
-            if (it.Icon != 0) DrawIconEx(dc, W / 2 - icon / 2, ty - icon - (int)(H * 0.012), it.Icon, icon, icon, 0, 0, 3);
+            if (it.Icon != 0 && !soIcones) DrawIconEx(dc, W / 2 - icon / 2, ty - icon - (int)(H * 0.012), it.Icon, icon, icon, 0, 0, 3);
             DrawTextW(dc, it.Title, it.Title.Length, ref tr, 0x1 | 0x4 | 0x20 | 0x8000);
             SelectObject(dc, oldFont);
         }
@@ -517,7 +592,20 @@ sealed unsafe class Troca
         return 16.0 / 10.0;
     }
 
-    static nint IconOf(nint h)
+    static (nint, bool) IconOf(nint h)
+    {
+        // Primeiro o ícone grande (256) do próprio programa: fica nítido em qualquer tamanho.
+        var exe = ExePath(h);
+        if (exe.Length > 0 && !exe.EndsWith("ApplicationFrameHost.exe", StringComparison.OrdinalIgnoreCase)
+            && SHDefExtractIconW(exe, 0, 0, out var big, out var small, 256 | (16 << 16)) == 0 && big != 0)
+        {
+            if (small != 0) DestroyIcon(small);
+            return (big, true);
+        }
+        return (SmallIconOf(h), false);
+    }
+
+    static nint SmallIconOf(nint h)
     {
         SendMessageTimeoutW(h, WM_GETICON, 1, 0, 0x2 /*ABORTIFHUNG*/, 40, out var icon);
         if (icon == 0) icon = GetClassLongPtrW(h, GCLP_HICON);

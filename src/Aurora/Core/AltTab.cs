@@ -11,7 +11,7 @@ namespace Aurora.Core;
 /// </summary>
 public static class AltTab
 {
-    public static readonly string[] Styles = ["Fileira", "Carrossel", "Pilha", "Grade"];
+    public static readonly string[] Styles = ["Fileira", "Carrossel", "Pilha", "Grade", "Arco", "Roda", "Icones", "Destaque"];
 
     const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     const string RunName = "Aurora Alt+Tab";
