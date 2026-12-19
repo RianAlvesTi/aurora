@@ -63,7 +63,108 @@ public partial class MainWindow : Window
         CarregarWindhawk();
         CarregarCursores();
         CarregarIcones();
+        CarregarAltTab();
     }
+
+    // ------------------------------------------------------------------ Alt+Tab
+
+    bool _carregandoAltTab;
+
+    void CarregarAltTab()
+    {
+        _carregandoAltTab = true;
+        if (PainelEstilos.Children.Count == 0)
+        {
+            var nomes = new Dictionary<string, (string Nome, string Texto)>
+            {
+                ["Fileira"] = ("Fileira", "Uma do lado da outra, a escolhida grande no meio"),
+                ["Carrossel"] = ("Carrossel", "Giram em roda, como um carrossel"),
+                ["Pilha"] = ("Pilha 3D", "Empilhadas em profundidade, uma atrás da outra"),
+                ["Grade"] = ("Grade", "Todas de uma vez, lado a lado"),
+            };
+            foreach (var estilo in AltTab.Styles)
+            {
+                var (nome, texto) = nomes[estilo];
+                var conteudo = new StackPanel { Margin = new Thickness(0, 4, 0, 0) };
+                conteudo.Children.Add(PreviaAltTab(estilo));
+                conteudo.Children.Add(new TextBlock { Text = nome, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 8, 0, 0) });
+                conteudo.Children.Add(new TextBlock { Text = texto, FontSize = 12, Opacity = 0.65, TextWrapping = TextWrapping.Wrap });
+                var rb = new RadioButton { GroupName = "EstiloAltTab", Tag = estilo, Content = conteudo,
+                    Margin = new Thickness(0, 0, 10, 0), VerticalContentAlignment = VerticalAlignment.Top };
+                rb.Checked += EstiloAltTab_Checked;
+                PainelEstilos.Children.Add(rb);
+            }
+        }
+        var atual = AltTab.Style;
+        foreach (RadioButton rb in PainelEstilos.Children) rb.IsChecked = (string)rb.Tag == atual;
+        ChkAltTab.IsChecked = AltTab.Enabled;
+        bool tem = AltTab.Available;
+        ChkAltTab.IsEnabled = BtnVerAltTab.IsEnabled = tem;
+        TxtAltTab.Text = !tem ? "O ajudante (AuroraAjudante.exe) não está na pasta do Aurora."
+            : AltTab.Enabled ? (AltTab.Running ? "Ligado. Também abre sozinho quando o Windows liga." : "Ligado, mas o ajudante não está aberto agora.")
+            : "Desligado: o Alt+Tab é o normal do Windows.";
+        _carregandoAltTab = false;
+    }
+
+    /// <summary>Desenho pequeno de como cada estilo arruma as janelas.</summary>
+    static Border PreviaAltTab(string estilo)
+    {
+        (double x, double y, double w, double h, double op, bool sel)[] r = estilo switch
+        {
+            "Carrossel" => [(62, 14, 36, 22, .35, false), (14, 32, 40, 26, .6, false), (106, 32, 40, 26, .6, false), (50, 40, 60, 38, 1, true)],
+            "Pilha" => [(84, 10, 48, 30, .3, false), (70, 17, 54, 34, .45, false), (56, 24, 60, 38, .65, false), (36, 34, 70, 46, 1, true)],
+            "Grade" => [(14, 20, 40, 25, .75, false), (60, 20, 40, 25, .75, false), (106, 20, 40, 25, 1, true),
+                        (14, 52, 40, 25, .75, false), (60, 52, 40, 25, .75, false)],
+            _ => [(6, 38, 26, 18, .35, false), (128, 38, 26, 18, .35, false), (24, 32, 38, 26, .65, false), (98, 32, 38, 26, .65, false), (46, 22, 68, 44, 1, true)],
+        };
+        var canvas = new System.Windows.Controls.Canvas { Width = 160, Height = 92 };
+        if (estilo == "Carrossel")
+        {
+            var anel = new System.Windows.Shapes.Ellipse { Width = 128, Height = 46, Stroke = new SolidColorBrush(Color.FromArgb(50, 255, 255, 255)), StrokeThickness = 1 };
+            System.Windows.Controls.Canvas.SetLeft(anel, 16); System.Windows.Controls.Canvas.SetTop(anel, 28);
+            canvas.Children.Add(anel);
+        }
+        var destaque = (Brush)Application.Current.FindResource(SystemColors.AccentColorBrushKey);
+        foreach (var (x, y, w, h, op, sel) in r)
+        {
+            var ret = new System.Windows.Shapes.Rectangle
+            {
+                Width = w, Height = h, RadiusX = 4, RadiusY = 4, Opacity = op,
+                Fill = new SolidColorBrush(Color.FromRgb(0x3A, 0x3D, 0x48)),
+                Stroke = sel ? destaque : new SolidColorBrush(Color.FromArgb(70, 255, 255, 255)),
+                StrokeThickness = sel ? 2 : 1,
+            };
+            System.Windows.Controls.Canvas.SetLeft(ret, x); System.Windows.Controls.Canvas.SetTop(ret, y);
+            canvas.Children.Add(ret);
+        }
+        return new Border { Background = new SolidColorBrush(Color.FromRgb(0x14, 0x15, 0x1A)), CornerRadius = new CornerRadius(8),
+            Child = canvas, HorizontalAlignment = HorizontalAlignment.Left };
+    }
+
+    void EstiloAltTab_Checked(object sender, RoutedEventArgs e)
+    {
+        if (_carregandoAltTab || sender is not RadioButton { Tag: string estilo }) return;
+        AltTab.Style = estilo;
+        Status($"Estilo do Alt+Tab: {estilo}. Já vale na próxima vez que você apertar Alt+Tab.");
+    }
+
+    void AltTab_Ligar(object sender, RoutedEventArgs e)
+    {
+        if (_carregandoAltTab) return;
+        try { AltTab.Enable(); Status("Alt+Tab do Aurora ligado. Segure Alt e aperte Tab para ver."); }
+        catch (Exception ex) { Status("Não deu para ligar o Alt+Tab: " + ex.Message); }
+        CarregarAltTab();
+    }
+
+    void AltTab_Desligar(object sender, RoutedEventArgs e)
+    {
+        if (_carregandoAltTab) return;
+        var problema = AltTab.Disable();
+        Status(problema == null ? "Alt+Tab do Aurora desligado: voltou o normal do Windows." : "Não deu para desligar: " + problema);
+        CarregarAltTab();
+    }
+
+    void VerAltTab_Click(object sender, RoutedEventArgs e) => AltTab.Demo(AltTab.Style);
 
     // ------------------------------------------------------------------ Visual, barra e Iniciar
 
@@ -493,7 +594,7 @@ public partial class MainWindow : Window
     {
         var ok = MessageBox.Show(this,
             "Voltar o Windows exatamente como estava antes do Aurora?\n\n" +
-            "Volta: cores, tema, barra, Menu Iniciar, cursor, papel de parede e ícones de pastas.",
+            "Volta: cores, tema, barra, Menu Iniciar, cursor, papel de parede, ícones de pastas e Alt+Tab.",
             "Desfazer tudo", MessageBoxButton.YesNo, MessageBoxImage.Question);
         if (ok != MessageBoxResult.Yes) return;
 

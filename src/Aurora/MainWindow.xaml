@@ -207,6 +207,42 @@
                 </ScrollViewer>
             </TabItem>
 
+            <!-- ===================== ALT+TAB ===================== -->
+            <TabItem Header="Alt+Tab">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,10,0">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Secao}" Text="Alt+Tab do Aurora" />
+                        <Border Style="{StaticResource Cartao}">
+                            <StackPanel>
+                                <CheckBox x:Name="ChkAltTab" FontSize="15" Content="Usar o Alt+Tab do Aurora"
+                                          Checked="AltTab_Ligar" Unchecked="AltTab_Desligar" />
+                                <TextBlock TextWrapping="Wrap" Opacity="0.75" Margin="0,8,0,0"
+                                           Text="Segure Alt e aperte Tab, como sempre: as janelas aparecem ao vivo, no estilo escolhido. Um ajudante bem pequeno fica ligado (cerca de 2 MB e nada de processador parado). Ele só presta atenção no Alt+Tab e não guarda nenhuma tecla." />
+                                <TextBlock x:Name="TxtAltTab" TextWrapping="Wrap" Opacity="0.6" FontSize="12" Margin="0,6,0,0" />
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Style="{StaticResource Secao}" Text="Estilo" />
+                        <Border Style="{StaticResource Cartao}">
+                            <StackPanel>
+                                <UniformGrid x:Name="PainelEstilos" Columns="4" />
+                                <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                                    <Button x:Name="BtnVerAltTab" Content="Ver como fica" Click="VerAltTab_Click" Padding="16,6" />
+                                    <TextBlock Text="Mostra o estilo na tela por uns 4 segundos, sem trocar de janela."
+                                               Opacity="0.6" FontSize="12" VerticalAlignment="Center" Margin="12,0,0,0" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Style="{StaticResource Secao}" Text="Enquanto ele está aberto" />
+                        <Border Style="{StaticResource Cartao}">
+                            <TextBlock TextWrapping="Wrap" LineHeight="22" Opacity="0.85"
+                                       Text="Tab: próxima janela  •  Shift+Tab: volta  •  Setas: andam  •  Soltar o Alt ou Enter: vai para a janela  •  Esc: cancela  •  Clique numa janela: vai direto" />
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
             <!-- ===================== ÍCONES DE PASTAS ===================== -->
             <TabItem Header="Ícones de pastas">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,10,0">

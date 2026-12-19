@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Ajudante do Aurora: fica aberto em segundo plano e mostra o Alt+Tab bonito.
+    Sem WPF nem WinForms (só janelas do próprio Windows) para gastar pouca memória.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyName>AuroraAjudante</AssemblyName>
+    <RootNamespace>AuroraAjudante</RootNamespace>
+    <Version>0.3.0</Version>
+    <!-- Fica na mesma pasta do Aurora.exe, que é onde o painel procura -->
+    <OutDir>$(MSBuildThisFileDirectory)..\Aurora\bin\$(Configuration)\net10.0-windows\</OutDir>
+    <!-- Menos memória parada -->
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <UseSystemResourceKeys>true</UseSystemResourceKeys>
+    <TieredPGO>false</TieredPGO>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+</Project>

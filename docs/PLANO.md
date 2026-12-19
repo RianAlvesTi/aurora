@@ -38,10 +38,13 @@
 - Widgets: o Windows protege essa opção (UCPD); o Aurora abre a tela de Configurações
 - Medido: painel aberto ~160 MB / ~115 MB privada; 0% de processador parado; fechado = 0
 
-## Versão 0.3 (próxima): "Ajudante Aurora", um programa pequeno sempre ligado
-- **Alternador de janelas (Alt+Tab) com estilos:** carrossel com profundidade, pilha 3D, grade.
-  Usa as miniaturas ao vivo oficiais do Windows (DWM thumbnails); escuta o Alt+Tab com o recurso
-  oficial de atalhos de teclado (sem entrar em outros programas). Pode ser desligado a qualquer hora.
+## Versão 0.3 (em andamento): "Ajudante Aurora", um programa pequeno sempre ligado
+- [feito] **Alternador de janelas (Alt+Tab) com estilos:** Fileira, Carrossel, Pilha 3D e Grade.
+  `src/AuroraAjudante`: .NET sem WPF/WinForms, só janelas do Windows. Usa as miniaturas ao vivo
+  oficiais do Windows (DWM thumbnails); escuta o Alt+Tab com o gancho de teclado oficial
+  (WH_KEYBOARD_LL, sem entrar em outros programas). Liga pela aba "Alt+Tab" (entrada em Inicializar);
+  "Desfazer tudo" desliga. Medido: parado ~2 MB de memória ativa (7 MB reservados) e 0% de processador.
+  Limite do Windows: com uma janela de administrador na frente, aparece o Alt+Tab normal.
 - **Papel de parede animado** que pausa sozinho com jogo ou janela em tela cheia.
 - Meta: menos de 30 MB e perto de 0% de processador parado.
 - Religar as animações oficiais de janelas (abrir, minimizar e maximizar) como opção.

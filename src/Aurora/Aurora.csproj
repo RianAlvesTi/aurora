@@ -17,4 +17,9 @@
     <SatelliteResourceLanguages>pt-BR</SatelliteResourceLanguages>
   </PropertyGroup>
 
+  <!-- O ajudante do Alt+Tab é compilado junto e fica na mesma pasta do Aurora.exe -->
+  <ItemGroup>
+    <ProjectReference Include="..\AuroraAjudante\AuroraAjudante.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
 </Project>
