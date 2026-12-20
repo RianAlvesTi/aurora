@@ -477,7 +477,6 @@
                                         </DataTemplate>
                                     </ListBox.ItemTemplate>
                                 </ListBox>
-                                <CheckBox x:Name="ChkTodosBarra" Content="Mostrar todos os visuais da extensão" Margin="0,8,0,0" Checked="TodosBarra_Click" Unchecked="TodosBarra_Click" />
                                 <TextBlock x:Name="TxtBarra" Opacity="0.65" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0" />
                             </StackPanel>
                         </Border>
@@ -541,7 +540,6 @@
                                         </DataTemplate>
                                     </ListBox.ItemTemplate>
                                 </ListBox>
-                                <CheckBox x:Name="ChkTodosIniciar" Content="Mostrar todos os visuais da extensão" Margin="0,8,0,0" Checked="TodosIniciar_Click" Unchecked="TodosIniciar_Click" />
                                 <TextBlock x:Name="TxtIniciar" Opacity="0.65" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0" />
                             </StackPanel>
                         </Border>

@@ -3,7 +3,7 @@ using System.Windows.Media;
 
 namespace Aurora;
 
-/// <summary>Os desenhos dos visuais extras (os de "Mostrar todos"): mais formatos de barra e de Menu Iniciar.</summary>
+/// <summary>Os desenhos dos visuais extras (os dos grupos "Mais barras" e "Mais visuais"): mais formatos de barra e de Menu Iniciar.</summary>
 public static partial class Miniaturas
 {
     public const double BarraW = 142, BarraH = 34;

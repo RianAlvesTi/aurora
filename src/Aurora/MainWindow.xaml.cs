@@ -36,11 +36,11 @@ public partial class MainWindow : Window
     readonly WindhawkPreview _previa = new();
     string _aplicadoBarra = "", _aplicadoIniciar = "";
 
-    const string GrupoAurora = "Da Aurora", GrupoJogos = "Inspiradas em jogos", GrupoOutros = "Outros estilos", GrupoResto = "Todas as outras da extensão", GrupoTodosIniciar = "Todos os outros da extensão";
+    const string GrupoAurora = "Da Aurora", GrupoJogos = "Inspiradas em jogos", GrupoOutros = "Outros estilos", GrupoResto = "Mais barras", GrupoTodosIniciar = "Mais visuais";
 
     /// <summary>
     /// Visuais da barra escolhidos a dedo entre os da extensão: um de cada estilo, sem os quase iguais.
-    /// Ficaram de fora também os que escondem o botão Iniciar. Os outros só aparecem com "Mostrar todos". Cores = miniatura (barra, botão, botão em uso e borda).
+    /// Os outros vêm depois deles na lista, em "Mais barras" (ver VisuaisExtras). Cores = miniatura (barra, botão, botão em uso e borda).
     /// </summary>
     static readonly (string Key, string Nome, string Detalhe, string[] Cores)[] EscolhidosBarra =
     [
@@ -469,10 +469,8 @@ public partial class MainWindow : Window
         CarregarIniciar();
     }
 
-    void TodosBarra_Click(object sender, RoutedEventArgs e) => CarregarBarras((CmbBarra.SelectedItem as ThemeItem)?.Key);
-
-    /// <summary>A lista da barra: em grupos, com miniatura. Sem "Mostrar todos", só as da Aurora e as escolhidas.
-    /// escolhida = o que já estava marcado no painel ("Mostrar todos" não pode perder a escolha).</summary>
+    /// <summary>A lista da barra: em grupos, com miniatura. Primeiro as da Aurora e as escolhidas, depois todas as outras.
+    /// escolhida = o que já estava marcado no painel (recarregar a lista não pode perder a escolha).</summary>
     void CarregarBarras(string? escolhida = null)
     {
         var pronto = Windhawk.IsInstalled && Windhawk.ModInstalled(Windhawk.TaskbarMod);
@@ -487,9 +485,8 @@ public partial class MainWindow : Window
                 .Select(t => new ThemeItem(t.Key, $"{t.Nome}  ·  {t.Descricao}") { Grupo = t.Jogo == null ? GrupoAurora : GrupoJogos, Cores = t.Cores }));
             itens.AddRange(EscolhidosBarra.Where(e => temas.Any(t => t.Key == e.Key))
                 .Select(e => new ThemeItem(e.Key, $"{e.Nome}  ·  {e.Detalhe}") { Grupo = GrupoOutros, Cores = e.Cores }));
-            if (ChkTodosBarra.IsChecked == true)
-                itens.AddRange(temas.Where(t => t.Key != MinecraftAntigo && !itens.Any(i => i.Key == t.Key))
-                    .Select(t => ExtraBarra(t.Key, t.Label, GrupoResto)));
+            itens.AddRange(temas.Where(t => t.Key != MinecraftAntigo && !itens.Any(i => i.Key == t.Key))
+                .Select(t => ExtraBarra(t.Key, t.Label, GrupoResto)));
         }
         // O visual ligado agora aparece sempre, mesmo que tenha saído da lista.
         var atual = pronto ? Windhawk.CurrentTheme(Windhawk.TaskbarMod) ?? "" : "";
@@ -497,7 +494,7 @@ public partial class MainWindow : Window
             if (!itens.Any(i => i.Key == key))
                 itens.Add(ExtraBarra(key, temas.FirstOrDefault(t => t.Key == key)?.Label ?? key, "Escolhida agora"));
 
-        CmbBarra.IsEnabled = ChkTodosBarra.IsEnabled = pronto;
+        CmbBarra.IsEnabled = pronto;
         CmbBarra.ItemsSource = itens;
         var vista = System.Windows.Data.CollectionViewSource.GetDefaultView(itens);
         vista.GroupDescriptions.Clear();
@@ -521,11 +518,6 @@ public partial class MainWindow : Window
     ThemeItem ExtraIniciar(string key, string nome, string grupo, string[] normal) => VisuaisExtras.Iniciar.TryGetValue(key, out var x)
         ? new(key, $"{nome}  ·  {x.Detalhe}") { Grupo = grupo, Mini = Miniaturas.IniciarExtra(x.Modelo, x.Cores.Length == 4 ? x.Cores : normal, _accent) }
         : new(key, nome) { Grupo = grupo };
-
-    void TodosIniciar_Click(object sender, RoutedEventArgs e)
-    {
-        if (IsLoaded) CarregarIniciar((CmbIniciar.SelectedItem as ThemeItem)?.Key); // mantém o que estava escolhido
-    }
 
     async void Instalar_Click(object sender, RoutedEventArgs e)
     {
@@ -574,8 +566,7 @@ public partial class MainWindow : Window
             }));
             itens.AddRange(EscolhidosIniciar.Where(e => temas.Any(t => t.Key == e.Key)).Select(e => new ThemeItem(e.Key, $"{e.Nome}  ·  {e.Detalhe}")
                 { Grupo = GrupoOutros, Mini = Miniaturas.Iniciar(e.Modelo, e.Cores, _accent) }));
-            if (ChkTodosIniciar.IsChecked == true)
-                itens.AddRange(temas.Where(t => !itens.Any(i => i.Key == t.Key)).Select(t => ExtraIniciar(t.Key, t.Label, GrupoTodosIniciar, normal)));
+            itens.AddRange(temas.Where(t => !itens.Any(i => i.Key == t.Key)).Select(t => ExtraIniciar(t.Key, t.Label, GrupoTodosIniciar, normal)));
         }
         // O visual ligado agora aparece sempre, mesmo que não esteja na lista.
         var atual = pronto ? Windhawk.CurrentTheme(Windhawk.StartMod) ?? "" : "";
@@ -583,7 +574,7 @@ public partial class MainWindow : Window
             if (!itens.Any(i => i.Key == key))
                 itens.Add(ExtraIniciar(key, temas.FirstOrDefault(t => t.Key == key)?.Label ?? key, "Escolhido agora", normal));
 
-        CmbIniciar.IsEnabled = ChkTodosIniciar.IsEnabled = pronto;
+        CmbIniciar.IsEnabled = pronto;
         CmbIniciar.ItemsSource = itens;
         var vista = System.Windows.Data.CollectionViewSource.GetDefaultView(itens);
         vista.GroupDescriptions.Clear();

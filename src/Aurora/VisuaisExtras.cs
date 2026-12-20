@@ -1,7 +1,7 @@
 namespace Aurora;
 
 /// <summary>
-/// Como desenhar a miniatura dos visuais que só aparecem em "Mostrar todos". São dos autores das extensões do Windhawk:
+/// Como desenhar a miniatura dos visuais dos grupos "Mais barras" e "Mais visuais". São dos autores das extensões do Windhawk:
 /// o nome fica o original, e aqui vão uma explicação curta, o formato e as cores do nosso desenho (feito na hora, do zero).
 /// Um visual novo que ainda não está nesta lista aparece "sem miniatura".
 /// </summary>
@@ -17,15 +17,15 @@ public static class VisuaisExtras
         ["DockLike"] = new("Duas caixas escuras: ícones e relógio", "caixas", "#E01C2028", "#00FFFFFF", "#40FFFFFF", "#30FFFFFF"),
         ["Squircle"] = new("Botões em quadrados arredondados, à esquerda", "soltos-esquerda", "#00000000", "#C0302420", "#E0181210", "#00000000"),
         ["WinXP_variant_Zune"] = new("Windows XP cinza, com o Iniciar laranja", "esquerda-iniciar", "#FF4A4A4A", "#FFD76A27", "#FF6B6B6B", "#FF7A7A7A"),
-        ["RosePine"] = new("Escura, com borda rosa no ícone em uso", "inteira", "#FF191724", "#FF302D47", "#FFEBBCBA", "#FF191724"),
+        ["RosePine"] = new("Escura, com borda rosa no ícone em uso. Esconde o botão Iniciar: use a tecla Windows", "inteira", "#FF191724", "#FF302D47", "#FFEBBCBA", "#FF191724"),
         ["WinVista"] = new("Cinza com brilho, como no Windows Vista", "esquerda-brilho", "#E03A424C", "#00FFFFFF", "#60FFFFFF", "#80FFFFFF"),
         ["CleanSlate"] = new("Na sua cor de destaque, com nomes nos botões", "esquerda-nomes", "acento", "#50000000", "#A0000000", "#00000000"),
         ["Lucent"] = new("Escura, com a janela em uso na cor de destaque", "esquerda-nomes", "#D0101820", "#28FFFFFF", "acento-vivo", "#00000000"),
         ["Lucent_variant_Light"] = new("A mesma, em versão clara", "esquerda-nomes", "#E0F2F3F6", "#28000000", "acento-vivo", "#00000000"),
         ["SunValley"] = new("Reta, ícones à esquerda", "esquerda", "#F01B2230", "#00FFFFFF", "#38FFFFFF", "#30FFFFFF"),
         ["21996Taskbar"] = new("Como nas primeiras versões do Windows 11", "inteira", "#F01A2233", "#00FFFFFF", "#38FFFFFF", "#30FFFFFF"),
-        ["BottomDensy"] = new("Ícones grandes e bem juntos", "juntos", "#FF000000", "#FF2A2A2E", "#FF44444A", "#00000000"),
-        ["BottomDensy_variant_NoInd"] = new("Igual, sem o risquinho do app aberto", "juntos", "#FF000000", "#FF2A2A2E", "#FF2A2A2E", "#00000000"),
+        ["BottomDensy"] = new("Ícones grandes e bem juntos. Esconde o botão Iniciar: use a tecla Windows", "juntos", "#FF000000", "#FF2A2A2E", "#FF44444A", "#00000000"),
+        ["BottomDensy_variant_NoInd"] = new("Igual, sem o risquinho do app aberto. Também esconde o botão Iniciar", "juntos", "#FF000000", "#FF2A2A2E", "#FF2A2A2E", "#00000000"),
         ["TaskbarXII"] = new("Três caixas claras: clima, ícones e relógio", "tres-caixas", "#B0F4F1EC", "#00FFFFFF", "#50FFFFFF", "#60FFFFFF"),
         ["xdark"] = new("Cápsulas pretas, com o relógio amarelo", "soltos-relogio", "#00000000", "#FF08080A", "#FF2A2A30", "#FFE0B040"),
         ["Aeris"] = new("Vidro claro, ícones à esquerda", "esquerda", "#A0BFE6F2", "#00FFFFFF", "#80FFFFFF", "#50FFFFFF"),
@@ -41,7 +41,7 @@ public static class VisuaisExtras
         ["LayerMicaUI"] = new("Caixinhas separadas, de ponta a ponta", "tres-caixas", "#E0F2F2F4", "#00FFFFFF", "#30000000", "#40FFFFFF"),
         ["Fluid"] = new("Na sua cor de destaque, com cantos suaves", "inteira", "acento", "#00FFFFFF", "#50FFFFFF", "#30FFFFFF"),
         ["TintedGlass"] = new("Vidro escuro com nomes nos botões", "esquerda-nomes", "#B0101014", "#00FFFFFF", "#30FFFFFF", "#00000000"),
-        ["TaskbarToStatusbar"] = new("Uma linha fina, só com relógio e avisos", "fina", "#F0101014", "#00FFFFFF", "#00FFFFFF", "#00000000"),
+        ["TaskbarToStatusbar"] = new("Uma linha fina, só com relógio e avisos. Esconde o Iniciar e os ícones dos apps", "fina", "#F0101014", "#00FFFFFF", "#00FFFFFF", "#00000000"),
         ["UltraWideFriendly"] = new("Ícones e relógio juntinhos, para telas largas", "juntas", "#C8241A1E", "#00FFFFFF", "#40FFFFFF", "#30FFFFFF"),
         ["LiquidGlass"] = new("Vidro escuro de ponta a ponta", "inteira", "#90081428", "#00FFFFFF", "#48FFFFFF", "#60FFFFFF"),
         ["LiquidGlass_variant_Alternate"] = new("O mesmo vidro, com o relógio separado", "caixas", "#90081428", "#00FFFFFF", "#48FFFFFF", "#60FFFFFF"),

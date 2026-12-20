@@ -97,7 +97,8 @@
   opções de "escolha uma" (Miniaturas.cs): Iniciar, tema, posição da barra, papel de parede, fundo do Alt+Tab e pastas.
 - [feito] v0.8: depois de aplicar, a Aurora confere cada mudança (Core/Conferencia.cs), inclusive se a extensão do Windhawk está carregada
   na barra (explorer) e no Iniciar (StartMenuExperienceHost). Se algo não mudou, diz o quê e mostra "Tentar consertar" (MainWindow.Conserto.cs).
-  Todos os visuais de "Mostrar todos", da barra e do Iniciar, têm desenho e explicação curta (VisuaisExtras.cs, Miniaturas.Extras.cs).
+  As listas da barra e do Iniciar mostram tudo direto (saiu o "Mostrar todos"), com desenho e explicação curta em cada visual
+  (VisuaisExtras.cs, Miniaturas.Extras.cs); os que escondem o botão Iniciar avisam isso.
 - Meta: menos de 30 MB e perto de 0% de processador parado.
 - Religar as animações oficiais de janelas (abrir, minimizar e maximizar) como opção.
 
