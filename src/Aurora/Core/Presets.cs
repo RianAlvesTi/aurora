@@ -26,6 +26,10 @@ public sealed record Preset(string Name, string Description, bool Dark, Color Ac
     public int? CursorSize { get; init; }
     /// <summary>Visual vindo de um arquivo (de um amigo ou salvo antes).</summary>
     public bool FromFile { get; init; }
+    public bool Sombras { get; init; } = true;
+    /// <summary>Papel de parede guardado junto com o visual (só em "Meus visuais").</summary>
+    public string? Imagem { get; init; }
+    public bool? PapelAnimado { get; init; }
 
     public Brush Preview
     {
@@ -100,9 +104,10 @@ public static class Presets
         bmp.Render(dv);
         var dir = Path.Combine(Snapshot.DataDir, "papeis-de-parede");
         Directory.CreateDirectory(dir);
+        var nome = Visuais.NomeDeArquivo(p.Name); // o nome pode vir do arquivo de outra pessoa
         // Nome com data e hora: o Windows às vezes guarda a imagem antiga se o nome for igual.
-        var file = Path.Combine(dir, $"{p.Name}-{DateTime.Now:yyyyMMdd-HHmmss}.png");
-        foreach (var old in Directory.GetFiles(dir, p.Name + "-*.png"))
+        var file = Path.Combine(dir, $"{nome}-{DateTime.Now:yyyyMMdd-HHmmss}.png");
+        foreach (var old in Directory.GetFiles(dir, nome + "-*.png"))
             try { File.Delete(old); } catch (IOException) { }
         var enc = new PngBitmapEncoder();
         enc.Frames.Add(BitmapFrame.Create(bmp));

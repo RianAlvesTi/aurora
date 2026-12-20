@@ -80,6 +80,7 @@ public partial class MainWindow : Window
         RbPapelManter.IsChecked = true;
         CarregarWindhawk();
         CarregarCursores();
+        CarregarMeusVisuais();
         CarregarIcones();
         CarregarAltTab();
         CarregarPapelAnimado();
@@ -652,19 +653,26 @@ public partial class MainWindow : Window
         EscolherVisual(p);
     }
 
-    void EscolherVisual(Preset p)
+    /// <summary>Preenche o painel com um visual. Devolve o que não existe neste PC.</summary>
+    List<string> EscolherVisual(Preset p)
     {
         _preset = p;
         if (!TemaAuto.Enabled) (p.Dark ? RbEscuro : RbClaro).IsChecked = true;
         SelectAccent(p.Accent);
         ChkTransparencia.IsChecked = p.Transparency;
-        ChkSombras.IsChecked = true;
+        ChkSombras.IsChecked = p.Sombras;
         ChkCorNaBarra.IsChecked = p.AccentOnTaskbar;
         (p.IconsLeft ? RbEsquerda : RbCentro).IsChecked = true;
         if (p.Wallpaper.Length >= 5)
         {
             RbPapelDegrade.IsChecked = true;
             RbPapelDegrade.Content = $"Degradê do visual \"{p.Name}\"";
+        }
+        else if (p.Imagem != null)
+        {
+            _imagem = p.Imagem;
+            TxtImagem.Text = $"Imagem do visual \"{p.Name}\"";
+            RbPapelImagem.IsChecked = true;
         }
         else RbPapelManter.IsChecked = true;
 
@@ -683,6 +691,7 @@ public partial class MainWindow : Window
         PedirPrevia();
         Status($"Visual \"{p.Name}\" escolhido. Clique em Aplicar para ver no Windows." +
                (faltou.Count > 0 ? " Ficou de fora: " + string.Join(", ", faltou) + "." : ""));
+        return faltou;
     }
 
     /// <summary>Marca um visual na lista da barra ou do Iniciar. Devolve false se não dá (Windhawk faltando).</summary>
@@ -702,39 +711,11 @@ public partial class MainWindow : Window
         return true;
     }
 
-    void SalvarVisual_Click(object sender, RoutedEventArgs e)
-    {
-        var dlg = new SaveFileDialog
-        {
-            Title = "Salvar meu visual", FileName = "Meu visual" + Visuais.Extensao,
-            Filter = "Visual da Aurora|*" + Visuais.Extensao, DefaultExt = Visuais.Extensao,
-        };
-        if (dlg.ShowDialog(this) != true) return;
-        var v = new Visuais.Arquivo
-        {
-            Nome = System.IO.Path.GetFileNameWithoutExtension(dlg.FileName),
-            Escuro = RbEscuro.IsChecked == true,
-            Destaque = $"#{_accent.R:X2}{_accent.G:X2}{_accent.B:X2}",
-            Transparencia = ChkTransparencia.IsChecked == true,
-            CorNaBarra = ChkCorNaBarra.IsChecked == true,
-            IconesEsquerda = RbEsquerda.IsChecked == true,
-            Barra = CmbBarra.IsEnabled && CmbBarra.SelectedItem is ThemeItem b ? b.Key : null,
-            Iniciar = CmbIniciar.IsEnabled && CmbIniciar.SelectedItem is ThemeItem i ? i.Key : null,
-            Cursor = LstCursores.SelectedItem is CursorSet c ? c.Name : null,
-            TamanhoCursor = (int)SldCursor.Value,
-            AltTab = _altTabPendente?.Estilo ?? AltTab.Style,
-            AltTabFundo = _altTabPendente?.Fundo ?? AltTab.Fundo,
-            Degrade = RbPapelDegrade.IsChecked == true && _preset.Wallpaper.Length >= 5 ? Visuais.Cores(_preset.Wallpaper) : null,
-        };
-        try { Visuais.Salvar(dlg.FileName, v); Status($"Visual salvo em {dlg.FileName}. Mande esse arquivo para quem quiser o mesmo visual."); }
-        catch (Exception ex) { Status("Não deu para salvar: " + ex.Message); }
-    }
-
     void AbrirVisual_Click(object sender, RoutedEventArgs e)
     {
         var dlg = new OpenFileDialog { Title = "Abrir um visual da Aurora", Filter = "Visual da Aurora|*" + Visuais.Extensao };
         if (dlg.ShowDialog(this) != true) return;
-        if (Visuais.Abrir(dlg.FileName) is { } p) EscolherVisual(p);
+        if (Visuais.Abrir(dlg.FileName) is { } p) EscolherVisual(p); // para guardar, depois é só Salvar visual
         else Status("Esse arquivo não é um visual da Aurora válido.");
     }
 
@@ -760,6 +741,7 @@ public partial class MainWindow : Window
         LstCursores.ItemsSource = sets;
         var atual = Cursors.CurrentName();
         LstCursores.SelectedItem = sets.FirstOrDefault(s => s.Name.Equals(atual, StringComparison.OrdinalIgnoreCase)) ?? sets[0];
+        LstCursores.ScrollIntoView(LstCursores.SelectedItem);
         SldCursor.Value = Math.Clamp(Cursors.CurrentSize(), 32, 96);
         MostrarTamanho();
         TxtCursorPasta.Text = $"Para ter mais opções, coloque cada conjunto de cursores numa pasta dentro de {Cursors.UserFolder}.";
@@ -1002,7 +984,8 @@ public partial class MainWindow : Window
 
     // ------------------------------------------------------------------ Aplicar e desfazer
 
-    bool Aplicar()
+    /// <summary>soVisual: só a aparência, sem mexer em Área de Trabalho e ícones de pastas (troca de 1 clique em "Meus visuais").</summary>
+    bool Aplicar(bool soVisual = false)
     {
         Cursor = WinCursors.Wait;
         try
@@ -1064,13 +1047,13 @@ public partial class MainWindow : Window
             }
 
             // Área de Trabalho
-            try
+            if (!soVisual) try
             {
                 if ((ChkMenuCompleto.IsChecked == true) != Limpeza.MenuCompleto) Limpeza.SetMenuCompleto(ChkMenuCompleto.IsChecked == true);
                 if ((ChkEsconderIcones.IsChecked == true) != Limpeza.IconesEscondidos) Limpeza.SetIconesEscondidos(ChkEsconderIcones.IsChecked == true);
             }
             catch (Exception ex) { problemas.Add("Área de Trabalho (" + ex.Message + ")"); }
-            if ((ChkSemSeta.IsChecked == true) != Limpeza.SemSeta)
+            if (!soVisual && (ChkSemSeta.IsChecked == true) != Limpeza.SemSeta)
             {
                 bool tirar = ChkSemSeta.IsChecked == true;
                 var original = _snapshot.SetaAntes;
@@ -1078,12 +1061,12 @@ public partial class MainWindow : Window
                 var valor = tirar ? "tirar" : string.IsNullOrEmpty(original) || original.Contains("seta-vazia") ? "voltar" : original;
                 if (!Limpeza.RequestSeta(valor)) problemas.Add("setinha dos atalhos (a permissão foi negada)");
             }
-            PerguntarReiniciarExplorador();
+            if (!soVisual) PerguntarReiniciarExplorador();
 
             PapelAnimado.Refresh(); // a aurora acompanha a nova cor de destaque
 
             // Ícones de pastas: se há pastas escolhidas na aba, o Aplicar também coloca o ícone nelas.
-            var pastas = _pastas.Count > 0 ? " " + ColocarNasPastas() : "";
+            var pastas = !soVisual && _pastas.Count > 0 ? " " + ColocarNasPastas() : "";
 
             Status((problemas.Count == 0
                 ? "Pronto! Visual aplicado. O Menu Iniciar muda na próxima vez que você abrir ele."

@@ -87,6 +87,10 @@
   - Lista do Iniciar só com os visuais escolhidos (OnlySearch, RosePine, Everblush, lançador escuro/claro) + "Mostrar todos".
 - [feito] Ícone próprio da Aurora (docs/icone.png; desenhado por scripts/icone/desenhar-icone.py).
 - [corrigido] "Instalar com 1 clique" travava para sempre (o download esperava a tela da Aurora, parada esperando ele).
+- [feito] v0.5: instalador do Windhawk copia também os arquivos de apoio; aviso "Ligar o Windhawk" quando o serviço está parado.
+- [feito] v0.6: Instalar-Aurora.exe, aviso de versão nova com troca dos arquivos, "Copiar relatório", desinstalar devolvendo o Windows.
+- [feito] v0.7: "Meus visuais" (%APPDATA%\Aurora\Meus visuais, uma pasta por visual, com cópia do papel de parede e miniatura;
+  1 clique aplica só a aparência) e cursores próprios Aurora e Aurora Noite (scripts/cursores/desenhar-aurora.py, 32 a 96 pontos).
 - Meta: menos de 30 MB e perto de 0% de processador parado.
 - Religar as animações oficiais de janelas (abrir, minimizar e maximizar) como opção.
 
@@ -95,7 +99,7 @@
   janelas (dwm.exe). Se falhar, a tela pode ficar preta. Não fazer.
 
 ## Depois
-- Deixar o painel mais leve quando aberto; cursor original da Aurora; temas salvos pelo usuário
+- Deixar o painel mais leve quando aberto (a pessoa acha que não está pesado)
 
 ## Não fazer
 - Trocar arquivos do sistema (ícones do sistema inteiro) e usar ExplorerPatcher

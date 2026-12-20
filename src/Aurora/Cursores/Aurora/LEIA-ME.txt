@@ -1,0 +1,1 @@
+Aurora: cursor próprio da Aurora, desenhado do zero (scripts/cursores/desenhar-aurora.py).

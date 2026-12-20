@@ -29,11 +29,30 @@ public static class Visuais
         public string? AltTabFundo { get; set; }
         /// <summary>5 cores do papel de parede em degradê (ou nenhuma: mantém o papel de parede).</summary>
         public string[]? Degrade { get; set; }
+        public bool? Sombras { get; set; }
+        /// <summary>Só em "Meus visuais": a imagem guardada na pasta do próprio visual e a aurora animada. Num arquivo de amigo são ignorados.</summary>
+        public string? Papel { get; set; }
+        public bool? PapelAnimado { get; set; }
     }
 
     static readonly JsonSerializerOptions Json = new() { WriteIndented = true, PropertyNameCaseInsensitive = true };
 
     public static void Salvar(string arquivo, Arquivo v) => File.WriteAllText(arquivo, JsonSerializer.Serialize(v, Json));
+
+    /// <summary>O conteúdo de um arquivo .aurora, sem conferir os valores.</summary>
+    public static Arquivo? Ler(string arquivo)
+    {
+        if (!File.Exists(arquivo) || new FileInfo(arquivo).Length > 64 * 1024) return null; // um visual é pequeno
+        return JsonSerializer.Deserialize<Arquivo>(File.ReadAllText(arquivo), Json);
+    }
+
+    /// <summary>Tira de um nome o que não pode ir num nome de arquivo.</summary>
+    public static string NomeDeArquivo(string nome)
+    {
+        var ruins = Path.GetInvalidFileNameChars();
+        var limpo = new string(nome.Select(c => ruins.Contains(c) ? '-' : c).ToArray()).Trim(' ', '.');
+        return limpo.Length > 0 ? limpo : "Visual";
+    }
 
     static string Hex(Color c) => $"#{c.R:X2}{c.G:X2}{c.B:X2}";
 
@@ -46,12 +65,11 @@ public static class Visuais
     }
 
     /// <summary>Lê um arquivo e devolve como "visual pronto". Ignora o que estiver errado ou estranho.</summary>
-    public static Preset? Abrir(string arquivo)
+    public static Preset? Abrir(string arquivo, bool meu = false)
     {
         try
         {
-            if (new FileInfo(arquivo).Length > 64 * 1024) return null; // um visual é pequeno
-            var v = JsonSerializer.Deserialize<Arquivo>(File.ReadAllText(arquivo), Json);
+            var v = Ler(arquivo);
             if (v == null || Cor(v.Destaque) is not { } destaque) return null;
             string? Tema(string? t) => t == null ? null : t == "" || Windhawk.IsValidName(t) ? t : null;
             var degrade = v.Degrade?.Select(Cor).ToArray();
@@ -69,8 +87,19 @@ public static class Visuais
                 Cursor = v.Cursor,
                 CursorSize = v.TamanhoCursor is >= 32 and <= 96 ? v.TamanhoCursor : null,
                 FromFile = true,
+                Sombras = v.Sombras ?? true,
+                PapelAnimado = meu ? v.PapelAnimado : null,
+                Imagem = meu ? PapelGuardado(arquivo, v.Papel) : null,
             };
         }
         catch (Exception) { return null; }
+    }
+
+    /// <summary>A imagem tem de estar na mesma pasta do visual (só o nome do arquivo, nunca um caminho).</summary>
+    static string? PapelGuardado(string arquivo, string? nome)
+    {
+        if (string.IsNullOrEmpty(nome) || Path.GetFileName(nome) != nome) return null;
+        var f = Path.Combine(Path.GetDirectoryName(arquivo)!, nome);
+        return File.Exists(f) ? f : null;
     }
 }

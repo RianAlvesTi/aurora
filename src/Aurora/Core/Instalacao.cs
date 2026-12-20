@@ -273,6 +273,7 @@ public static class Instalacao
         var fim = problemas.Count == 0 ? "A Aurora foi desinstalado e o Windows voltou a ser como era."
             : "A Aurora foi desinstalado. Só não deu para voltar: " + string.Join(", ", problemas) + ".";
         fim += "\n\nO Windhawk continua instalado. Se não quiser mais, desinstale ele também em Configurações → Aplicativos.";
+        if (MeusVisuais.Listar().Count > 0) fim += "\n\nOs visuais que você salvou continuam guardados, para o caso de instalar de novo.";
         if (Instalado)
         {
             // A pasta só some depois que esta Aurora fechar.

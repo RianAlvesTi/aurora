@@ -1,4 +1,9 @@
 using System.IO;
+using System.Runtime.InteropServices;
+using System.Windows;
+using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using Microsoft.Win32;
 
 namespace Aurora.Core;
@@ -8,6 +13,32 @@ public sealed record CursorSet(string Name, string? Folder, IReadOnlyDictionary<
 {
     public string Preview => Files.GetValueOrDefault("Arrow", "");
     public override string ToString() => Name;
+
+    /// <summary>Desenhos para a lista: a seta, a mão e a de mover.</summary>
+    public IReadOnlyList<ImageSource> Desenhos => _desenhos ??=
+        [.. new[] { "Arrow", "Hand", "SizeAll" }.Select(r => Desenho(Files.GetValueOrDefault(r, ""))).OfType<ImageSource>()];
+    IReadOnlyList<ImageSource>? _desenhos;
+
+    static ImageSource? Desenho(string arquivo)
+    {
+        arquivo = Environment.ExpandEnvironmentVariables(arquivo);
+        if (!File.Exists(arquivo)) return null;
+        var h = LoadImage(0, arquivo, 2 /* cursor */, 48, 48, 0x10 /* do arquivo */);
+        if (h == 0) return null;
+        try
+        {
+            var img = Imaging.CreateBitmapSourceFromHIcon(h, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
+            img.Freeze();
+            return img;
+        }
+        catch (Exception) { return null; }
+        finally { DestroyCursor(h); }
+    }
+
+    [DllImport("user32.dll", EntryPoint = "LoadImageW", CharSet = CharSet.Unicode)]
+    static extern nint LoadImage(nint inst, string nome, uint tipo, int w, int h, uint opcoes);
+    [DllImport("user32.dll")]
+    static extern bool DestroyCursor(nint h);
 }
 
 /// <summary>Cursores do mouse pelo jeito oficial: as mesmas opções da tela "Propriedades do Mouse".</summary>
@@ -35,7 +66,7 @@ public static class Cursors
     public static string UserFolder { get; } = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "ICONS", "cursors");
 
-    /// <summary>Cursores que vêm com a Aurora (cópias do "Purple Glowing" em outras cores, de domínio público).</summary>
+    /// <summary>Cursores que vêm com a Aurora: os dela, desenhados do zero, e cópias do "Purple Glowing" (domínio público) em outras cores.</summary>
     public static string AuroraFolder { get; } = Path.Combine(AppContext.BaseDirectory, "Cursores");
 
     public static List<CursorSet> List()
@@ -46,7 +77,7 @@ public static class Cursors
             new(WindowsName, null, WindowsFiles.ToDictionary(kv => kv.Key,
                 kv => kv.Value == "" ? "" : @"%SystemRoot%\cursors\" + kv.Value)),
         };
-        foreach (var pasta in new[] { UserFolder, AuroraFolder })
+        foreach (var pasta in new[] { AuroraFolder, UserFolder })
         {
             if (!Directory.Exists(pasta)) continue;
             foreach (var dir in Directory.GetDirectories(pasta).Order())

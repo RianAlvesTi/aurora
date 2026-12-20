@@ -41,15 +41,17 @@ depois de usar: o cursor e o Alt+Tab ficam ligados a ela. Para instalar mais tar
 
 | Parte | O que faz |
 |---|---|
-| **Início** | Visuais prontos de 1 clique (Aurora Noite, Grafite, Névoa, Areia) com prévia antes de aplicar. Dá para salvar o seu visual num arquivo `.aurora` e mandar para um amigo. |
+| **Início** | Visuais prontos de 1 clique (Aurora Noite, Grafite, Névoa, Areia) com prévia antes de aplicar. **Meus visuais:** salve o seu com um nome ("Noite", "Trabalho") e troque entre eles com 1 clique. Dá também para mandar um visual para um amigo num arquivo `.aurora`. |
 | **Cores** | Tema claro ou escuro, cor de destaque, transparência e sombras. Pode trocar sozinho: claro de dia, escuro de noite. |
 | **Papel de parede** | Sua imagem, um degradê do visual pronto ou uma aurora animada atrás dos ícones (pausa sozinha em jogos e tela cheia). |
 | **Área de Trabalho** | Tirar a setinha dos atalhos, menu completo no botão direito e esconder os ícones. |
 | **Barra de tarefas e Menu Iniciar** | Ícones no centro ou à esquerda e mais de 15 visuais: vidro, aurora, só a busca, lançador grande no meio da tela... Com o botão **Testar ao vivo** você vê antes de escolher. |
 | **Alt+Tab** | 10 estilos (fileira, carrossel, círculo, grade...) com as janelas ao vivo e 5 tipos de fundo. |
 | **Busca rápida** | Aperte **Alt+Espaço** e digite: abre programas, configurações e pastas, e faz contas. |
-| **Cursor** | Cursores que vêm com a Aurora, em 6 cores, no tamanho que você quiser. |
+| **Cursor** | O cursor próprio da Aurora, em duas versões (Aurora e Aurora Noite), e mais um conjunto em 6 cores, no tamanho que você quiser. |
 | **Ícones de pastas** | Pastas coloridas com símbolos, no estilo do Windows 11. |
+
+![Os cursores próprios da Aurora](docs/cursores.png)
 
 Dica: no painel, aperte **Ctrl+F** para procurar qualquer opção pelo nome.
 
@@ -110,5 +112,6 @@ Plano e histórico: [docs/PLANO.md](docs/PLANO.md).
 ## Créditos
 
 - Barra e Menu Iniciar: extensões *Windows 11 Taskbar Styler* e *Windows 11 Start Menu Styler* do [Windhawk](https://windhawk.net), de m417z e colaboradores, com os visuais criados pela comunidade.
-- Cursores: cópias recoloridas do conjunto *Purple Glowing*, de Diamond ([rw-designer.com](http://www.rw-designer.com/cursor-set/purple-glowing)), liberado em domínio público.
+- Cursores *Aurora* e *Aurora Noite*: desenhados do zero para ela ([desenhar-aurora.py](scripts/cursores/desenhar-aurora.py)).
+- Cursores *Brilho*: cópias recoloridas do conjunto *Purple Glowing*, de Diamond ([rw-designer.com](http://www.rw-designer.com/cursor-set/purple-glowing)), liberado em domínio público.
 - Ícone, temas da Aurora, Alt+Tab, busca e papel animado: feitos para a Aurora.

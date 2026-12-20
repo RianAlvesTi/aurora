@@ -149,14 +149,43 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <DockPanel Margin="0,8,0,0">
-                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                                <Button Content="Salvar meu visual..." Click="SalvarVisual_Click" />
-                                <Button Content="Abrir visual..." Click="AbrirVisual_Click" Margin="8,0,0,0" />
+                        <TextBlock TextWrapping="Wrap" Opacity="0.6" FontSize="12" Margin="0,8,0,0"
+                                   Text="Clicar num visual pronto preenche tudo: cores, papel de parede, barra, Iniciar e Alt+Tab. Nada muda até você clicar em Aplicar." />
+
+                        <DockPanel Margin="0,4,10,0">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Bottom" Margin="0,0,0,6">
+                                <Button Content="Salvar visual..." Click="SalvarVisual_Click" Style="{DynamicResource AccentButtonStyle}"
+                                        ToolTip="Guarda com um nome as escolhas que estão no painel agora" />
+                                <Button Content="Abrir de um arquivo..." Click="AbrirVisual_Click" Margin="8,0,0,0"
+                                        ToolTip="Abre um visual .aurora que alguém mandou para você" />
                             </StackPanel>
-                            <TextBlock TextWrapping="Wrap" Opacity="0.6" FontSize="12" VerticalAlignment="Center" Margin="0,0,12,0"
-                                       Text="Clicar num visual preenche tudo: cores, papel de parede, barra, Iniciar e Alt+Tab. Nada muda até você clicar em Aplicar. &quot;Salvar meu visual&quot; cria um arquivo .aurora para guardar ou mandar para um amigo." />
+                            <TextBlock Style="{StaticResource Secao}" Text="Meus visuais" />
                         </DockPanel>
+                        <TextBlock x:Name="TxtMeusVisuais" TextWrapping="Wrap" Opacity="0.6" FontSize="12" Margin="0,0,0,8" />
+                        <ItemsControl x:Name="ListaMeusVisuais">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Width="226" Margin="0,0,10,10">
+                                        <Button Padding="8" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Click="MeuVisual_Click"
+                                                Tag="{Binding}" Cursor="Hand" ToolTip="Usar este visual agora" AutomationProperties.Name="{Binding Nome}">
+                                            <StackPanel>
+                                                <Border Height="122" CornerRadius="8">
+                                                    <Border.Background><ImageBrush ImageSource="{Binding Previa}" Stretch="UniformToFill" /></Border.Background>
+                                                </Border>
+                                                <TextBlock Text="{Binding Nome}" FontWeight="SemiBold" Margin="2,8,36,0" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding Resumo}" Opacity="0.7" FontSize="12" Margin="2,0,36,2" TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Content="&#xE712;" FontFamily="Segoe Fluent Icons" Tag="{Binding}" Click="MeuVisualMenu_Click" Padding="8,6"
+                                                HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,9,12" ToolTip="Mais opções"
+                                                AutomationProperties.Name="Mais opções do visual" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
 
                         <Grid Margin="0,0,0,8">
                             <Grid.ColumnDefinitions>
@@ -425,7 +454,25 @@
                         <TextBlock Style="{StaticResource Secao}" Text="Conjunto de cursores" />
                         <Border Style="{StaticResource Cartao}">
                             <StackPanel>
-                                <ListBox x:Name="LstCursores" MaxHeight="220" SelectionChanged="Cursor_Selected" />
+                                <ListBox x:Name="LstCursores" MaxHeight="340" SelectionChanged="Cursor_Selected">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <DockPanel>
+                                                <ItemsControl ItemsSource="{Binding Desenhos}" Width="132" Focusable="False">
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Image Source="{Binding}" Width="30" Height="30" Margin="0,0,12,0" />
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                                            </DockPanel>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
                                 <TextBlock x:Name="TxtCursorPasta" Opacity="0.6" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0" />
                             </StackPanel>
                         </Border>
