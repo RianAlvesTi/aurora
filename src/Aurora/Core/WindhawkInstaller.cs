@@ -21,7 +21,40 @@ public static class WindhawkInstaller
     const string ModsKey = @"SOFTWARE\Windhawk\Engine\Mods\";
 
     /// <summary>Falta alguma coisa (o Windhawk ou uma das extensões)?</summary>
-    public static bool Missing => !Windhawk.IsInstalled || Windhawk.Mods.Any(m => !Windhawk.ModInstalled(m));
+    public static bool Missing => !Windhawk.IsInstalled || Windhawk.Mods.Any(m => !Windhawk.ModInstalled(m)) || !SupportReady;
+
+    // As extensões precisam destes arquivos de apoio ao lado delas. O próprio Windhawk os copia da pasta
+    // dele quando instala uma extensão pela primeira vez; sem eles a extensão não carrega e nada muda.
+    static readonly (string From, string To)[] Support =
+        [("libc++.dll", "libc++.whl"), ("libunwind.dll", "libunwind.whl"), ("windhawk-mod-shim.dll", "windhawk-mod-shim.dll")];
+    static readonly (string Compiler, string Folder)[] SupportArch = [("x86_64-w64-mingw32", "64"), ("i686-w64-mingw32", "32")];
+
+    static bool SupportReady
+    {
+        get
+        {
+            if (!Windhawk.IsInstalled) return false;
+            try { return Support.All(s => File.Exists(Path.Combine(AppDataPath(), "Engine", "Mods", "64", s.To))); }
+            catch (Exception) { return true; } // sem como conferir: não insiste
+        }
+    }
+
+    static void CopySupport()
+    {
+        var compiler = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Windhawk", "Compiler");
+        foreach (var (arch, folder) in SupportArch)
+        {
+            var dest = Path.Combine(AppDataPath(), "Engine", "Mods", folder);
+            Directory.CreateDirectory(dest);
+            foreach (var (from, to) in Support)
+            {
+                var src = Path.Combine(compiler, arch, "bin", from);
+                var dst = Path.Combine(dest, to);
+                if (File.Exists(src) && (!File.Exists(dst) || new FileInfo(dst).Length != new FileInfo(src).Length))
+                    File.Copy(src, dst, true);
+            }
+        }
+    }
 
     /// <summary>Respostas do modo com permissão (código de saída do processo).</summary>
     public static string Message(int code) => code switch
@@ -61,9 +94,22 @@ public static class WindhawkInstaller
             }
             if (ReadIni("Portable") == "1") return 12;
             if (RuntimeInformation.OSArchitecture != Architecture.X64) return 13;
+            if (!SupportReady)
+            {
+                CopySupport();
+                // Extensões já registradas que não carregaram por falta dos arquivos: desliga e liga de novo,
+                // como no botão do próprio Windhawk, para ele tentar carregar outra vez.
+                foreach (var mod in Windhawk.Mods.Where(Windhawk.ModEnabled))
+                    using (var key = Registry.LocalMachine.OpenSubKey(ModsKey + mod, true))
+                    {
+                        key?.SetValue("Disabled", 1, RegistryValueKind.DWord);
+                        Thread.Sleep(1500);
+                        key?.SetValue("Disabled", 0, RegistryValueKind.DWord);
+                    }
+            }
 
             using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(3) };
-            http.DefaultRequestHeaders.UserAgent.ParseAdd("Aurora/0.3 (+https://github.com/RianAlvesTi/aurora)");
+            http.DefaultRequestHeaders.UserAgent.ParseAdd("Aurora/0.5 (+https://github.com/RianAlvesTi/aurora)");
             foreach (var mod in Windhawk.Mods)
                 // Task.Run: sem isso o download espera pela tela do próprio Aurora, que está parada esperando ele (travava).
                 if (!Windhawk.ModInstalled(mod)) Task.Run(() => InstallMod(http, mod)).GetAwaiter().GetResult();

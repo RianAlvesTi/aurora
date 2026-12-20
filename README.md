@@ -76,7 +76,7 @@ Se um dia a barra travar, reinicie o PC ou use **Desfazer tudo**.
 ## Problemas comuns
 
 - **Alt+Espaço não abre a busca:** outro programa já usa esse atalho. A parte *Busca rápida* do painel avisa quando isso acontece.
-- **A barra ou o Iniciar não mudaram:** confira se o Windhawk está instalado (parte *Barra de tarefas*). Depois de aplicar, espere uns segundos.
+- **A barra ou o Iniciar não mudaram:** use a versão 0.5.1 ou mais nova, abra a parte *Barra de tarefas* e, se aparecer o botão **Instalar com 1 clique**, clique nele de novo: ele completa o que faltava. Depois de aplicar, espere uns segundos.
 - **A setinha dos atalhos não sumiu:** o Aurora pergunta se pode reiniciar o Explorador. Sem isso, a mudança só aparece depois de reiniciar o PC.
 
 ## Para quem programa
