@@ -18,7 +18,7 @@ public static class Limpeza
     const string ShellIcons = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Shell Icons";
 
     static string SetaVazia => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Aurora", "seta-vazia.ico");
+        Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Aurora", "seta-transparente.ico");
 
     // ------------------------------------------------------------------ menu do botão direito
 
@@ -90,6 +90,8 @@ public static class Limpeza
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(SetaVazia)!);
                 File.WriteAllBytes(SetaVazia, IconeVazio());
+                // Arquivo da versão com defeito (desenhava um quadrado preto): o Windows guardava a cópia dele.
+                try { File.Delete(Path.Combine(Path.GetDirectoryName(SetaVazia)!, "seta-vazia.ico")); } catch (Exception) { }
                 k.SetValue("29", SetaVazia + ",0", RegistryValueKind.String);
             }
             else if (valor.Length < 400) k.SetValue("29", valor, RegistryValueKind.String); // devolve o de antes
@@ -99,19 +101,32 @@ public static class Limpeza
         catch (Exception) { return 1; }
     }
 
-    /// <summary>Um ícone 32×32 totalmente transparente (no lugar da setinha).</summary>
+    /// <summary>Um ícone totalmente transparente (16, 32 e 48 pontos) para ficar no lugar da setinha.</summary>
     static byte[] IconeVazio()
     {
-        const int S = 32, img = 40 + S * S * 4 + S * 4; // cabeçalho + cores + máscara
-        var b = new byte[6 + 16 + img];
+        int[] tamanhos = [16, 32, 48];
+        static int Mascara(int s) => (s + 31) / 32 * 4 * s; // cada linha da máscara ocupa múltiplos de 4 bytes
+        int Img(int s) => 40 + s * s * 4 + Mascara(s);
+        var b = new byte[6 + 16 * tamanhos.Length + tamanhos.Sum(Img)];
         using var w = new BinaryWriter(new MemoryStream(b));
-        w.Write((short)0); w.Write((short)1); w.Write((short)1);                 // arquivo de ícone com 1 imagem
-        w.Write((byte)S); w.Write((byte)S); w.Write((byte)0); w.Write((byte)0);
-        w.Write((short)1); w.Write((short)32); w.Write(img); w.Write(22);         // tamanho e onde começa
-        w.Write(40); w.Write(S); w.Write(S * 2); w.Write((short)1); w.Write((short)32); // cabeçalho da imagem
-        // Cores: tudo zero (transparente). A máscara precisa ser toda 1 (= "não pinta"): quando todos os pontos têm
-        // transparência zero, o Windows ignora a transparência e usa só a máscara; com máscara zero sai um quadrado preto.
-        Array.Fill(b, (byte)0xFF, 6 + 16 + 40 + S * S * 4, S * 4);
+        w.Write((short)0); w.Write((short)1); w.Write((short)tamanhos.Length);
+        int onde = 6 + 16 * tamanhos.Length;
+        foreach (var s in tamanhos)
+        {
+            w.Write((byte)s); w.Write((byte)s); w.Write((byte)0); w.Write((byte)0);
+            w.Write((short)1); w.Write((short)32); w.Write(Img(s)); w.Write(onde);
+            onde += Img(s);
+        }
+        onde = 6 + 16 * tamanhos.Length;
+        foreach (var s in tamanhos)
+        {
+            w.Seek(onde, SeekOrigin.Begin);
+            w.Write(40); w.Write(s); w.Write(s * 2); w.Write((short)1); w.Write((short)32); // cabeçalho da imagem
+            // Cores: tudo zero (transparente). A máscara precisa ser toda 1 (= "não pinta"): quando todos os pontos têm
+            // transparência zero, o Windows ignora a transparência e usa só a máscara; com máscara zero sai um quadrado preto.
+            Array.Fill(b, (byte)0xFF, onde + 40 + s * s * 4, Mascara(s));
+            onde += Img(s);
+        }
         return b;
     }
 
