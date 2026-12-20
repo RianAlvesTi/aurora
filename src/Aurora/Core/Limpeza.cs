@@ -18,7 +18,7 @@ public static class Limpeza
     const string ShellIcons = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Shell Icons";
 
     static string SetaVazia => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Aurora", "seta-transparente.ico");
+        Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Aurora", "seta-invisivel.ico");
 
     // ------------------------------------------------------------------ menu do botão direito
 
@@ -48,6 +48,15 @@ public static class Limpeza
     }
 
     public static bool SemSeta => !string.IsNullOrEmpty(Seta);
+
+    static readonly string[] SetasComDefeito = ["seta-vazia.ico", "seta-transparente.ico"];
+
+    /// <summary>A setinha foi tirada por uma versão antiga da Aurora, que podia deixar os ícones pretos.</summary>
+    public static bool SetaComDefeito => Seta is { } s && SetasComDefeito.Any(d => s.Contains(d, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>O que pedir para a setinha voltar ao que era antes da Aurora ("voltar" = a normal do Windows).</summary>
+    public static string ParaVoltar(string? antes) =>
+        string.IsNullOrEmpty(antes) || antes.Contains(@"\Aurora\seta-", StringComparison.OrdinalIgnoreCase) ? "voltar" : antes;
 
     /// <summary>Pede permissão de administrador. valor: "tirar", "voltar" ou o valor antigo para devolver.</summary>
     public static bool RequestSeta(string valor)
@@ -90,8 +99,9 @@ public static class Limpeza
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(SetaVazia)!);
                 File.WriteAllBytes(SetaVazia, IconeVazio());
-                // Arquivo da versão com defeito (desenhava um quadrado preto): o Windows guardava a cópia dele.
-                try { File.Delete(Path.Combine(Path.GetDirectoryName(SetaVazia)!, "seta-vazia.ico")); } catch (Exception) { }
+                // Arquivos das versões com defeito. O nome novo também obriga o Windows a esquecer a cópia que guardou deles.
+                foreach (var velho in SetasComDefeito)
+                    try { File.Delete(Path.Combine(Path.GetDirectoryName(SetaVazia)!, velho)); } catch (Exception) { }
                 k.SetValue("29", SetaVazia + ",0", RegistryValueKind.String);
             }
             else if (valor.Length < 400) k.SetValue("29", valor, RegistryValueKind.String); // devolve o de antes
@@ -101,19 +111,23 @@ public static class Limpeza
         catch (Exception) { return 1; }
     }
 
-    /// <summary>Um ícone totalmente transparente (16, 32 e 48 pontos) para ficar no lugar da setinha.</summary>
+    /// <summary>
+    /// Um ícone invisível para ficar no lugar da setinha. Dois cuidados, porque o Windows junta ele com o ícone do atalho e,
+    /// se entender errado, pinta um quadrado preto por cima de tudo (aconteceu nas versões até a 0.7.0):
+    /// tem todos os tamanhos que o Windows pede (com zoom de 125% ou 150% ele pedia um que faltava e esticava outro), e cada
+    /// ponto tem opacidade 1 de 255, que ninguém enxerga mas faz o Windows respeitar a transparência em vez de ignorar.
+    /// </summary>
     static byte[] IconeVazio()
     {
-        int[] tamanhos = [16, 32, 48];
-        static int Mascara(int s) => (s + 31) / 32 * 4 * s; // cada linha da máscara ocupa múltiplos de 4 bytes
-        int Img(int s) => 40 + s * s * 4 + Mascara(s);
+        int[] tamanhos = [16, 20, 24, 28, 32, 40, 48, 56, 64, 72, 80, 96, 128, 256];
+        static int Img(int s) => 40 + s * s * 4 + (s + 31) / 32 * 4 * s; // cabeçalho, cores e máscara (linhas em múltiplos de 4 bytes)
         var b = new byte[6 + 16 * tamanhos.Length + tamanhos.Sum(Img)];
         using var w = new BinaryWriter(new MemoryStream(b));
         w.Write((short)0); w.Write((short)1); w.Write((short)tamanhos.Length);
         int onde = 6 + 16 * tamanhos.Length;
         foreach (var s in tamanhos)
         {
-            w.Write((byte)s); w.Write((byte)s); w.Write((byte)0); w.Write((byte)0);
+            w.Write(unchecked((byte)s)); w.Write(unchecked((byte)s)); w.Write((byte)0); w.Write((byte)0); // 256 é gravado como 0
             w.Write((short)1); w.Write((short)32); w.Write(Img(s)); w.Write(onde);
             onde += Img(s);
         }
@@ -121,10 +135,8 @@ public static class Limpeza
         foreach (var s in tamanhos)
         {
             w.Seek(onde, SeekOrigin.Begin);
-            w.Write(40); w.Write(s); w.Write(s * 2); w.Write((short)1); w.Write((short)32); // cabeçalho da imagem
-            // Cores: tudo zero (transparente). A máscara precisa ser toda 1 (= "não pinta"): quando todos os pontos têm
-            // transparência zero, o Windows ignora a transparência e usa só a máscara; com máscara zero sai um quadrado preto.
-            Array.Fill(b, (byte)0xFF, onde + 40 + s * s * 4, Mascara(s));
+            w.Write(40); w.Write(s); w.Write(s * 2); w.Write((short)1); w.Write((short)32);
+            for (int i = 0; i < s * s; i++) b[onde + 40 + i * 4 + 3] = 1;
             onde += Img(s);
         }
         return b;
@@ -195,8 +207,8 @@ public static class Limpeza
         {
             try { SetMenuCompleto(snap.MenuCompletoAntes); }
             catch (Exception) { problemas.Add("menu do botão direito"); }
-            if ((Seta ?? "") != (snap.SetaAntes ?? "")
-                && !RequestSeta(string.IsNullOrEmpty(snap.SetaAntes) ? "voltar" : snap.SetaAntes))
+            var antes = ParaVoltar(snap.SetaAntes);
+            if ((Seta ?? "voltar") != antes && !RequestSeta(antes))
                 problemas.Add("setinha dos atalhos (a permissão foi negada)");
         }
         Sincronizar(); // o registro dos ícones já voltou junto com o resto

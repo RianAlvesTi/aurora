@@ -2,6 +2,12 @@
   "nome": "Floresta",
   "descricao": "Como o Rosé, em verde-musgo com borda verde suave.",
   "base": "RosePine",
+  "cores": [
+    "#FF0F1A15",
+    "#FF22382D",
+    "#FF4FC485",
+    "#FF9AD7AE"
+  ],
   "estilos": [
     {
       "alvo": "StartMenu.SearchBoxToggleButton",

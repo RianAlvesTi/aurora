@@ -1,4 +1,5 @@
 using System.IO;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
@@ -13,6 +14,11 @@ public sealed record CursorSet(string Name, string? Folder, IReadOnlyDictionary<
 {
     public string Preview => Files.GetValueOrDefault("Arrow", "");
     public override string ToString() => Name;
+
+    // Cada conjunto só é igual a ele mesmo. Sem isto, a comparação automática do record inclui os desenhos, que só são feitos
+    // quando o item aparece na tela: o item "mudava" depois de entrar na lista, e a lista perdia a escolha da pessoa.
+    public bool Equals(CursorSet? outro) => ReferenceEquals(this, outro);
+    public override int GetHashCode() => RuntimeHelpers.GetHashCode(this);
 
     /// <summary>Desenhos para a lista: a seta, a mão e a de mover.</summary>
     public IReadOnlyList<ImageSource> Desenhos => _desenhos ??=

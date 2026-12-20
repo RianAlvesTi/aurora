@@ -53,7 +53,16 @@ temas = {
     "Aurora_Noturno": ("Aurora escura", "Como o Verde suave, nas cores da Aurora: verde-água, azul e lilás.", "Everblush",
                        variar("Everblush", VERDE, ["0e1016", "1a1d27", "34d3b0", "c9d1d9", "8ab4ff", "c86be0", "34d3b0"])),
 }
+# Miniatura na lista do painel: fundo, caixa de pesquisa, detalhe e borda.
+cores = {
+    "Aurora_Oceano": ["#FF0E1624", "#FF1F2E50", "#FF4FA3FF", "#FF8CC8FF"],
+    "Aurora_Floresta": ["#FF0F1A15", "#FF22382D", "#FF4FC485", "#FF9AD7AE"],
+    "Aurora_Ambar": ["#FF1B140D", "#FF33261A", "#FFF0954A", "#FFF2C88A"],
+    "Aurora_NoiteAzul": ["#FF15161E", "#FF2A2E45", "#FF7AA2F7", "#507AA2F7"],
+    "Aurora_Cereja": ["#FF1A1113", "#FF38242A", "#FFF38BA8", "#50F38BA8"],
+    "Aurora_Noturno": ["#FF0E1016", "#FF252937", "#FF34D3B0", "#5034D3B0"],
+}
 for chave, (nome, desc, base, estilos) in temas.items():
     (destino / f"{chave}.json").write_text(json.dumps(
-        {"nome": nome, "descricao": desc, "base": base, "estilos": estilos}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        {"nome": nome, "descricao": desc, "base": base, "cores": cores[chave], "estilos": estilos}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(chave, len(estilos), "regras")

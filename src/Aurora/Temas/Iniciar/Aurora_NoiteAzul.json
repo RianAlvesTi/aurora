@@ -2,6 +2,12 @@
   "nome": "Noite azul",
   "descricao": "Como o Verde suave (tudo à mostra), em azul-noite com detalhes azuis e lilás.",
   "base": "Everblush",
+  "cores": [
+    "#FF15161E",
+    "#FF2A2E45",
+    "#FF7AA2F7",
+    "#507AA2F7"
+  ],
   "estilos": [
     {
       "alvo": "Border#AcrylicBorder",

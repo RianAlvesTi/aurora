@@ -2,6 +2,13 @@
   "nome": "Aurora Faixa",
   "descricao": "Vidro escuro com uma linha de luz no alto, nas cores da aurora. Combina com a barra Aurora Faixa.",
   "base": "TranslucentStartMenu",
+  "cores": [
+    "#D80E0F16",
+    "#40FFFFFF",
+    "#D0FFFFFF",
+    "#20FFFFFF"
+  ],
+  "brilho": "linha",
   "constantes": [
     "CommonBgBrush=<WindhawkBlur BlurAmount=\"30\" TintColor=\"#C00E0F16\" FallbackColor=\"#FF0E0F16\" />"
   ],

@@ -16,7 +16,7 @@
     <ApplicationIcon>aurora.ico</ApplicationIcon>
     <AssemblyName>Instalar-Aurora</AssemblyName>
     <RootNamespace>AuroraInstalar</RootNamespace>
-    <Version>0.7.0</Version>
+    <Version>0.7.1</Version>
     <InvariantGlobalization>true</InvariantGlobalization>
     <UseSystemResourceKeys>true</UseSystemResourceKeys>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>

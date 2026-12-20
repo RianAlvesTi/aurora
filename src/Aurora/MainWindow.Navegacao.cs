@@ -124,6 +124,7 @@ public partial class MainWindow
                     {
                         TextBlock tb when tb.Style == secao || tb.Style == rotulo => tb.Text,
                         ToggleButton tg when tg.Content is string s => s,
+                        ToggleButton tg when System.Windows.Automation.AutomationProperties.GetName(tg) is { Length: > 0 } n => n, // opções com desenho
                         Button b when b.Content is string s => s,
                         _ => null,
                     };

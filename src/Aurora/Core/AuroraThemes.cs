@@ -27,8 +27,10 @@ public static class AuroraThemes
         public string Key { get; init; } = "";
         /// <summary>Nome do jogo que inspirou o tema (vazio nos outros): separa os grupos da lista.</summary>
         public string? Jogo { get; init; }
-        /// <summary>Cores da miniatura na lista: barra, botão, botão em uso e borda.</summary>
+        /// <summary>Cores da miniatura na lista. Barra: barra, botão, botão em uso e borda. Iniciar: painel, pesquisa, detalhe e borda.</summary>
         public string[]? Cores { get; init; }
+        /// <summary>Só no Iniciar: "linha" ou "aurora", o brilho que a miniatura mostra.</summary>
+        public string? Brilho { get; init; }
     }
 
     static readonly JsonSerializerOptions Json = new()

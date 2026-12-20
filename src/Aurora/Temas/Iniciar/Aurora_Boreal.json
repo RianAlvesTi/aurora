@@ -2,6 +2,13 @@
   "nome": "Aurora Boreal",
   "descricao": "Vidro escuro com um brilho de aurora no alto (verde, a sua cor e lilás). Combina com a barra Aurora Boreal.",
   "base": "TranslucentStartMenu",
+  "cores": [
+    "#D80E0F16",
+    "#40FFFFFF",
+    "#D0FFFFFF",
+    "#20FFFFFF"
+  ],
+  "brilho": "aurora",
   "constantes": [
     "CommonBgBrush=<WindhawkBlur BlurAmount=\"30\" TintColor=\"#C00E0F16\" FallbackColor=\"#FF0E0F16\" />"
   ],

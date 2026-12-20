@@ -2,6 +2,12 @@
   "nome": "Oceano",
   "descricao": "Como o Rosé (redondo, ícones grandes), em azul profundo com borda azul-clara.",
   "base": "RosePine",
+  "cores": [
+    "#FF0E1624",
+    "#FF1F2E50",
+    "#FF4FA3FF",
+    "#FF8CC8FF"
+  ],
   "estilos": [
     {
       "alvo": "StartMenu.SearchBoxToggleButton",

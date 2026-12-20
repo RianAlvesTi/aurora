@@ -2,6 +2,12 @@
   "nome": "Aurora Vidro",
   "descricao": "Vidro fosco tingido com a sua cor de destaque, cantos bem redondos e sem a parte de Recomendados.",
   "base": "TranslucentStartMenu",
+  "cores": [
+    "acento",
+    "#40FFFFFF",
+    "#D0FFFFFF",
+    "#20FFFFFF"
+  ],
   "constantes": [
     "CommonBgBrush=<WindhawkBlur BlurAmount=\"30\" TintColor=\"{ThemeResource SystemAccentColorDark3}\" TintOpacity=\"0.55\" FallbackColor=\"{ThemeResource SystemAccentColorDark3}\" />"
   ],

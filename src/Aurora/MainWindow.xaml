@@ -345,14 +345,16 @@
                         <TextBlock Style="{StaticResource Secao}" Text="Imagem de fundo" />
                         <Border Style="{StaticResource Cartao}" Margin="0,0,0,8">
                             <StackPanel>
-                                <RadioButton x:Name="RbPapelManter" GroupName="Papel" Content="Manter o atual" />
-                                <RadioButton x:Name="RbPapelDegrade" GroupName="Papel" Margin="0,6,0,0"
-                                             Content="Degradê do visual pronto escolhido" />
-                                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-                                    <RadioButton x:Name="RbPapelImagem" GroupName="Papel" Content="Minha imagem:" VerticalAlignment="Center" />
-                                    <Button Content="Escolher..." Margin="12,0,0,0" Click="EscolherImagem_Click" />
+                                <WrapPanel>
+                                    <RadioButton x:Name="RbPapelManter" GroupName="Papel" Content="Manter o atual" Margin="0,0,24,0" />
+                                    <RadioButton x:Name="RbPapelDegrade" GroupName="Papel" Margin="0,0,24,0" Content="Degradê do visual pronto" />
+                                    <RadioButton x:Name="RbPapelImagem" GroupName="Papel" Content="Minha imagem" />
+                                </WrapPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                                    <Button Content="Escolher minha imagem..." Click="EscolherImagem_Click" />
+                                    <TextBlock x:Name="TxtImagem" Opacity="0.6" FontSize="12" Margin="12,0,0,0" VerticalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis" MaxWidth="560" />
                                 </StackPanel>
-                                <TextBlock x:Name="TxtImagem" Opacity="0.6" FontSize="12" Margin="0,4,0,0" TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                         </Border>
 
@@ -494,8 +496,45 @@
                                 <CheckBox x:Name="ChkIniciarDicas" Content="Dicas, atalhos e apps sugeridos" Margin="0,6,0,0" />
 
                                 <TextBlock Style="{StaticResource Rotulo}" Text="Visual do Iniciar (usa o Windhawk)" Margin="0,16,0,6" />
-                                <ListBox x:Name="CmbIniciar" Height="230" SelectionChanged="VisualIniciar_Changed" />
-                                <CheckBox x:Name="ChkTodosIniciar" Content="Mostrar todos os visuais da extensão" Margin="0,8,0,0" Click="TodosIniciar_Click" />
+                                <ListBox x:Name="CmbIniciar" Height="440" SelectionChanged="VisualIniciar_Changed" HorizontalContentAlignment="Stretch"
+                                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                    <ListBox.GroupStyle>
+                                        <GroupStyle>
+                                            <GroupStyle.HeaderTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13" Margin="10,12,0,4"
+                                                               Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                                                </DataTemplate>
+                                            </GroupStyle.HeaderTemplate>
+                                        </GroupStyle>
+                                    </ListBox.GroupStyle>
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <DockPanel AutomationProperties.Name="{Binding Titulo}">
+                                                <Grid Width="112" Margin="0,2,16,2">
+                                                    <Image x:Name="Desenho" Source="{Binding Mini}" Width="112" Height="76" />
+                                                    <Border x:Name="SemMini" Height="30" CornerRadius="6" Background="#30808080" Visibility="Collapsed">
+                                                        <TextBlock Text="sem miniatura" FontSize="11" Opacity="0.7" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                    </Border>
+                                                </Grid>
+                                                <StackPanel VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Titulo}" FontWeight="SemiBold" />
+                                                    <TextBlock x:Name="TxtDetalhe" Text="{Binding Detalhe}" FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
+                                                </StackPanel>
+                                            </DockPanel>
+                                            <DataTemplate.Triggers>
+                                                <DataTrigger Binding="{Binding Mini}" Value="{x:Null}">
+                                                    <Setter TargetName="Desenho" Property="Visibility" Value="Collapsed" />
+                                                    <Setter TargetName="SemMini" Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Detalhe}" Value="">
+                                                    <Setter TargetName="TxtDetalhe" Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                            </DataTemplate.Triggers>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                                <CheckBox x:Name="ChkTodosIniciar" Content="Mostrar todos os visuais da extensão" Margin="0,8,0,0" Checked="TodosIniciar_Click" Unchecked="TodosIniciar_Click" />
                                 <TextBlock x:Name="TxtIniciar" Opacity="0.65" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0" />
                             </StackPanel>
                         </Border>

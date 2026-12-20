@@ -15,9 +15,10 @@ public sealed record ThemeItem(string Key, string Label)
 {
     public override string ToString() => Label;
 
-    /// <summary>Só na lista da barra: o grupo e as cores da miniatura (barra, botão, botão em uso e borda).</summary>
+    /// <summary>O grupo da lista e a miniatura: na barra são quatro cores (barra, botão, botão em uso e borda), no Iniciar é um desenho.</summary>
     public string Grupo { get; init; } = "";
     public string[]? Cores { get; init; }
+    public ImageSource? Mini { get; init; }
     public string Titulo => Label.Split("  ·  ")[0];
     public string Detalhe => Label.Split("  ·  ") is { Length: > 1 } p ? p[1] : "";
 }
@@ -35,7 +36,7 @@ public partial class MainWindow : Window
     readonly WindhawkPreview _previa = new();
     string _aplicadoBarra = "", _aplicadoIniciar = "";
 
-    const string GrupoAurora = "Da Aurora", GrupoJogos = "Inspiradas em jogos", GrupoOutros = "Outros estilos", GrupoResto = "Todas as outras da extensão";
+    const string GrupoAurora = "Da Aurora", GrupoJogos = "Inspiradas em jogos", GrupoOutros = "Outros estilos", GrupoResto = "Todas as outras da extensão", GrupoTodosIniciar = "Todos os outros da extensão";
 
     /// <summary>
     /// Visuais da barra escolhidos a dedo entre os da extensão: um de cada estilo, sem os quase iguais.
@@ -56,18 +57,17 @@ public partial class MainWindow : Window
     /// <summary>Saiu da lista: a Aurora tem a dela (Blocos), mais moderna e sem baixar imagens da internet.</summary>
     const string MinecraftAntigo = "Minecraft_Hotbar";
 
-    /// <summary>Visuais do Iniciar escolhidos a dedo (a lista mostra só estes, com nomes simples).</summary>
-    static readonly (string Key, string Nome)[] EscolhidosIniciar =
+    /// <summary>Visuais do Iniciar escolhidos a dedo (a lista mostra só estes, com nomes simples). Modelo e Cores = miniatura.</summary>
+    static readonly (string Key, string Nome, string Detalhe, string Modelo, string[] Cores)[] EscolhidosIniciar =
     [
-        ("OnlySearch", "Só a busca: uma barra de pesquisa e nada mais"),
-        ("RosePine", "Rosé: escuro com detalhes rosa e ícones grandes"),
-        ("Everblush", "Verde suave: escuro esverdeado, com tudo à mostra"),
-        ("OS26 Tahoe App Launcher_variant_DarkCenter", "Lançador escuro: ícones grandes no meio da tela"),
-        ("OS26 Tahoe App Launcher_variant_ClearCenter", "Lançador de vidro: ícones grandes no meio, vidro claro"),
-        ("OS26 Tahoe App Launcher_variant_DarkBottom", "Lançador escuro embaixo: ícones grandes, perto da barra"),
-        ("OS26 Tahoe App Launcher_variant_ClearBottom", "Lançador de vidro embaixo: ícones grandes, vidro claro, perto da barra"),
+        ("OnlySearch", "Só a busca", "Uma barra de pesquisa e nada mais", "busca", ["#F02B2B30", "#FF3D3D44", "#E0FFFFFF", "#40FFFFFF"]),
+        ("RosePine", "Rosé", "Escuro com detalhes rosa e ícones grandes", "redondo", ["#FF191724", "#FF2C2942", "#FFEB6F92", "#FFEBBCBA"]),
+        ("Everblush", "Verde suave", "Escuro esverdeado, com tudo à mostra", "tudo", ["#FF141B1E", "#FF2D373B", "#FF8CCF7E", "#508CCF7E"]),
+        ("OS26 Tahoe App Launcher_variant_DarkCenter", "Lançador escuro", "Ícones grandes no meio da tela", "lancador", ["#B0101014", "#50FFFFFF", "#FFFFFFFF", "#40FFFFFF"]),
+        ("OS26 Tahoe App Launcher_variant_ClearCenter", "Lançador de vidro", "Ícones grandes no meio, vidro claro", "lancador", ["#58FFFFFF", "#70FFFFFF", "#FFFFFFFF", "#90FFFFFF"]),
+        ("OS26 Tahoe App Launcher_variant_DarkBottom", "Lançador escuro embaixo", "Ícones grandes, perto da barra", "lancador-embaixo", ["#B0101014", "#50FFFFFF", "#FFFFFFFF", "#40FFFFFF"]),
+        ("OS26 Tahoe App Launcher_variant_ClearBottom", "Lançador de vidro embaixo", "Ícones grandes, vidro claro, perto da barra", "lancador-embaixo", ["#58FFFFFF", "#70FFFFFF", "#FFFFFFFF", "#90FFFFFF"]),
     ];
-    static string[] SugeridosIniciar => EscolhidosIniciar.Select(e => e.Key).ToArray();
 
     public MainWindow()
     {
@@ -86,10 +86,12 @@ public partial class MainWindow : Window
             // Primeira coisa: guardar como o Windows está (cada configuração só na primeira vez).
             _snapshot = Snapshot.EnsureCaptured();
             CarregarTudo();
+            IlustrarOpcoes(); // antes do menu: "Procurar uma opção" usa os nomes
             MontarMenu();
             Dispatcher.BeginInvoke(() => Rolagem.ScrollToTop(), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
             Status($"Tudo pronto. O jeito original do seu Windows está guardado desde {_snapshot.Created:dd/MM/yyyy HH:mm}.");
             IniciarVersao();
+            if (Limpeza.SetaComDefeito) Dispatcher.BeginInvoke(ConsertarSeta, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
         };
     }
 
@@ -282,12 +284,13 @@ public partial class MainWindow : Window
             {
                 var (nome, texto) = nomes[estilo];
                 var conteudo = new StackPanel { Margin = new Thickness(0, 4, 0, 0) };
-                conteudo.Children.Add(PreviaAltTab(estilo));
+                conteudo.Children.Add(new Viewbox { Child = PreviaAltTab(estilo), StretchDirection = StretchDirection.DownOnly, HorizontalAlignment = HorizontalAlignment.Left });
                 conteudo.Children.Add(new TextBlock { Text = nome, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 8, 0, 0) });
                 conteudo.Children.Add(new TextBlock { Text = texto, FontSize = 12, Opacity = 0.65, TextWrapping = TextWrapping.Wrap });
                 var rb = new RadioButton { GroupName = "EstiloAltTab", Tag = estilo, Content = conteudo,
                     Margin = new Thickness(0, 0, 10, 14), VerticalContentAlignment = VerticalAlignment.Top,
                     VerticalAlignment = VerticalAlignment.Top };
+                System.Windows.Automation.AutomationProperties.SetName(rb, nome);
                 rb.Checked += EstiloAltTab_Checked;
                 PainelEstilos.Children.Add(rb);
             }
@@ -297,7 +300,8 @@ public partial class MainWindow : Window
         if (PainelFundos.Children.Count == 0)
             foreach (var (key, nome) in AltTab.Fundos)
             {
-                var rb = new RadioButton { GroupName = "FundoAltTab", Tag = key, Content = nome, MinWidth = 0, Margin = new Thickness(0, 0, 22, 0) };
+                var rb = new RadioButton { GroupName = "FundoAltTab", Tag = key, Content = nome, Margin = new Thickness(0, 0, 20, 10) };
+                Ilustrar(rb, Miniaturas.FundoAltTab(key, _accent));
                 rb.Checked += FundoAltTab_Checked;
                 PainelFundos.Children.Add(rb);
             }
@@ -393,7 +397,8 @@ public partial class MainWindow : Window
 
     void FundoAltTab_Checked(object sender, RoutedEventArgs e)
     {
-        if (_carregandoAltTab || sender is not RadioButton { Tag: string fundo, Content: string nome }) return;
+        if (_carregandoAltTab || sender is not RadioButton { Tag: string fundo } rb) return;
+        var nome = System.Windows.Automation.AutomationProperties.GetName(rb);
         AltTab.Fundo = fundo;
         Status($"Fundo do Alt+Tab: {nome}. Já vale na próxima vez que você apertar Alt+Tab.");
     }
@@ -461,8 +466,7 @@ public partial class MainWindow : Window
             BtnInstalar.Content = "Instalar com 1 clique";
         }
         CarregarBarras();
-        CarregarCombo(CmbIniciar, TxtIniciar, Windhawk.StartMod, SugeridosIniciar, "Windows 11 Start Menu Styler",
-            ChkTodosIniciar.IsChecked != true);
+        CarregarIniciar();
     }
 
     void TodosBarra_Click(object sender, RoutedEventArgs e) => CarregarBarras((CmbBarra.SelectedItem as ThemeItem)?.Key);
@@ -474,7 +478,7 @@ public partial class MainWindow : Window
         var pronto = Windhawk.IsInstalled && Windhawk.ModInstalled(Windhawk.TaskbarMod);
         var itens = new List<ThemeItem>
         {
-            new("", "Normal do Windows") { Grupo = "Do Windows", Cores = ["#FF1C1C20", "#FF1C1C20", "#FF4A4A52", "#FF2A2A30"] },
+            new("", "Normal do Windows") { Grupo = "Do Windows", Cores = ["#FF1C1C20", "#FF5A5A64", "#FF9A9AA6", "#FF2A2A30"] },
         };
         var temas = pronto ? Windhawk.ListThemes(Windhawk.TaskbarMod).Where(t => t.Key != "").ToList() : [];
         if (pronto)
@@ -506,9 +510,10 @@ public partial class MainWindow : Window
               "A miniatura é só um desenho. Use \"Testar ao vivo\" para ver cada uma na barra de verdade. Se travar, reinicie o PC ou use Desfazer tudo.";
     }
 
-    void TodosIniciar_Click(object sender, RoutedEventArgs e) =>
-        CarregarCombo(CmbIniciar, TxtIniciar, Windhawk.StartMod, SugeridosIniciar, "Windows 11 Start Menu Styler",
-            ChkTodosIniciar.IsChecked != true);
+    void TodosIniciar_Click(object sender, RoutedEventArgs e)
+    {
+        if (IsLoaded) CarregarIniciar((CmbIniciar.SelectedItem as ThemeItem)?.Key); // mantém o que estava escolhido
+    }
 
     async void Instalar_Click(object sender, RoutedEventArgs e)
     {
@@ -536,38 +541,47 @@ public partial class MainWindow : Window
         }
     }
 
-    static void CarregarCombo(System.Windows.Controls.Primitives.Selector combo, TextBlock info, string mod, string[] sugeridos, string nomeExtensao,
-        bool soEscolhidos = false)
+    void CarregarIniciar(string? escolhida = null)
     {
-        var pronto = Windhawk.IsInstalled && Windhawk.ModInstalled(mod);
-        combo.IsEnabled = pronto;
-        var itens = new List<ThemeItem> { new("", "Normal do Windows") };
-        var doAurora = pronto ? AuroraThemes.List(mod) : [];
-        itens.AddRange(doAurora.Select(t => new ThemeItem(t.Key, $"✦ {t.Nome}  ·  {t.Descricao}")));
-        var temas = pronto ? Windhawk.ListThemes(mod).Where(t => t.Key != "").ToList() : [];
-        if (soEscolhidos)
-            // Na ordem da lista escolhida e com nomes simples (só os que a extensão instalada tem).
-            itens.AddRange(EscolhidosIniciar.Where(e => temas.Any(t => t.Key == e.Key)).Select(e => new ThemeItem(e.Key, e.Nome)));
-        else
+        var pronto = Windhawk.IsInstalled && Windhawk.ModInstalled(Windhawk.StartMod);
+        string[] normal = RbEscuro.IsChecked == true
+            ? ["#F02A2A2F", "#FF404048", "#A0FFFFFF", "#30FFFFFF"] : ["#F0F3F3F6", "#FFD9DAE0", "#A0303036", "#30000000"];
+        var itens = new List<ThemeItem>
         {
-            itens.AddRange(temas.Where(t => sugeridos.Contains(t.Key)).Select(t => new ThemeItem(t.Key, "★ " + t.Label)));
-            itens.AddRange(temas.Where(t => !sugeridos.Contains(t.Key)).Select(t => new ThemeItem(t.Key, t.Label)));
+            new("", "Normal do Windows  ·  Sem nenhum visual por cima") { Grupo = "Do Windows", Mini = Miniaturas.Iniciar("tudo", normal, _accent) },
+        };
+        var temas = pronto ? Windhawk.ListThemes(Windhawk.StartMod).Where(t => t.Key != "").ToList() : [];
+        if (pronto)
+        {
+            // O formato do desenho vem do visual que o tema usa por baixo.
+            itens.AddRange(AuroraThemes.List(Windhawk.StartMod).Select(t => new ThemeItem(t.Key, $"{t.Nome}  ·  {t.Descricao}")
+            {
+                Grupo = GrupoAurora,
+                Mini = t.Cores is { Length: 4 } c
+                    ? Miniaturas.Iniciar(t.Base switch { "RosePine" => "redondo", "Everblush" => "tudo", _ => "vidro" }, c, _accent, t.Brilho) : null,
+            }));
+            itens.AddRange(EscolhidosIniciar.Where(e => temas.Any(t => t.Key == e.Key)).Select(e => new ThemeItem(e.Key, $"{e.Nome}  ·  {e.Detalhe}")
+                { Grupo = GrupoOutros, Mini = Miniaturas.Iniciar(e.Modelo, e.Cores, _accent) }));
+            if (ChkTodosIniciar.IsChecked == true)
+                itens.AddRange(temas.Where(t => !itens.Any(i => i.Key == t.Key)).Select(t => new ThemeItem(t.Key, t.Label) { Grupo = GrupoTodosIniciar }));
         }
+        // O visual ligado agora aparece sempre, mesmo que não esteja na lista.
+        var atual = pronto ? Windhawk.CurrentTheme(Windhawk.StartMod) ?? "" : "";
+        foreach (var key in new[] { atual, escolhida ?? "" })
+            if (!itens.Any(i => i.Key == key))
+                itens.Add(new ThemeItem(key, temas.FirstOrDefault(t => t.Key == key)?.Label ?? key) { Grupo = "Escolhido agora" });
 
-        var atual = pronto ? Windhawk.CurrentTheme(mod) ?? "" : "";
-        if (!itens.Any(i => i.Key == atual)) itens.Add(new ThemeItem(atual, atual));
-        combo.ItemsSource = itens;
-        combo.SelectedItem = itens.First(i => i.Key == atual);
-        if (combo is ListBox lb) lb.ScrollIntoView(combo.SelectedItem);
-
-        info.Text = !pronto
-            ? $"Falta instalar o Windhawk e a extensão \"{nomeExtensao}\": use o botão \"Instalar com 1 clique\" lá em cima."
-            : (Windhawk.ModEnabled(mod) ? "" : "A extensão está desligada no Windhawk. ") +
-              (doAurora.Count > 0 ? "✦ = temas da própria Aurora. " : "") +
-              (soEscolhidos ? "Os outros visuais da extensão ficam escondidos: marque \"Mostrar todos\" para ver. "
-                            : $"{temas.Count} visuais da extensão. ★ = combinam com o estilo limpo. ") +
-              "Use \"Testar ao vivo\" para ver cada um na hora. " +
-              "Se travar, reinicie o PC ou use Desfazer tudo.";
+        CmbIniciar.IsEnabled = ChkTodosIniciar.IsEnabled = pronto;
+        CmbIniciar.ItemsSource = itens;
+        var vista = System.Windows.Data.CollectionViewSource.GetDefaultView(itens);
+        vista.GroupDescriptions.Clear();
+        vista.GroupDescriptions.Add(new System.Windows.Data.PropertyGroupDescription(nameof(ThemeItem.Grupo)));
+        CmbIniciar.SelectedItem = itens.First(i => i.Key == (escolhida ?? atual));
+        CmbIniciar.ScrollIntoView(CmbIniciar.SelectedItem);
+        TxtIniciar.Text = !pronto
+            ? "Falta instalar o Windhawk e a extensão \"Windows 11 Start Menu Styler\": use o botão \"Instalar com 1 clique\" lá em cima."
+            : (Windhawk.ModEnabled(Windhawk.StartMod) ? "" : "A extensão está desligada no Windhawk. ") +
+              "A miniatura é só um desenho. Use \"Testar ao vivo\" para ver cada um no menu de verdade. Se travar, reinicie o PC ou use Desfazer tudo.";
     }
 
     void SelectAccent(Color c)
@@ -629,6 +643,7 @@ public partial class MainWindow : Window
     {
         DesenharPreviaEm(PreviaVisual);
         DesenharPreviaEm(PreviaInicio);
+        IlustrarOpcoes();
     }
 
     void DesenharPreviaEm(System.Windows.Controls.Canvas c)
@@ -724,10 +739,7 @@ public partial class MainWindow : Window
         ChkCorNaBarra.IsChecked = p.AccentOnTaskbar;
         (p.IconsLeft ? RbEsquerda : RbCentro).IsChecked = true;
         if (p.Wallpaper.Length >= 5)
-        {
             RbPapelDegrade.IsChecked = true;
-            RbPapelDegrade.Content = $"Degradê do visual \"{p.Name}\"";
-        }
         else if (p.Imagem != null)
         {
             _imagem = p.Imagem;
@@ -911,6 +923,7 @@ public partial class MainWindow : Window
         ImgPreviaEscuro.Source = m;
         ImgPrevia24.Source = IconMaker.Render(_corPasta, g, 24, e, ti);
         ImgPrevia16.Source = IconMaker.Render(_corPasta, g, 16, e, ti);
+        IlustrarPastas();
     }
 
     void CorPasta_Checked(object sender, RoutedEventArgs e)
@@ -1076,7 +1089,11 @@ public partial class MainWindow : Window
             if (LstCursores.SelectedItem is CursorSet set &&
                 (!set.Name.Equals(Cursors.CurrentName(), StringComparison.OrdinalIgnoreCase) || (int)SldCursor.Value != Cursors.CurrentSize()))
             {
-                try { Cursors.Apply(set, (int)SldCursor.Value); }
+                try
+                {
+                    Cursors.Apply(set, (int)SldCursor.Value);
+                    if (!set.Name.Equals(Cursors.CurrentName(), StringComparison.OrdinalIgnoreCase)) problemas.Add("cursor (o Windows não aceitou a troca)");
+                }
                 catch (Exception ex) { problemas.Add("cursor (" + ex.Message + ")"); }
             }
 
@@ -1116,9 +1133,8 @@ public partial class MainWindow : Window
             if (!soVisual && (ChkSemSeta.IsChecked == true) != Limpeza.SemSeta)
             {
                 bool tirar = ChkSemSeta.IsChecked == true;
-                var original = _snapshot.SetaAntes;
                 // Para voltar, devolve exatamente o que havia antes da Aurora (normalmente nada).
-                var valor = tirar ? "tirar" : string.IsNullOrEmpty(original) || original.Contains("seta-vazia") ? "voltar" : original;
+                var valor = tirar ? "tirar" : Limpeza.ParaVoltar(_snapshot.SetaAntes);
                 if (!Limpeza.RequestSeta(valor)) problemas.Add("setinha dos atalhos (a permissão foi negada)");
             }
             if (!soVisual) PerguntarReiniciarExplorador();
@@ -1168,6 +1184,27 @@ public partial class MainWindow : Window
                 : "Voltou quase tudo, menos: " + string.Join(", ", problemas) + ".");
         }
         finally { Cursor = null; }
+    }
+
+    /// <summary>Quem tirou a setinha com uma versão antiga pode estar com os ícones pretos: troca pelo arquivo certo.</summary>
+    void ConsertarSeta()
+    {
+        if (MessageBox.Show(this,
+                "A versão anterior da Aurora tinha um defeito ao tirar a setinha dos atalhos: os ícones da Área de Trabalho podiam ficar pretos. " +
+                "Esta versão conserta.\n\nO Windows vai pedir permissão, a barra de tarefas some e volta em uns segundos, e as janelas de pastas " +
+                "abertas vão fechar. Consertar agora?",
+                "Consertar os ícones pretos", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+        {
+            Status("Sem problema: a Aurora pergunta de novo na próxima vez que abrir.");
+            return;
+        }
+        if (!Limpeza.RequestSeta("tirar"))
+        {
+            Status("Os ícones não foram consertados: a permissão foi negada. A Aurora pergunta de novo na próxima vez que abrir.");
+            return;
+        }
+        Limpeza.ReiniciarExplorador();
+        Status("Pronto! Ícones da Área de Trabalho consertados.");
     }
 
     void PerguntarReiniciarExplorador()

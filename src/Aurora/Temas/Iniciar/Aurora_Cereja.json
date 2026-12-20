@@ -2,6 +2,12 @@
   "nome": "Cereja",
   "descricao": "Como o Verde suave, em vinho escuro com detalhes rosa e pêssego.",
   "base": "Everblush",
+  "cores": [
+    "#FF1A1113",
+    "#FF38242A",
+    "#FFF38BA8",
+    "#50F38BA8"
+  ],
   "estilos": [
     {
       "alvo": "Border#AcrylicBorder",

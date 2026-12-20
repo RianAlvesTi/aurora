@@ -2,6 +2,12 @@
   "nome": "Âmbar",
   "descricao": "Como o Rosé, em marrom escuro com borda dourada.",
   "base": "RosePine",
+  "cores": [
+    "#FF1B140D",
+    "#FF33261A",
+    "#FFF0954A",
+    "#FFF2C88A"
+  ],
   "estilos": [
     {
       "alvo": "StartMenu.SearchBoxToggleButton",

@@ -92,6 +92,9 @@
 - [feito] v0.7: "Meus visuais" (%APPDATA%\Aurora\Meus visuais, uma pasta por visual, com cópia do papel de parede e miniatura;
   1 clique aplica só a aparência), lista da barra enxuta (21 em grupos, com miniatura; o resto em "Mostrar todos"), 7 barras
   inspiradas em jogos (scripts/temas/barras-jogos.py; conferidas na barra de verdade) e cursores próprios Aurora e Aurora Noite (scripts/cursores/desenhar-aurora.py, 32 a 96 pontos).
+- [feito] v0.7.1: conserta os ícones pretos (a setinha invisível agora tem todos os tamanhos e opacidade 1 de 255; quem usou a versão
+  antiga recebe a pergunta "Consertar agora?"), conserta o cursor que não mudava (a lista perdia a escolha) e põe desenho em todas as
+  opções de "escolha uma" (Miniaturas.cs): Iniciar, tema, posição da barra, papel de parede, fundo do Alt+Tab e pastas.
 - Meta: menos de 30 MB e perto de 0% de processador parado.
 - Religar as animações oficiais de janelas (abrir, minimizar e maximizar) como opção.
 
