@@ -14,7 +14,7 @@
     <ApplicationIcon>aurora.ico</ApplicationIcon>
     <AssemblyName>AuroraAjudante</AssemblyName>
     <RootNamespace>AuroraAjudante</RootNamespace>
-    <Version>0.3.0</Version>
+    <Version>0.5.0</Version>
     <!-- Fica na mesma pasta do Aurora.exe, que é onde o painel procura -->
     <OutDir>$(MSBuildThisFileDirectory)..\Aurora\bin\$(Configuration)\net10.0-windows\</OutDir>
     <!-- Menos memória parada -->
