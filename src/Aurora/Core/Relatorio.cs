@@ -82,6 +82,8 @@ public static class Relatorio
                 ? "o arquivo do cursor NÃO EXISTE mais" : "arquivos ok")));
         Linha("  Área de Trabalho: " + Tenta(() =>
             $"sem setinha: {Sim(Limpeza.SemSeta)} · menu completo: {Sim(Limpeza.MenuCompleto)} · ícones escondidos: {Sim(Limpeza.IconesEscondidos)}"));
+        Linha("  Última conferência: " + Anonimo(Conferencia.Ultima));
+        Linha("  Extensão na barra: " + Dentro(Windhawk.TaskbarMod) + " · no Iniciar: " + Dentro(Windhawk.StartMod));
         Linha("  Jeito original guardado: " + Tenta(() =>
             File.Exists(Path.Combine(Snapshot.DataDir, "como-era-antes.json"))
                 ? "sim, desde " + File.GetCreationTime(Path.Combine(Snapshot.DataDir, "como-era-antes.json")).ToString("dd/MM/yyyy") : "não"));
@@ -90,6 +92,7 @@ public static class Relatorio
 
     [DllImport("user32.dll")] static extern uint GetDpiForSystem();
 
+    static string Dentro(string mod) => Conferencia.Carregada(mod) switch { true => "carregada", false => "NÃO CARREGOU", _ => "não dá para saber agora" };
     static string Liga(bool b) => b ? "ligado" : "desligado";
     static string Sim(bool b) => b ? "sim" : "não";
 

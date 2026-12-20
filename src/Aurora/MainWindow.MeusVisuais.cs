@@ -75,20 +75,20 @@ public partial class MainWindow
     }
 
     /// <summary>1 clique: preenche o painel com o visual e já aplica.</summary>
-    void MeuVisual_Click(object sender, RoutedEventArgs e)
+    async void MeuVisual_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is not FrameworkElement { Tag: MeuVisual m }) return;
+        if (_aplicando || sender is not FrameworkElement { Tag: MeuVisual m }) return;
         var faltou = EscolherVisual(m.Visual);
         if (m.Visual.PapelAnimado is { } animado && animado != PapelAnimado.Enabled && Ajudante.Available)
         {
             if (PapelAnimado.Set(animado) is { } problema) faltou.Add(problema);
             CarregarPapelAnimado();
         }
-        var certo = Aplicar(soVisual: true);
+        var certo = await Aplicar(soVisual: true);
         AtualizarInicio();
-        Status((certo ? $"Pronto! Visual \"{m.Nome}\" aplicado. O Menu Iniciar muda na próxima vez que você abrir ele." : TxtStatus.Text)
+        Status((certo ? $"Pronto! Visual \"{m.Nome}\" aplicado e conferido. O Menu Iniciar muda na próxima vez que você abrir ele." : TxtStatus.Text)
                + (faltou.Count > 0 ? " Ficou de fora: " + string.Join(", ", faltou) + "." : "")
-               + (TemaAuto.Enabled && m.Visual.Dark != (RbEscuro.IsChecked == true) ? " O tema claro ou escuro continua no automático (página Cores)." : ""));
+               + (TemaAuto.Enabled && m.Visual.Dark != (RbEscuro.IsChecked == true) ? " O tema claro ou escuro continua no automático (página Cores)." : ""), manterBotao: true);
     }
 
     void MeuVisualMenu_Click(object sender, RoutedEventArgs e)

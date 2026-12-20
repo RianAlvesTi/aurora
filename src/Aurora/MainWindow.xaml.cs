@@ -15,7 +15,7 @@ public sealed record ThemeItem(string Key, string Label)
 {
     public override string ToString() => Label;
 
-    /// <summary>O grupo da lista e a miniatura: na barra são quatro cores (barra, botão, botão em uso e borda), no Iniciar é um desenho.</summary>
+    /// <summary>O grupo da lista e a miniatura: na barra, quatro cores (barra, botão, botão em uso e borda) ou um desenho; no Iniciar, sempre um desenho.</summary>
     public string Grupo { get; init; } = "";
     public string[]? Cores { get; init; }
     public ImageSource? Mini { get; init; }
@@ -478,7 +478,7 @@ public partial class MainWindow : Window
         var pronto = Windhawk.IsInstalled && Windhawk.ModInstalled(Windhawk.TaskbarMod);
         var itens = new List<ThemeItem>
         {
-            new("", "Normal do Windows") { Grupo = "Do Windows", Cores = ["#FF1C1C20", "#FF5A5A64", "#FF9A9AA6", "#FF2A2A30"] },
+            ExtraBarra("", "Normal do Windows", "Do Windows"),
         };
         var temas = pronto ? Windhawk.ListThemes(Windhawk.TaskbarMod).Where(t => t.Key != "").ToList() : [];
         if (pronto)
@@ -489,13 +489,13 @@ public partial class MainWindow : Window
                 .Select(e => new ThemeItem(e.Key, $"{e.Nome}  ·  {e.Detalhe}") { Grupo = GrupoOutros, Cores = e.Cores }));
             if (ChkTodosBarra.IsChecked == true)
                 itens.AddRange(temas.Where(t => t.Key != MinecraftAntigo && !itens.Any(i => i.Key == t.Key))
-                    .Select(t => new ThemeItem(t.Key, t.Label) { Grupo = GrupoResto }));
+                    .Select(t => ExtraBarra(t.Key, t.Label, GrupoResto)));
         }
         // O visual ligado agora aparece sempre, mesmo que tenha saído da lista.
         var atual = pronto ? Windhawk.CurrentTheme(Windhawk.TaskbarMod) ?? "" : "";
         foreach (var key in new[] { atual, escolhida ?? "" })
             if (!itens.Any(i => i.Key == key))
-                itens.Add(new ThemeItem(key, temas.FirstOrDefault(t => t.Key == key)?.Label ?? key) { Grupo = "Escolhida agora" });
+                itens.Add(ExtraBarra(key, temas.FirstOrDefault(t => t.Key == key)?.Label ?? key, "Escolhida agora"));
 
         CmbBarra.IsEnabled = ChkTodosBarra.IsEnabled = pronto;
         CmbBarra.ItemsSource = itens;
@@ -509,6 +509,18 @@ public partial class MainWindow : Window
             : (Windhawk.ModEnabled(Windhawk.TaskbarMod) ? "" : "A extensão está desligada no Windhawk. ") +
               "A miniatura é só um desenho. Use \"Testar ao vivo\" para ver cada uma na barra de verdade. Se travar, reinicie o PC ou use Desfazer tudo.";
     }
+
+    ThemeItem ExtraBarra(string key, string nome, string grupo)
+    {
+        if (!VisuaisExtras.Barra.TryGetValue(key, out var x)) return new(key, nome) { Grupo = grupo };
+        string[] normal = RbEscuro.IsChecked == true
+            ? ["#F01C1C20", "#00FFFFFF", "#30FFFFFF", "#28FFFFFF"] : ["#F0EEF0F5", "#00000000", "#24000000", "#20000000"];
+        return new(key, x.Detalhe == "" ? nome : $"{nome}  ·  {x.Detalhe}") { Grupo = grupo, Mini = Miniaturas.BarraExtra(x.Modelo, x.Cores.Length == 4 ? x.Cores : normal, _accent) };
+    }
+
+    ThemeItem ExtraIniciar(string key, string nome, string grupo, string[] normal) => VisuaisExtras.Iniciar.TryGetValue(key, out var x)
+        ? new(key, $"{nome}  ·  {x.Detalhe}") { Grupo = grupo, Mini = Miniaturas.IniciarExtra(x.Modelo, x.Cores.Length == 4 ? x.Cores : normal, _accent) }
+        : new(key, nome) { Grupo = grupo };
 
     void TodosIniciar_Click(object sender, RoutedEventArgs e)
     {
@@ -563,13 +575,13 @@ public partial class MainWindow : Window
             itens.AddRange(EscolhidosIniciar.Where(e => temas.Any(t => t.Key == e.Key)).Select(e => new ThemeItem(e.Key, $"{e.Nome}  ·  {e.Detalhe}")
                 { Grupo = GrupoOutros, Mini = Miniaturas.Iniciar(e.Modelo, e.Cores, _accent) }));
             if (ChkTodosIniciar.IsChecked == true)
-                itens.AddRange(temas.Where(t => !itens.Any(i => i.Key == t.Key)).Select(t => new ThemeItem(t.Key, t.Label) { Grupo = GrupoTodosIniciar }));
+                itens.AddRange(temas.Where(t => !itens.Any(i => i.Key == t.Key)).Select(t => ExtraIniciar(t.Key, t.Label, GrupoTodosIniciar, normal)));
         }
         // O visual ligado agora aparece sempre, mesmo que não esteja na lista.
         var atual = pronto ? Windhawk.CurrentTheme(Windhawk.StartMod) ?? "" : "";
         foreach (var key in new[] { atual, escolhida ?? "" })
             if (!itens.Any(i => i.Key == key))
-                itens.Add(new ThemeItem(key, temas.FirstOrDefault(t => t.Key == key)?.Label ?? key) { Grupo = "Escolhido agora" });
+                itens.Add(ExtraIniciar(key, temas.FirstOrDefault(t => t.Key == key)?.Label ?? key, "Escolhido agora", normal));
 
         CmbIniciar.IsEnabled = ChkTodosIniciar.IsEnabled = pronto;
         CmbIniciar.ItemsSource = itens;
@@ -1057,17 +1069,25 @@ public partial class MainWindow : Window
 
     // ------------------------------------------------------------------ Aplicar e desfazer
 
-    /// <summary>soVisual: só a aparência, sem mexer em Área de Trabalho e ícones de pastas (troca de 1 clique em "Meus visuais").</summary>
-    bool Aplicar(bool soVisual = false)
+    /// <summary>soVisual: só a aparência, sem mexer em Área de Trabalho e ícones de pastas (troca de 1 clique em "Meus visuais").
+    /// consertar: manda de novo também o que falhou na última conferência, mesmo que a escolha já esteja guardada. Devolve true só depois de conferir que tudo mudou.</summary>
+    async Task<bool> Aplicar(bool soVisual = false, bool consertar = false)
     {
-        Cursor = WinCursors.Wait;
+        if (_aplicando) return false;
+        _ultimoSoVisual = soVisual;
+        _ultimoPedido = null;
+        // Só o que falhou: assim o conserto não pede permissão do Windows à toa.
+        bool DeNovo(string? mod, string nome = "") => consertar && _falhas.Any(f => mod != null ? f.Mod == mod : f.Nome.Contains(nome));
+        bool cursorDeNovo = DeNovo(null, "cursor"), barraDeNovo = DeNovo(Windhawk.TaskbarMod), iniciarDeNovo = DeNovo(Windhawk.StartMod);
+        _falhas = [];
+        Ocupada(true);
         try
         {
             string? papel = null;
             if (RbPapelDegrade.IsChecked == true) papel = Presets.MakeWallpaper(_preset);
             else if (RbPapelImagem.IsChecked == true && _imagem != null) papel = _imagem;
 
-            var problemas = SystemSettings.Apply(new VisualSettings
+            var visual = new VisualSettings
             {
                 Dark = RbEscuro.IsChecked == true,
                 Accent = _accent,
@@ -1083,17 +1103,14 @@ public partial class MainWindow : Window
                 StartRecentFiles = ChkIniciarArquivos.IsChecked == true,
                 StartTips = ChkIniciarDicas.IsChecked == true,
                 WallpaperPath = papel,
-            });
+            };
+            var problemas = SystemSettings.Apply(visual);
 
             // Cursor: só mexe se mudou alguma coisa.
             if (LstCursores.SelectedItem is CursorSet set &&
-                (!set.Name.Equals(Cursors.CurrentName(), StringComparison.OrdinalIgnoreCase) || (int)SldCursor.Value != Cursors.CurrentSize()))
+                (cursorDeNovo || !set.Name.Equals(Cursors.CurrentName(), StringComparison.OrdinalIgnoreCase) || (int)SldCursor.Value != Cursors.CurrentSize()))
             {
-                try
-                {
-                    Cursors.Apply(set, (int)SldCursor.Value);
-                    if (!set.Name.Equals(Cursors.CurrentName(), StringComparison.OrdinalIgnoreCase)) problemas.Add("cursor (o Windows não aceitou a troca)");
-                }
+                try { Cursors.Apply(set, (int)SldCursor.Value); }
                 catch (Exception ex) { problemas.Add("cursor (" + ex.Message + ")"); }
             }
 
@@ -1107,12 +1124,15 @@ public partial class MainWindow : Window
             }
             // Windhawk desligado: manda os visuais mesmo sem mudança, para a mesma permissão ligar ele de novo.
             var desligado = Windhawk.IsInstalled && !WindhawkServico.Rodando;
-            if (CmbBarra.IsEnabled && CmbBarra.SelectedItem is ThemeItem tb && (desligado || tb.Key != (Windhawk.CurrentTheme(Windhawk.TaskbarMod) ?? "")))
+            if (CmbBarra.IsEnabled && CmbBarra.SelectedItem is ThemeItem tb && (desligado || barraDeNovo || tb.Key != (Windhawk.CurrentTheme(Windhawk.TaskbarMod) ?? "")))
                 temas[Windhawk.TaskbarMod] = tb.Key;
-            if (CmbIniciar.IsEnabled && CmbIniciar.SelectedItem is ThemeItem ti && (desligado || ti.Key != (Windhawk.CurrentTheme(Windhawk.StartMod) ?? "")))
+            if (CmbIniciar.IsEnabled && CmbIniciar.SelectedItem is ThemeItem ti && (desligado || iniciarDeNovo || ti.Key != (Windhawk.CurrentTheme(Windhawk.StartMod) ?? "")))
                 temas[Windhawk.StartMod] = ti.Key;
-            if (!_previa.Running && temas.Count > 0 && !Windhawk.RequestThemes(temas))
-                problemas.Add("visual da barra/Iniciar (a permissão foi negada)");
+            if (!_previa.Running && temas.Count > 0 && Windhawk.PedirTemas(temas) is { } motivo)
+            {
+                if (temas.ContainsKey(Windhawk.TaskbarMod)) problemas.Add($"visual da barra ({motivo})");
+                if (temas.ContainsKey(Windhawk.StartMod)) problemas.Add($"visual do Iniciar ({motivo})");
+            }
 
             // Alt+Tab do visual pronto
             if (_altTabPendente is { } alt)
@@ -1144,24 +1164,33 @@ public partial class MainWindow : Window
             // Ícones de pastas: se há pastas escolhidas na aba, o Aplicar também coloca o ícone nelas.
             var pastas = !soVisual && _pastas.Count > 0 ? " " + ColocarNasPastas() : "";
 
-            Status((problemas.Count == 0
-                ? "Pronto! Visual aplicado. O Menu Iniciar muda na próxima vez que você abrir ele."
-                : "Aplicado, menos: " + string.Join(", ", problemas) + ".") + pastas);
-            return problemas.Count == 0;
+            _ultimoPedido = new Conferencia.Pedido(visual)
+            {
+                Cursor = LstCursores.SelectedItem as CursorSet,
+                TamanhoCursor = (int)SldCursor.Value,
+                Barra = CmbBarra.IsEnabled ? (CmbBarra.SelectedItem as ThemeItem)?.Key : null,
+                Iniciar = CmbIniciar.IsEnabled ? (CmbIniciar.SelectedItem as ThemeItem)?.Key : null,
+                SemSeta = soVisual ? null : ChkSemSeta.IsChecked == true,
+                MenuCompleto = soVisual ? null : ChkMenuCompleto.IsChecked == true,
+                IconesEscondidos = soVisual ? null : ChkEsconderIcones.IsChecked == true,
+            };
+            return await Conferir(_ultimoPedido, problemas, pastas);
         }
         catch (Exception ex)
         {
             Status("Algo deu errado: " + ex.Message);
             return false;
         }
-        finally { Cursor = null; }
+        finally { Ocupada(false); }
     }
 
-    void Aplicar_Click(object sender, RoutedEventArgs e) => Aplicar();
+    Conferencia.Pedido? _ultimoPedido;
 
-    void AplicarFechar_Click(object sender, RoutedEventArgs e)
+    async void Aplicar_Click(object sender, RoutedEventArgs e) => await Aplicar();
+
+    async void AplicarFechar_Click(object sender, RoutedEventArgs e)
     {
-        if (Aplicar()) Close();
+        if (await Aplicar()) Close();
     }
 
     void Desfazer_Click(object sender, RoutedEventArgs e)
@@ -1218,5 +1247,9 @@ public partial class MainWindow : Window
         else Limpeza.PrecisaReiniciar = false; // vale na próxima vez que o PC reiniciar
     }
 
-    void Status(string text) => TxtStatus.Text = text;
+    void Status(string text, bool manterBotao = false)
+    {
+        TxtStatus.Text = text;
+        if (!manterBotao) BtnConsertar.Visibility = Visibility.Collapsed; // só vale para o aviso que está na tela
+    }
 }

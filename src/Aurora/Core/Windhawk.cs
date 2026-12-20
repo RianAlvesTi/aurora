@@ -82,25 +82,34 @@ public static class Windhawk
 
     /// <summary>
     /// Pede ao Windows permissão uma única vez e troca o visual de uma ou mais extensões.
-    /// Devolve false se a pessoa disser "Não".
+    /// Devolve false se a pessoa disser "Não" ou se algo falhar.
     /// </summary>
-    public static bool RequestThemes(IReadOnlyDictionary<string, string> themes)
+    public static bool RequestThemes(IReadOnlyDictionary<string, string> themes) => PedirTemas(themes) == null;
+
+    /// <summary>O mesmo, mas devolve o motivo quando não dá certo (null = deu certo).</summary>
+    public static string? PedirTemas(IReadOnlyDictionary<string, string> themes)
     {
-        if (themes.Count == 0) return true;
+        if (themes.Count == 0) return null;
         var psi = new ProcessStartInfo(Environment.ProcessPath!) { UseShellExecute = true, Verb = "runas" };
         psi.ArgumentList.Add("--windhawk");
         foreach (var (mod, theme) in themes)
         {
-            if (!Mods.Contains(mod) || !IsValidName(theme)) return false;
+            if (!Mods.Contains(mod) || !IsValidName(theme)) return "nome de visual desconhecido";
             psi.ArgumentList.Add($"{mod}={theme}");
         }
         try
         {
             using var p = Process.Start(psi);
-            p!.WaitForExit(30_000);
-            return p.ExitCode == 0;
+            if (!p!.WaitForExit(30_000)) return "demorou demais para responder";
+            return p.ExitCode switch
+            {
+                0 => null,
+                3 => "a extensão do Windhawk não está instalada",
+                4 => "o arquivo desse visual não foi encontrado",
+                _ => "o Windhawk não aceitou a mudança",
+            };
         }
-        catch (Win32Exception) { return false; } // clicou em "Não" na tela de permissão
+        catch (Win32Exception) { return "a permissão foi negada"; } // clicou em "Não" na tela de permissão
     }
 
     /// <summary>
@@ -130,6 +139,8 @@ public static class Windhawk
                     AuroraThemes.Remove(settings, parts[0]); // volta os estilos de antes, se havia tema da Aurora
                     settings.SetValue("theme", parts[1], RegistryValueKind.String);
                 }
+                // Extensão desligada no Windhawk não mostra nada: quem escolhe um visual quer ver ele.
+                if (parts[1] != "" && mod.GetValue("Disabled") is int and not 0) mod.SetValue("Disabled", 0, RegistryValueKind.DWord);
                 // O Windhawk vê esse horário mudar e recarrega o visual na hora.
                 mod.SetValue("SettingsChangeTime", (int)DateTimeOffset.UtcNow.ToUnixTimeSeconds(), RegistryValueKind.DWord);
             }

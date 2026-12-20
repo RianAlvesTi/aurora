@@ -92,7 +92,7 @@ public partial class MainWindow
                 e.Handled = true;
                 break;
             case Key.S:
-                if (BtnAplicar.IsEnabled) Aplicar();
+                if (BtnAplicar.IsEnabled) _ = Aplicar();
                 e.Handled = true;
                 break;
             case Key.Tab:

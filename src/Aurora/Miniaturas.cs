@@ -9,7 +9,7 @@ namespace Aurora;
 /// Desenhos pequenos que mostram cada opção do painel antes de escolher: o Menu Iniciar, o tema, a posição da barra
 /// e o fundo do Alt+Tab. Tudo é desenhado na hora (nada de imagens prontas) e sai "congelado", leve para a lista.
 /// </summary>
-public static class Miniaturas
+public static partial class Miniaturas
 {
     public const double W = 112, H = 76;
 
@@ -26,13 +26,15 @@ public static class Miniaturas
     static LinearGradientBrush Papel() =>
         Faixa(new Point(0, 0), new Point(1, 1), (Cor("#2F6F8F"), 0), (Cor("#7C63A8"), 0.6), (Cor("#C0708A"), 1));
 
-    static ImageSource Desenhar(Action<DrawingContext> desenho)
+    static ImageSource Desenhar(Action<DrawingContext> desenho) => Desenhar(W, H, desenho);
+
+    static ImageSource Desenhar(double w, double h, Action<DrawingContext> desenho)
     {
         var g = new DrawingGroup();
         using (var dc = g.Open())
         {
-            dc.PushClip(new RectangleGeometry(new Rect(0, 0, W, H), 7, 7));
-            dc.DrawRectangle(Papel(), null, new Rect(0, 0, W, H));
+            dc.PushClip(new RectangleGeometry(new Rect(0, 0, w, h), 7, 7));
+            dc.DrawRectangle(Papel(), null, new Rect(0, 0, w, h));
             desenho(dc);
             dc.Pop();
         }

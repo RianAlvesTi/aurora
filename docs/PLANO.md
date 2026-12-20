@@ -95,6 +95,9 @@
 - [feito] v0.7.1: conserta os ícones pretos (a setinha invisível agora tem todos os tamanhos e opacidade 1 de 255; quem usou a versão
   antiga recebe a pergunta "Consertar agora?"), conserta o cursor que não mudava (a lista perdia a escolha) e põe desenho em todas as
   opções de "escolha uma" (Miniaturas.cs): Iniciar, tema, posição da barra, papel de parede, fundo do Alt+Tab e pastas.
+- [feito] v0.8: depois de aplicar, a Aurora confere cada mudança (Core/Conferencia.cs), inclusive se a extensão do Windhawk está carregada
+  na barra (explorer) e no Iniciar (StartMenuExperienceHost). Se algo não mudou, diz o quê e mostra "Tentar consertar" (MainWindow.Conserto.cs).
+  Todos os visuais de "Mostrar todos", da barra e do Iniciar, têm desenho e explicação curta (VisuaisExtras.cs, Miniaturas.Extras.cs).
 - Meta: menos de 30 MB e perto de 0% de processador parado.
 - Religar as animações oficiais de janelas (abrir, minimizar e maximizar) como opção.
 
