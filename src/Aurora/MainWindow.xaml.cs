@@ -812,10 +812,9 @@ public partial class MainWindow : Window
 
     void CarregarCursores()
     {
-        var sets = Cursors.List();
+        var (sets, atual) = Cursors.ListaComAtual();
         LstCursores.ItemsSource = sets;
-        var atual = Cursors.CurrentName();
-        LstCursores.SelectedItem = sets.FirstOrDefault(s => s.Name.Equals(atual, StringComparison.OrdinalIgnoreCase)) ?? sets[0];
+        LstCursores.SelectedItem = atual;
         LstCursores.ScrollIntoView(LstCursores.SelectedItem);
         SldCursor.Value = Math.Clamp(Cursors.CurrentSize(), 32, 96);
         MostrarTamanho();
@@ -837,12 +836,19 @@ public partial class MainWindow : Window
         TesteEspera.Cursor = Load("Wait", WinCursors.Wait);
     }
 
+    /// <summary>O tamanho pedido. Quem usa um maior que o da régua (o Windows vai até 256) só muda se mexer nela.</summary>
+    int TamanhoCursor()
+    {
+        int regua = (int)SldCursor.Value, agora = Cursors.CurrentSize();
+        return regua == (int)Math.Clamp(agora, SldCursor.Minimum, SldCursor.Maximum) ? agora : regua;
+    }
+
     void Tamanho_Changed(object sender, RoutedPropertyChangedEventArgs<double> e) => MostrarTamanho();
 
     void MostrarTamanho()
     {
         if (TxtTamanho == null) return;
-        int v = (int)SldCursor.Value;
+        int v = TamanhoCursor();
         TxtTamanho.Text = v switch { 32 => "Normal", 48 => "Médio", 64 => "Grande", 80 => "Bem grande", _ => "Enorme" } + $" ({v})";
     }
 
@@ -1099,9 +1105,9 @@ public partial class MainWindow : Window
 
             // Cursor: só mexe se mudou alguma coisa.
             if (LstCursores.SelectedItem is CursorSet set &&
-                (cursorDeNovo || !set.Name.Equals(Cursors.CurrentName(), StringComparison.OrdinalIgnoreCase) || (int)SldCursor.Value != Cursors.CurrentSize()))
+                (cursorDeNovo || !Cursors.EmUso(set) || TamanhoCursor() != Cursors.CurrentSize()))
             {
-                try { Cursors.Apply(set, (int)SldCursor.Value); }
+                try { Cursors.Apply(set, TamanhoCursor()); }
                 catch (Exception ex) { problemas.Add("cursor (" + ex.Message + ")"); }
             }
 
@@ -1158,7 +1164,7 @@ public partial class MainWindow : Window
             _ultimoPedido = new Conferencia.Pedido(visual)
             {
                 Cursor = LstCursores.SelectedItem as CursorSet,
-                TamanhoCursor = (int)SldCursor.Value,
+                TamanhoCursor = TamanhoCursor(),
                 Barra = CmbBarra.IsEnabled ? (CmbBarra.SelectedItem as ThemeItem)?.Key : null,
                 Iniciar = CmbIniciar.IsEnabled ? (CmbIniciar.SelectedItem as ThemeItem)?.Key : null,
                 SemSeta = soVisual ? null : ChkSemSeta.IsChecked == true,

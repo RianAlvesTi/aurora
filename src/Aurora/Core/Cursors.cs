@@ -15,6 +15,11 @@ public sealed record CursorSet(string Name, string? Folder, IReadOnlyDictionary<
     public string Preview => Files.GetValueOrDefault("Arrow", "");
     public override string ToString() => Name;
 
+    /// <summary>O cursor que a pessoa já usava e que não é de nenhuma pasta da Aurora. Esquema e Origem = como o Windows chama ele.</summary>
+    public bool DaPessoa { get; init; }
+    public string Esquema { get; init; } = "";
+    public uint Origem { get; init; }
+
     // Cada conjunto só é igual a ele mesmo. Sem isto, a comparação automática do record inclui os desenhos, que só são feitos
     // quando o item aparece na tela: o item "mudava" depois de entrar na lista, e a lista perdia a escolha da pessoa.
     public bool Equals(CursorSet? outro) => ReferenceEquals(this, outro);
@@ -144,6 +149,35 @@ public static class Cursors
 
     public static string CurrentName() => Reg.Get(Reg.CursorsKey, "") as string is { Length: > 0 } n ? n : WindowsName;
 
+    static string Arquivo(string role) => Environment.ExpandEnvironmentVariables(Reg.Get(Reg.CursorsKey, role) as string ?? "");
+
+    /// <summary>
+    /// Este conjunto é o que está ligado agora? O padrão do Windows e o da pessoa são reconhecidos pelos arquivos: o nome
+    /// guardado pode ser vazio, um código do Windows ("@main.cpl,-1020") ou o de um conjunto que a Aurora não conhece.
+    /// </summary>
+    public static bool EmUso(CursorSet set)
+    {
+        if (set.Folder != null) return set.Name.Equals(CurrentName(), StringComparison.OrdinalIgnoreCase);
+        return Roles.All(r =>
+        {
+            string agora = Arquivo(r), dele = Environment.ExpandEnvironmentVariables(set.Files.GetValueOrDefault(r, ""));
+            return agora.Equals(dele, StringComparison.OrdinalIgnoreCase) || agora == "" && !set.DaPessoa;
+        });
+    }
+
+    /// <summary>A lista e o que está em uso. Se ele não é de nenhuma pasta, entra no começo da lista, para não ser trocado sem querer.</summary>
+    public static (List<CursorSet> Lista, CursorSet Atual) ListaComAtual()
+    {
+        var lista = List();
+        if (lista.FirstOrDefault(EmUso) is { } atual) return (lista, atual);
+        var nome = Reg.Get(Reg.CursorsKey, "") as string ?? "";
+        atual = new CursorSet(nome == "" || nome.StartsWith('@') ? "Seu cursor de agora" : $"{nome} (o seu de agora)", null,
+            Roles.ToDictionary(r => r, r => Reg.Get(Reg.CursorsKey, r) as string ?? ""))
+            { DaPessoa = true, Esquema = nome, Origem = Reg.GetDword(Reg.CursorsKey, "Scheme Source") ?? 0 };
+        lista.Insert(0, atual);
+        return (lista, atual);
+    }
+
     public static int CurrentSize() => (int)(Reg.GetDword(Reg.CursorsKey, "CursorBaseSize") ?? 32);
 
     public static void Apply(CursorSet set, int size)
@@ -153,8 +187,8 @@ public static class Cursors
             var file = set.Files.GetValueOrDefault(role, "");
             Reg.Set(Reg.CursorsKey, role, file, file.Contains('%') ? RegistryValueKind.ExpandString : RegistryValueKind.String);
         }
-        Reg.Set(Reg.CursorsKey, "", set.Folder == null ? "" : set.Name, RegistryValueKind.String);
-        Reg.SetDword(Reg.CursorsKey, "Scheme Source", set.Folder == null ? 2u : 1u);
+        Reg.Set(Reg.CursorsKey, "", set.DaPessoa ? set.Esquema : set.Folder == null ? "" : set.Name, RegistryValueKind.String);
+        Reg.SetDword(Reg.CursorsKey, "Scheme Source", set.DaPessoa ? set.Origem : set.Folder == null ? 2u : 1u);
         Native.ReloadCursors();
         Native.SetCursorSize(size); // depois de reler, senão o Windows volta ao tamanho antigo
     }

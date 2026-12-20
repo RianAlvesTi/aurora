@@ -31,7 +31,7 @@ public partial class MainWindow
         IconesEsquerda = RbEsquerda.IsChecked == true,
         Barra = CmbBarra.IsEnabled && CmbBarra.SelectedItem is ThemeItem b ? b.Key : null,
         Iniciar = CmbIniciar.IsEnabled && CmbIniciar.SelectedItem is ThemeItem i ? i.Key : null,
-        Cursor = LstCursores.SelectedItem is CursorSet c ? c.Name : null,
+        Cursor = LstCursores.SelectedItem is CursorSet { DaPessoa: false } c ? c.Name : null,
         TamanhoCursor = (int)SldCursor.Value,
         AltTab = _altTabPendente?.Estilo ?? AltTab.Style,
         AltTabFundo = _altTabPendente?.Fundo ?? AltTab.Fundo,

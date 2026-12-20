@@ -59,8 +59,8 @@ public static class Conferencia
         if (p.Cursor is { } c)
         {
             var seta = Environment.ExpandEnvironmentVariables(Reg.Get(Reg.CursorsKey, "Arrow") as string ?? "");
-            if (!c.Name.Equals(Cursors.CurrentName(), StringComparison.OrdinalIgnoreCase)) f.Add(new("cursor", naoGuardou));
-            else if (seta != "" && !File.Exists(seta)) f.Add(new("cursor", "o arquivo dele não existe mais"));
+            if (!Cursors.EmUso(c)) f.Add(new("cursor", naoGuardou));
+            else if (!c.DaPessoa && seta != "" && !File.Exists(seta)) f.Add(new("cursor", "o arquivo dele não existe mais"));
             else if (p.TamanhoCursor != Cursors.CurrentSize()) f.Add(new("tamanho do cursor", naoGuardou));
         }
 

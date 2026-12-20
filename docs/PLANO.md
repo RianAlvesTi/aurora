@@ -99,6 +99,8 @@
   na barra (explorer) e no Iniciar (StartMenuExperienceHost). Se algo não mudou, diz o quê e mostra "Tentar consertar" (MainWindow.Conserto.cs).
   As listas da barra e do Iniciar mostram tudo direto (saiu o "Mostrar todos"), com desenho e explicação curta em cada visual
   (VisuaisExtras.cs, Miniaturas.Extras.cs); os que escondem o botão Iniciar avisam isso.
+- [feito] v0.8.1: o cursor que a pessoa já usava e não está na lista aparece no começo dela e não é mais trocado sem querer;
+  quem usa um tamanho maior que 96 também não perde o tamanho ao aplicar.
 - Meta: menos de 30 MB e perto de 0% de processador parado.
 - Religar as animações oficiais de janelas (abrir, minimizar e maximizar) como opção.
 
