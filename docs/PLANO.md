@@ -90,7 +90,8 @@
 - [feito] v0.5: instalador do Windhawk copia também os arquivos de apoio; aviso "Ligar o Windhawk" quando o serviço está parado.
 - [feito] v0.6: Instalar-Aurora.exe, aviso de versão nova com troca dos arquivos, "Copiar relatório", desinstalar devolvendo o Windows.
 - [feito] v0.7: "Meus visuais" (%APPDATA%\Aurora\Meus visuais, uma pasta por visual, com cópia do papel de parede e miniatura;
-  1 clique aplica só a aparência) e cursores próprios Aurora e Aurora Noite (scripts/cursores/desenhar-aurora.py, 32 a 96 pontos).
+  1 clique aplica só a aparência), lista da barra enxuta (21 em grupos, com miniatura; o resto em "Mostrar todos"), 7 barras
+  inspiradas em jogos (scripts/temas/barras-jogos.py; conferidas na barra de verdade) e cursores próprios Aurora e Aurora Noite (scripts/cursores/desenhar-aurora.py, 32 a 96 pontos).
 - Meta: menos de 30 MB e perto de 0% de processador parado.
 - Religar as animações oficiais de janelas (abrir, minimizar e maximizar) como opção.
 

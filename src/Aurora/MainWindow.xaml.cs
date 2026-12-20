@@ -14,6 +14,12 @@ namespace Aurora;
 public sealed record ThemeItem(string Key, string Label)
 {
     public override string ToString() => Label;
+
+    /// <summary>Só na lista da barra: o grupo e as cores da miniatura (barra, botão, botão em uso e borda).</summary>
+    public string Grupo { get; init; } = "";
+    public string[]? Cores { get; init; }
+    public string Titulo => Label.Split("  ·  ")[0];
+    public string Detalhe => Label.Split("  ·  ") is { Length: > 1 } p ? p[1] : "";
 }
 
 public partial class MainWindow : Window
@@ -29,13 +35,26 @@ public partial class MainWindow : Window
     readonly WindhawkPreview _previa = new();
     string _aplicadoBarra = "", _aplicadoIniciar = "";
 
-    /// <summary>Visuais da barra que combinam com o estilo limpo/Mac (aparecem primeiro, com estrela).</summary>
-    static readonly string[] SugeridosBarra =
+    const string GrupoAurora = "Da Aurora", GrupoJogos = "Inspiradas em jogos", GrupoOutros = "Outros estilos", GrupoResto = "Todas as outras da extensão";
+
+    /// <summary>
+    /// Visuais da barra escolhidos a dedo entre os da extensão: um de cada estilo, sem os quase iguais.
+    /// Ficaram de fora também os que escondem o botão Iniciar. Os outros só aparecem com "Mostrar todos". Cores = miniatura (barra, botão, botão em uso e borda).
+    /// </summary>
+    static readonly (string Key, string Nome, string Detalhe, string[] Cores)[] EscolhidosBarra =
     [
-        "DockLike", "TranslucentTaskbar", "SimplyTransparent", "FrostedAcrylic", "FluentGlass", "TintedGlass",
-        "LiquidGlass2", "Luminosity_variant_Dock", "OS26_Liquid_Glass_variant_ClearMacDock",
-        "OS26_Liquid_Glass_variant_DarkMacDock", "OS26_Liquid_Glass_variant_ClearMacDockCompact",
+        ("SimplyTransparent", "Transparente", "Sem fundo nenhum: só os ícones sobre o papel de parede", ["#10FFFFFF", "#00FFFFFF", "#40FFFFFF", "#18FFFFFF"]),
+        ("OS26_Liquid_Glass_variant_ClearMacDock", "Dock de vidro claro", "Ícones numa base de vidro que flutua no meio", ["#60FFFFFF", "#30FFFFFF", "#80FFFFFF", "#A0FFFFFF"]),
+        ("OS26_Liquid_Glass_variant_DarkMacDock", "Dock de vidro com botões pretos", "Igual ao de cima, com os botões pretos e o relógio em vermelho", ["#60FFFFFF", "#FF101014", "#FF2E2E36", "#90FFFFFF"]),
+        ("LiquidGlass2", "Vidro líquido", "Ícones e relógio em duas cápsulas de vidro (sem o botão do volume)", ["#50DCEBFF", "#20FFFFFF", "#60FFFFFF", "#A0FFFFFF"]),
+        ("Matter", "Quadradinhos", "Cada ícone num quadradinho escuro, sem fundo na barra", ["#00000000", "#E01A1F26", "#FF000000", "#00000000"]),
+        ("Bubbles", "Bolhas", "Barra preta com cada ícone dentro de um círculo", ["#F0181818", "#FF3A3A40", "#FF6B93C8", "#F0181818"]),
+        ("One_UI_8_5_variant_Dock", "Celular", "Ícones grandes e redondos, como na tela de um celular", ["#30FFFFFF", "#FFE9ECF4", "#FF5B8DEF", "#30FFFFFF"]),
+        ("WinXP", "Windows XP", "Azul com o botão Iniciar verde", ["#FF245EDC", "#FF3C81F0", "#FF3A9B35", "#FF4E93F5"]),
+        ("Windows7", "Windows 7", "Vidro com brilho, como no Windows 7", ["#A0506A80", "#50FFFFFF", "#B0D8F0FF", "#80C8DCEC"]),
     ];
+    /// <summary>Saiu da lista: a Aurora tem a dela (Blocos), mais moderna e sem baixar imagens da internet.</summary>
+    const string MinecraftAntigo = "Minecraft_Hotbar";
 
     /// <summary>Visuais do Iniciar escolhidos a dedo (a lista mostra só estes, com nomes simples).</summary>
     static readonly (string Key, string Nome)[] EscolhidosIniciar =
@@ -441,9 +460,50 @@ public partial class MainWindow : Window
             TxtInstalarExplica.Text = "Para redesenhar a barra e o Iniciar, a Aurora usa o Windhawk: um programa gratuito e de código aberto, usado por milhões de pessoas, que entra no Explorador do Windows para trocar o desenho. A Aurora instala ele e as 2 extensões (Taskbar Styler e Start Menu Styler) direto das fontes oficiais. O Windows vai pedir permissão uma vez.";
             BtnInstalar.Content = "Instalar com 1 clique";
         }
-        CarregarCombo(CmbBarra, TxtBarra, Windhawk.TaskbarMod, SugeridosBarra, "Windows 11 Taskbar Styler");
+        CarregarBarras();
         CarregarCombo(CmbIniciar, TxtIniciar, Windhawk.StartMod, SugeridosIniciar, "Windows 11 Start Menu Styler",
             ChkTodosIniciar.IsChecked != true);
+    }
+
+    void TodosBarra_Click(object sender, RoutedEventArgs e) => CarregarBarras((CmbBarra.SelectedItem as ThemeItem)?.Key);
+
+    /// <summary>A lista da barra: em grupos, com miniatura. Sem "Mostrar todos", só as da Aurora e as escolhidas.
+    /// escolhida = o que já estava marcado no painel ("Mostrar todos" não pode perder a escolha).</summary>
+    void CarregarBarras(string? escolhida = null)
+    {
+        var pronto = Windhawk.IsInstalled && Windhawk.ModInstalled(Windhawk.TaskbarMod);
+        var itens = new List<ThemeItem>
+        {
+            new("", "Normal do Windows") { Grupo = "Do Windows", Cores = ["#FF1C1C20", "#FF1C1C20", "#FF4A4A52", "#FF2A2A30"] },
+        };
+        var temas = pronto ? Windhawk.ListThemes(Windhawk.TaskbarMod).Where(t => t.Key != "").ToList() : [];
+        if (pronto)
+        {
+            itens.AddRange(AuroraThemes.List(Windhawk.TaskbarMod).OrderBy(t => t.Jogo != null)
+                .Select(t => new ThemeItem(t.Key, $"{t.Nome}  ·  {t.Descricao}") { Grupo = t.Jogo == null ? GrupoAurora : GrupoJogos, Cores = t.Cores }));
+            itens.AddRange(EscolhidosBarra.Where(e => temas.Any(t => t.Key == e.Key))
+                .Select(e => new ThemeItem(e.Key, $"{e.Nome}  ·  {e.Detalhe}") { Grupo = GrupoOutros, Cores = e.Cores }));
+            if (ChkTodosBarra.IsChecked == true)
+                itens.AddRange(temas.Where(t => t.Key != MinecraftAntigo && !itens.Any(i => i.Key == t.Key))
+                    .Select(t => new ThemeItem(t.Key, t.Label) { Grupo = GrupoResto }));
+        }
+        // O visual ligado agora aparece sempre, mesmo que tenha saído da lista.
+        var atual = pronto ? Windhawk.CurrentTheme(Windhawk.TaskbarMod) ?? "" : "";
+        foreach (var key in new[] { atual, escolhida ?? "" })
+            if (!itens.Any(i => i.Key == key))
+                itens.Add(new ThemeItem(key, temas.FirstOrDefault(t => t.Key == key)?.Label ?? key) { Grupo = "Escolhida agora" });
+
+        CmbBarra.IsEnabled = ChkTodosBarra.IsEnabled = pronto;
+        CmbBarra.ItemsSource = itens;
+        var vista = System.Windows.Data.CollectionViewSource.GetDefaultView(itens);
+        vista.GroupDescriptions.Clear();
+        vista.GroupDescriptions.Add(new System.Windows.Data.PropertyGroupDescription(nameof(ThemeItem.Grupo)));
+        CmbBarra.SelectedItem = itens.First(i => i.Key == (escolhida ?? atual));
+        CmbBarra.ScrollIntoView(CmbBarra.SelectedItem);
+        TxtBarra.Text = !pronto
+            ? "Falta instalar o Windhawk e a extensão \"Windows 11 Taskbar Styler\": use o botão \"Instalar com 1 clique\" lá em cima."
+            : (Windhawk.ModEnabled(Windhawk.TaskbarMod) ? "" : "A extensão está desligada no Windhawk. ") +
+              "A miniatura é só um desenho. Use \"Testar ao vivo\" para ver cada uma na barra de verdade. Se travar, reinicie o PC ou use Desfazer tudo.";
     }
 
     void TodosIniciar_Click(object sender, RoutedEventArgs e) =>
@@ -467,7 +527,7 @@ public partial class MainWindow : Window
         if (code == 0 && !WindhawkInstaller.Missing)
         {
             TxtInstalar.Text = "";
-            Status("Pronto! O Windhawk está ligado. Escolha um visual abaixo (os com ✦ são da Aurora) e clique em Aplicar.");
+            Status("Pronto! O Windhawk está ligado. Escolha um visual abaixo e clique em Aplicar.");
         }
         else
         {
@@ -702,7 +762,7 @@ public partial class MainWindow : Window
         if (item == null)
         {
             if (key.StartsWith(AuroraThemes.Prefix)) return false; // tema da Aurora que esta versão não tem
-            item = new ThemeItem(key, key);
+            item = new ThemeItem(key, key) { Grupo = GrupoOutros };
             itens.Add(item);
             lista.Items.Refresh();
         }

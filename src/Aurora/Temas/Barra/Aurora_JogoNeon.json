@@ -1,0 +1,117 @@
+{
+  "nome": "Neon (Cyberpunk 2077)",
+  "descricao": "Amarelo elétrico com botões pretos, azul neon no programa em uso e vermelho ao passar o mouse.",
+  "jogo": "Cyberpunk 2077",
+  "cores": [
+    "#FCEE0A",
+    "#15151B",
+    "#00F0FF",
+    "#101014"
+  ],
+  "base": "DockLike",
+  "clicarAtraves": true,
+  "constantes": [
+    "DockBackground=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#FFFCEE0A\" Offset=\"0\" /><GradientStop Color=\"#FFFCEE0A\" Offset=\"0.9\" /><GradientStop Color=\"#FF101014\" Offset=\"0.9\" /><GradientStop Color=\"#FF101014\" Offset=\"1\" /></LinearGradientBrush>",
+    "DockTopGap=2",
+    "DockBottomGap=2"
+  ],
+  "estilos": [
+    {
+      "alvo": "Taskbar.TaskbarFrame > Grid#RootGrid > Taskbar.TaskbarBackground > Grid",
+      "estilos": [
+        "BorderBrush:=<SolidColorBrush Color=\"#FF101014\" />",
+        "BorderThickness=0",
+        "CornerRadius=0,14,0,0"
+      ]
+    },
+    {
+      "alvo": "StackPanel#SystemTrayFrameGrid, Grid#SystemTrayFrameGrid",
+      "estilos": [
+        "BorderBrush:=<SolidColorBrush Color=\"#FF101014\" />",
+        "BorderThickness=0",
+        "CornerRadius=0,14,0,0",
+        "Margin=0,2,4,2",
+        "Padding=8,0,8,0"
+      ]
+    },
+    {
+      "alvo": "Taskbar.TaskListButtonPanel@CommonStates > Grid > Border#BackgroundElement, Taskbar.TaskListButtonPanel@CommonStates > Border#BackgroundElement, SearchUx.SearchUI.SearchButtonRootGrid#SearchBoxButtonRootPanel@CommonStates > Grid > Border#BackgroundElement, SearchUx.SearchUI.SearchButtonRootGrid#SearchBoxButtonRootPanel@CommonStates > Border#BackgroundElement",
+      "estilos": [
+        "CornerRadius=0,7,0,7",
+        "Margin=2,0,2,3",
+        "BorderThickness=2",
+        "Background:=<SolidColorBrush Color=\"#FF15151B\" />",
+        "BorderBrush:=<SolidColorBrush Color=\"#FF2E2E38\" />",
+        "Background@InactivePointerOver:=<SolidColorBrush Color=\"#FF3A0713\" />",
+        "BorderBrush@InactivePointerOver:=<SolidColorBrush Color=\"#FFFF003C\" />",
+        "Background@InactivePressed:=<SolidColorBrush Color=\"#FF3A0713\" />",
+        "BorderBrush@InactivePressed:=<SolidColorBrush Color=\"#FFFF003C\" />",
+        "Background@MultiWindowPointerOver:=<SolidColorBrush Color=\"#FF3A0713\" />",
+        "BorderBrush@MultiWindowPointerOver:=<SolidColorBrush Color=\"#FFFF003C\" />",
+        "Background@MultiWindowPressed:=<SolidColorBrush Color=\"#FF3A0713\" />",
+        "BorderBrush@MultiWindowPressed:=<SolidColorBrush Color=\"#FFFF003C\" />",
+        "Background@ActiveNormal:=<SolidColorBrush Color=\"#FF062B33\" />",
+        "BorderBrush@ActiveNormal:=<SolidColorBrush Color=\"#FF00F0FF\" />",
+        "Background@ActivePointerOver:=<SolidColorBrush Color=\"#FF062B33\" />",
+        "BorderBrush@ActivePointerOver:=<SolidColorBrush Color=\"#FF00F0FF\" />",
+        "Background@ActivePressed:=<SolidColorBrush Color=\"#FF062B33\" />",
+        "BorderBrush@ActivePressed:=<SolidColorBrush Color=\"#FF00F0FF\" />"
+      ]
+    },
+    {
+      "alvo": "Grid#IconPanel@CommonStates > Border#BackgroundElement, Taskbar.TaskListLabeledButtonPanel@CommonStates > Border#BackgroundElement",
+      "estilos": [
+        "CornerRadius=0,7,0,7",
+        "Margin=2,0,2,3",
+        "BorderThickness=2",
+        "Background:=<SolidColorBrush Color=\"#FF15151B\" />",
+        "BorderBrush:=<SolidColorBrush Color=\"#FF2E2E38\" />",
+        "Background@InactivePointerOver:=<SolidColorBrush Color=\"#FF3A0713\" />",
+        "BorderBrush@InactivePointerOver:=<SolidColorBrush Color=\"#FFFF003C\" />",
+        "Background@InactivePressed:=<SolidColorBrush Color=\"#FF3A0713\" />",
+        "BorderBrush@InactivePressed:=<SolidColorBrush Color=\"#FFFF003C\" />",
+        "Background@MultiWindowPointerOver:=<SolidColorBrush Color=\"#FF3A0713\" />",
+        "BorderBrush@MultiWindowPointerOver:=<SolidColorBrush Color=\"#FFFF003C\" />",
+        "Background@MultiWindowPressed:=<SolidColorBrush Color=\"#FF3A0713\" />",
+        "BorderBrush@MultiWindowPressed:=<SolidColorBrush Color=\"#FFFF003C\" />",
+        "Background@ActiveNormal:=<SolidColorBrush Color=\"#FF062B33\" />",
+        "BorderBrush@ActiveNormal:=<SolidColorBrush Color=\"#FF00F0FF\" />",
+        "Background@ActivePointerOver:=<SolidColorBrush Color=\"#FF062B33\" />",
+        "BorderBrush@ActivePointerOver:=<SolidColorBrush Color=\"#FF00F0FF\" />",
+        "Background@ActivePressed:=<SolidColorBrush Color=\"#FF062B33\" />",
+        "BorderBrush@ActivePressed:=<SolidColorBrush Color=\"#FF00F0FF\" />"
+      ]
+    },
+    {
+      "alvo": "Grid#IconPanel@RunningIndicatorStates > Rectangle#RunningIndicator, Taskbar.TaskListLabeledButtonPanel@RunningIndicatorStates > Rectangle#RunningIndicator",
+      "estilos": [
+        "Fill=#FF003C",
+        "Width=10",
+        "Height=3",
+        "RadiusX=0",
+        "RadiusY=0",
+        "Fill@ActiveRunningIndicator=#00F0FF",
+        "Width@ActiveRunningIndicator=20"
+      ]
+    },
+    {
+      "alvo": "TextBlock#TimeInnerTextBlock, TextBlock#DateInnerTextBlock",
+      "estilos": [
+        "Foreground=#101014",
+        "FontFamily=Bahnschrift"
+      ]
+    },
+    {
+      "alvo": "SystemTray.TextIconContent > Grid > SystemTray.AdaptiveTextBlock#Base > TextBlock, SystemTray.LanguageTextIconContent > Grid > SystemTray.AdaptiveTextBlock > TextBlock, SystemTray.BatteryIconContent > Grid#ContainerGrid > StackPanel > Grid > TextBlock, SystemTray.BatteryIconContent > Grid#ContainerGrid > StackPanel > TextBlock",
+      "estilos": [
+        "Foreground=#101014"
+      ]
+    },
+    {
+      "alvo": "TextBlock#LabelControl, TextBlock#SearchBoxTextBlock",
+      "estilos": [
+        "Foreground=#FFFFFF"
+      ]
+    }
+  ]
+}

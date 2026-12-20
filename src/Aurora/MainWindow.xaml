@@ -412,7 +412,63 @@
                                 </WrapPanel>
 
                                 <TextBlock Style="{StaticResource Rotulo}" Text="Visual da barra (usa o Windhawk)" Margin="0,16,0,6" />
-                                <ListBox x:Name="CmbBarra" Height="230" SelectionChanged="VisualBarra_Changed" />
+                                <ListBox x:Name="CmbBarra" Height="400" SelectionChanged="VisualBarra_Changed" HorizontalContentAlignment="Stretch"
+                                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                    <ListBox.GroupStyle>
+                                        <GroupStyle>
+                                            <GroupStyle.HeaderTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13" Margin="10,12,0,4"
+                                                               Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                                                </DataTemplate>
+                                            </GroupStyle.HeaderTemplate>
+                                        </GroupStyle>
+                                    </ListBox.GroupStyle>
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <DockPanel AutomationProperties.Name="{Binding Titulo}">
+                                                <!-- Miniatura da barra sobre um pedacinho de papel de parede -->
+                                                <Border Width="142" Height="34" CornerRadius="6" Margin="0,0,14,0" VerticalAlignment="Center">
+                                                    <Border.Background>
+                                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                            <GradientStop Color="#2F6F8F" Offset="0" />
+                                                            <GradientStop Color="#7C63A8" Offset="0.6" />
+                                                            <GradientStop Color="#C0708A" Offset="1" />
+                                                        </LinearGradientBrush>
+                                                    </Border.Background>
+                                                    <Grid>
+                                                        <Border x:Name="Mini" Background="{Binding Cores[0]}" BorderBrush="{Binding Cores[3]}" BorderThickness="1.5" CornerRadius="4"
+                                                                HorizontalAlignment="Center" VerticalAlignment="Center" Padding="4,3">
+                                                            <StackPanel Orientation="Horizontal">
+                                                                <Border Width="15" Height="15" CornerRadius="3" Margin="2,0" Background="{Binding Cores[1]}" />
+                                                                <Border Width="15" Height="15" CornerRadius="3" Margin="2,0" Background="{Binding Cores[1]}" />
+                                                                <Border Width="15" Height="15" CornerRadius="3" Margin="2,0" Background="{Binding Cores[2]}" />
+                                                                <Border Width="15" Height="15" CornerRadius="3" Margin="2,0" Background="{Binding Cores[1]}" />
+                                                                <Border Width="15" Height="15" CornerRadius="3" Margin="2,0" Background="{Binding Cores[1]}" />
+                                                            </StackPanel>
+                                                        </Border>
+                                                        <TextBlock x:Name="SemMini" Text="sem miniatura" Foreground="White" FontSize="11" Opacity="0.85" Visibility="Collapsed"
+                                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                    </Grid>
+                                                </Border>
+                                                <StackPanel VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Titulo}" FontWeight="SemiBold" />
+                                                    <TextBlock x:Name="TxtDetalhe" Text="{Binding Detalhe}" FontSize="12" Opacity="0.7" TextTrimming="CharacterEllipsis" />
+                                                </StackPanel>
+                                            </DockPanel>
+                                            <DataTemplate.Triggers>
+                                                <DataTrigger Binding="{Binding Cores}" Value="{x:Null}">
+                                                    <Setter TargetName="Mini" Property="Visibility" Value="Collapsed" />
+                                                    <Setter TargetName="SemMini" Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Detalhe}" Value="">
+                                                    <Setter TargetName="TxtDetalhe" Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                            </DataTemplate.Triggers>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                                <CheckBox x:Name="ChkTodosBarra" Content="Mostrar todos os visuais da extensão" Margin="0,8,0,0" Checked="TodosBarra_Click" Unchecked="TodosBarra_Click" />
                                 <TextBlock x:Name="TxtBarra" Opacity="0.65" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0" />
                             </StackPanel>
                         </Border>

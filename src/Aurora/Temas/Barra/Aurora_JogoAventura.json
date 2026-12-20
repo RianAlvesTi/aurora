@@ -1,0 +1,117 @@
+{
+  "nome": "Aventura (Terraria)",
+  "descricao": "Espaços azuis de inventário, um por programa, e dourado no que está em uso.",
+  "jogo": "Terraria",
+  "cores": [
+    "#1B2350",
+    "#4A5AB0",
+    "#F0C04A",
+    "#0E1436"
+  ],
+  "base": "DockLike",
+  "clicarAtraves": true,
+  "constantes": [
+    "DockBackground=<SolidColorBrush Color=\"#8C1B2350\" />",
+    "DockTopGap=2",
+    "DockBottomGap=2"
+  ],
+  "estilos": [
+    {
+      "alvo": "Taskbar.TaskbarFrame > Grid#RootGrid > Taskbar.TaskbarBackground > Grid",
+      "estilos": [
+        "BorderBrush:=<SolidColorBrush Color=\"#FF0E1436\" />",
+        "BorderThickness=2",
+        "CornerRadius=10"
+      ]
+    },
+    {
+      "alvo": "StackPanel#SystemTrayFrameGrid, Grid#SystemTrayFrameGrid",
+      "estilos": [
+        "BorderBrush:=<SolidColorBrush Color=\"#FF0E1436\" />",
+        "BorderThickness=2",
+        "CornerRadius=10",
+        "Margin=0,2,4,2",
+        "Padding=8,0,8,0"
+      ]
+    },
+    {
+      "alvo": "Taskbar.TaskListButtonPanel@CommonStates > Grid > Border#BackgroundElement, Taskbar.TaskListButtonPanel@CommonStates > Border#BackgroundElement, SearchUx.SearchUI.SearchButtonRootGrid#SearchBoxButtonRootPanel@CommonStates > Grid > Border#BackgroundElement, SearchUx.SearchUI.SearchButtonRootGrid#SearchBoxButtonRootPanel@CommonStates > Border#BackgroundElement",
+      "estilos": [
+        "CornerRadius=8",
+        "Margin=2,1,2,1",
+        "BorderThickness=2",
+        "Background:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#E65A6CC4\" Offset=\"0\" /><GradientStop Color=\"#E63A4794\" Offset=\"1\" /></LinearGradientBrush>",
+        "BorderBrush:=<SolidColorBrush Color=\"#FF141B47\" />",
+        "Background@InactivePointerOver:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#F27D90E8\" Offset=\"0\" /><GradientStop Color=\"#F25263BD\" Offset=\"1\" /></LinearGradientBrush>",
+        "BorderBrush@InactivePointerOver:=<SolidColorBrush Color=\"#FFB9C6FF\" />",
+        "Background@InactivePressed:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#F27D90E8\" Offset=\"0\" /><GradientStop Color=\"#F25263BD\" Offset=\"1\" /></LinearGradientBrush>",
+        "BorderBrush@InactivePressed:=<SolidColorBrush Color=\"#FFB9C6FF\" />",
+        "Background@MultiWindowPointerOver:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#F27D90E8\" Offset=\"0\" /><GradientStop Color=\"#F25263BD\" Offset=\"1\" /></LinearGradientBrush>",
+        "BorderBrush@MultiWindowPointerOver:=<SolidColorBrush Color=\"#FFB9C6FF\" />",
+        "Background@MultiWindowPressed:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#F27D90E8\" Offset=\"0\" /><GradientStop Color=\"#F25263BD\" Offset=\"1\" /></LinearGradientBrush>",
+        "BorderBrush@MultiWindowPressed:=<SolidColorBrush Color=\"#FFB9C6FF\" />",
+        "Background@ActiveNormal:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#FFFFE680\" Offset=\"0\" /><GradientStop Color=\"#FFDDA22B\" Offset=\"1\" /></LinearGradientBrush>",
+        "BorderBrush@ActiveNormal:=<SolidColorBrush Color=\"#FF6E4508\" />",
+        "Background@ActivePointerOver:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#FFFFE680\" Offset=\"0\" /><GradientStop Color=\"#FFDDA22B\" Offset=\"1\" /></LinearGradientBrush>",
+        "BorderBrush@ActivePointerOver:=<SolidColorBrush Color=\"#FF6E4508\" />",
+        "Background@ActivePressed:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#FFFFE680\" Offset=\"0\" /><GradientStop Color=\"#FFDDA22B\" Offset=\"1\" /></LinearGradientBrush>",
+        "BorderBrush@ActivePressed:=<SolidColorBrush Color=\"#FF6E4508\" />"
+      ]
+    },
+    {
+      "alvo": "Grid#IconPanel@CommonStates > Border#BackgroundElement, Taskbar.TaskListLabeledButtonPanel@CommonStates > Border#BackgroundElement",
+      "estilos": [
+        "CornerRadius=8",
+        "Margin=2,1,2,1",
+        "BorderThickness=2",
+        "Background:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#E65A6CC4\" Offset=\"0\" /><GradientStop Color=\"#E63A4794\" Offset=\"1\" /></LinearGradientBrush>",
+        "BorderBrush:=<SolidColorBrush Color=\"#FF141B47\" />",
+        "Background@InactivePointerOver:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#F27D90E8\" Offset=\"0\" /><GradientStop Color=\"#F25263BD\" Offset=\"1\" /></LinearGradientBrush>",
+        "BorderBrush@InactivePointerOver:=<SolidColorBrush Color=\"#FFB9C6FF\" />",
+        "Background@InactivePressed:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#F27D90E8\" Offset=\"0\" /><GradientStop Color=\"#F25263BD\" Offset=\"1\" /></LinearGradientBrush>",
+        "BorderBrush@InactivePressed:=<SolidColorBrush Color=\"#FFB9C6FF\" />",
+        "Background@MultiWindowPointerOver:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#F27D90E8\" Offset=\"0\" /><GradientStop Color=\"#F25263BD\" Offset=\"1\" /></LinearGradientBrush>",
+        "BorderBrush@MultiWindowPointerOver:=<SolidColorBrush Color=\"#FFB9C6FF\" />",
+        "Background@MultiWindowPressed:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#F27D90E8\" Offset=\"0\" /><GradientStop Color=\"#F25263BD\" Offset=\"1\" /></LinearGradientBrush>",
+        "BorderBrush@MultiWindowPressed:=<SolidColorBrush Color=\"#FFB9C6FF\" />",
+        "Background@ActiveNormal:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#FFFFE680\" Offset=\"0\" /><GradientStop Color=\"#FFDDA22B\" Offset=\"1\" /></LinearGradientBrush>",
+        "BorderBrush@ActiveNormal:=<SolidColorBrush Color=\"#FF6E4508\" />",
+        "Background@ActivePointerOver:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#FFFFE680\" Offset=\"0\" /><GradientStop Color=\"#FFDDA22B\" Offset=\"1\" /></LinearGradientBrush>",
+        "BorderBrush@ActivePointerOver:=<SolidColorBrush Color=\"#FF6E4508\" />",
+        "Background@ActivePressed:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#FFFFE680\" Offset=\"0\" /><GradientStop Color=\"#FFDDA22B\" Offset=\"1\" /></LinearGradientBrush>",
+        "BorderBrush@ActivePressed:=<SolidColorBrush Color=\"#FF6E4508\" />"
+      ]
+    },
+    {
+      "alvo": "Grid#IconPanel@RunningIndicatorStates > Rectangle#RunningIndicator, Taskbar.TaskListLabeledButtonPanel@RunningIndicatorStates > Rectangle#RunningIndicator",
+      "estilos": [
+        "Fill=#9FB0FF",
+        "Width=6",
+        "Height=3",
+        "RadiusX=1.5",
+        "RadiusY=1.5",
+        "Fill@ActiveRunningIndicator=#6E4508",
+        "Width@ActiveRunningIndicator=12"
+      ]
+    },
+    {
+      "alvo": "TextBlock#TimeInnerTextBlock, TextBlock#DateInnerTextBlock",
+      "estilos": [
+        "Foreground=#FFFFFF",
+        "FontFamily=Segoe UI Semibold"
+      ]
+    },
+    {
+      "alvo": "SystemTray.TextIconContent > Grid > SystemTray.AdaptiveTextBlock#Base > TextBlock, SystemTray.LanguageTextIconContent > Grid > SystemTray.AdaptiveTextBlock > TextBlock, SystemTray.BatteryIconContent > Grid#ContainerGrid > StackPanel > Grid > TextBlock, SystemTray.BatteryIconContent > Grid#ContainerGrid > StackPanel > TextBlock",
+      "estilos": [
+        "Foreground=#FFFFFF"
+      ]
+    },
+    {
+      "alvo": "TextBlock#LabelControl, TextBlock#SearchBoxTextBlock",
+      "estilos": [
+        "Foreground=#FFFFFF"
+      ]
+    }
+  ]
+}

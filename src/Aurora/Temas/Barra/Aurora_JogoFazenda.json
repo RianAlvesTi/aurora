@@ -1,0 +1,117 @@
+{
+  "nome": "Fazenda (Stardew Valley)",
+  "descricao": "Caixa de madeira clara com moldura marrom e contorno vermelho no programa em uso.",
+  "jogo": "Stardew Valley",
+  "cores": [
+    "#F2B56B",
+    "#FFD596",
+    "#D9301F",
+    "#8F3F0D"
+  ],
+  "base": "DockLike",
+  "clicarAtraves": true,
+  "constantes": [
+    "DockBackground=<SolidColorBrush Color=\"#FFF2B56B\" />",
+    "DockTopGap=2",
+    "DockBottomGap=2"
+  ],
+  "estilos": [
+    {
+      "alvo": "Taskbar.TaskbarFrame > Grid#RootGrid > Taskbar.TaskbarBackground > Grid",
+      "estilos": [
+        "BorderBrush:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#B5561A\" Offset=\"0\" /><GradientStop Color=\"#DC7B28\" Offset=\"0.5\" /><GradientStop Color=\"#7A3208\" Offset=\"1\" /></LinearGradientBrush>",
+        "BorderThickness=4",
+        "CornerRadius=5"
+      ]
+    },
+    {
+      "alvo": "StackPanel#SystemTrayFrameGrid, Grid#SystemTrayFrameGrid",
+      "estilos": [
+        "BorderBrush:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#B5561A\" Offset=\"0\" /><GradientStop Color=\"#DC7B28\" Offset=\"0.5\" /><GradientStop Color=\"#7A3208\" Offset=\"1\" /></LinearGradientBrush>",
+        "BorderThickness=4",
+        "CornerRadius=5",
+        "Margin=0,2,4,2",
+        "Padding=8,0,8,0"
+      ]
+    },
+    {
+      "alvo": "Taskbar.TaskListButtonPanel@CommonStates > Grid > Border#BackgroundElement, Taskbar.TaskListButtonPanel@CommonStates > Border#BackgroundElement, SearchUx.SearchUI.SearchButtonRootGrid#SearchBoxButtonRootPanel@CommonStates > Grid > Border#BackgroundElement, SearchUx.SearchUI.SearchButtonRootGrid#SearchBoxButtonRootPanel@CommonStates > Border#BackgroundElement",
+      "estilos": [
+        "CornerRadius=2",
+        "Margin=2,2,2,2",
+        "BorderThickness=2",
+        "Background:=<SolidColorBrush Color=\"#FFFFD596\" />",
+        "BorderBrush:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#C97B33\" Offset=\"0\" /><GradientStop Color=\"#C97B33\" Offset=\"0.12\" /><GradientStop Color=\"#E8A355\" Offset=\"0.88\" /><GradientStop Color=\"#E8A355\" Offset=\"1\" /></LinearGradientBrush>",
+        "Background@InactivePointerOver:=<SolidColorBrush Color=\"#FFFFE7BD\" />",
+        "BorderBrush@InactivePointerOver:=<SolidColorBrush Color=\"#FFB5561A\" />",
+        "Background@InactivePressed:=<SolidColorBrush Color=\"#FFFFE7BD\" />",
+        "BorderBrush@InactivePressed:=<SolidColorBrush Color=\"#FFB5561A\" />",
+        "Background@MultiWindowPointerOver:=<SolidColorBrush Color=\"#FFFFE7BD\" />",
+        "BorderBrush@MultiWindowPointerOver:=<SolidColorBrush Color=\"#FFB5561A\" />",
+        "Background@MultiWindowPressed:=<SolidColorBrush Color=\"#FFFFE7BD\" />",
+        "BorderBrush@MultiWindowPressed:=<SolidColorBrush Color=\"#FFB5561A\" />",
+        "Background@ActiveNormal:=<SolidColorBrush Color=\"#FFFFE7BD\" />",
+        "BorderBrush@ActiveNormal:=<SolidColorBrush Color=\"#FFD9301F\" />",
+        "Background@ActivePointerOver:=<SolidColorBrush Color=\"#FFFFE7BD\" />",
+        "BorderBrush@ActivePointerOver:=<SolidColorBrush Color=\"#FFD9301F\" />",
+        "Background@ActivePressed:=<SolidColorBrush Color=\"#FFFFE7BD\" />",
+        "BorderBrush@ActivePressed:=<SolidColorBrush Color=\"#FFD9301F\" />"
+      ]
+    },
+    {
+      "alvo": "Grid#IconPanel@CommonStates > Border#BackgroundElement, Taskbar.TaskListLabeledButtonPanel@CommonStates > Border#BackgroundElement",
+      "estilos": [
+        "CornerRadius=2",
+        "Margin=2,2,2,2",
+        "BorderThickness=2",
+        "Background:=<SolidColorBrush Color=\"#FFFFD596\" />",
+        "BorderBrush:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#C97B33\" Offset=\"0\" /><GradientStop Color=\"#C97B33\" Offset=\"0.12\" /><GradientStop Color=\"#E8A355\" Offset=\"0.88\" /><GradientStop Color=\"#E8A355\" Offset=\"1\" /></LinearGradientBrush>",
+        "Background@InactivePointerOver:=<SolidColorBrush Color=\"#FFFFE7BD\" />",
+        "BorderBrush@InactivePointerOver:=<SolidColorBrush Color=\"#FFB5561A\" />",
+        "Background@InactivePressed:=<SolidColorBrush Color=\"#FFFFE7BD\" />",
+        "BorderBrush@InactivePressed:=<SolidColorBrush Color=\"#FFB5561A\" />",
+        "Background@MultiWindowPointerOver:=<SolidColorBrush Color=\"#FFFFE7BD\" />",
+        "BorderBrush@MultiWindowPointerOver:=<SolidColorBrush Color=\"#FFB5561A\" />",
+        "Background@MultiWindowPressed:=<SolidColorBrush Color=\"#FFFFE7BD\" />",
+        "BorderBrush@MultiWindowPressed:=<SolidColorBrush Color=\"#FFB5561A\" />",
+        "Background@ActiveNormal:=<SolidColorBrush Color=\"#FFFFE7BD\" />",
+        "BorderBrush@ActiveNormal:=<SolidColorBrush Color=\"#FFD9301F\" />",
+        "Background@ActivePointerOver:=<SolidColorBrush Color=\"#FFFFE7BD\" />",
+        "BorderBrush@ActivePointerOver:=<SolidColorBrush Color=\"#FFD9301F\" />",
+        "Background@ActivePressed:=<SolidColorBrush Color=\"#FFFFE7BD\" />",
+        "BorderBrush@ActivePressed:=<SolidColorBrush Color=\"#FFD9301F\" />"
+      ]
+    },
+    {
+      "alvo": "Grid#IconPanel@RunningIndicatorStates > Rectangle#RunningIndicator, Taskbar.TaskListLabeledButtonPanel@RunningIndicatorStates > Rectangle#RunningIndicator",
+      "estilos": [
+        "Fill=#B5561A",
+        "Width=8",
+        "Height=3",
+        "RadiusX=0",
+        "RadiusY=0",
+        "Fill@ActiveRunningIndicator=#D9301F",
+        "Width@ActiveRunningIndicator=16"
+      ]
+    },
+    {
+      "alvo": "TextBlock#TimeInnerTextBlock, TextBlock#DateInnerTextBlock",
+      "estilos": [
+        "Foreground=#4A1A08",
+        "FontFamily=Segoe UI Semibold"
+      ]
+    },
+    {
+      "alvo": "SystemTray.TextIconContent > Grid > SystemTray.AdaptiveTextBlock#Base > TextBlock, SystemTray.LanguageTextIconContent > Grid > SystemTray.AdaptiveTextBlock > TextBlock, SystemTray.BatteryIconContent > Grid#ContainerGrid > StackPanel > Grid > TextBlock, SystemTray.BatteryIconContent > Grid#ContainerGrid > StackPanel > TextBlock",
+      "estilos": [
+        "Foreground=#4A1A08"
+      ]
+    },
+    {
+      "alvo": "TextBlock#LabelControl, TextBlock#SearchBoxTextBlock",
+      "estilos": [
+        "Foreground=#4A1A08"
+      ]
+    }
+  ]
+}

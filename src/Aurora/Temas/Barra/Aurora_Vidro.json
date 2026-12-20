@@ -1,6 +1,7 @@
 {
   "nome": "Aurora Vidro",
   "descricao": "Barra inteira de vidro fosco tingido com a sua cor de destaque, sem a linha de cima.",
+  "cores": ["#A04A3C80", "#28FFFFFF", "#FF9C86E0", "#A04A3C80"],
   "base": "",
   "clicarAtraves": false,
   "estilos": [

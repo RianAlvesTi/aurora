@@ -1,6 +1,7 @@
 {
   "nome": "Aurora Ilha",
   "descricao": "Barra flutuante no centro, de vidro tingido com a sua cor de destaque e cantos redondos.",
+  "cores": ["#E03B2F66", "#30FFFFFF", "#FF9C86E0", "#E05A4A92"],
   "base": "DockLike",
   "clicarAtraves": true,
   "constantes": [
