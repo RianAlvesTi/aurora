@@ -294,7 +294,7 @@ public partial class MainWindow
             new("", "Aurora animada no fundo", ChkPapelAnimado.IsChecked == true ? "Ligada" : "Desligada", Pg(PgPapel)),
             new("", "Visual da barra", NomeTema(CmbBarra.SelectedItem), Pg(PgBarra)),
             new("", "Visual do Iniciar", NomeTema(CmbIniciar.SelectedItem), Pg(PgIniciar)),
-            new("", "Alt+Tab do Aurora", ChkAltTab.IsChecked == true ? "Ligado  ·  " + estiloAltTab : "Desligado", Pg(PgAltTab)),
+            new("", "Alt+Tab da Aurora", ChkAltTab.IsChecked == true ? "Ligado  ·  " + estiloAltTab : "Desligado", Pg(PgAltTab)),
             new("", "Busca rápida", ChkBusca.IsChecked == true ? "Ligada  ·  Alt+Espaço" : "Desligada", Pg(PgBusca)),
             new("", "Cursor", (LstCursores.SelectedItem as CursorSet)?.Name ?? "Do Windows", Pg(PgCursor)),
         };

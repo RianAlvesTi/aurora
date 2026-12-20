@@ -1,4 +1,4 @@
-# Plano do Aurora (15/12/2026)
+# Plano da Aurora (15/12/2026)
 
 ## O que o usuário escolheu
 - Partes: barra de tarefas e Menu Iniciar (sem Dock separado e sem widgets)
@@ -35,7 +35,7 @@
 - Menu Iniciar: organização, recentes, dicas (oficial) + visual pelo "Windows 11 Start Menu Styler"
 - Ícones de pastas (oficial, com "Tirar ícone"), usando os .ico de Documents\ICONS
 - Lista completa de visuais das extensões do Windhawk (54 da barra), com ★ nos de estilo limpo
-- Widgets: o Windows protege essa opção (UCPD); o Aurora abre a tela de Configurações
+- Widgets: o Windows protege essa opção (UCPD); a Aurora abre a tela de Configurações
 - Medido: painel aberto ~160 MB / ~115 MB privada; 0% de processador parado; fechado = 0
 
 ## Versão 0.3 (em andamento): "Ajudante Aurora", um programa pequeno sempre ligado
@@ -57,8 +57,8 @@
 - [feito] **Instalar com 1 clique** (aba Barra e Iniciar): instala o Windhawk pelo winget e as extensões
   Taskbar Styler e Start Menu Styler direto de mods.windhawk.net (versions.json → <versão>.wh.cpp + <versão>_64.dll),
   registrando igual ao botão "Instalar" do Windhawk (Engine\Mods\64, ModsSource, HKLM\SOFTWARE\Windhawk\Engine\Mods,
-  opções iniciais lidas do código, userprofile.json). Decisão: o Aurora NÃO injeta código por conta própria; usa o Windhawk.
-- [feito] **Temas próprios do Aurora para a barra** (src/Aurora/Temas/Barra/*.json, aparecem com ✦): Aurora Ilha,
+  opções iniciais lidas do código, userprofile.json). Decisão: a Aurora NÃO injeta código por conta própria; usa o Windhawk.
+- [feito] **Temas próprios da Aurora para a barra** (src/Aurora/Temas/Barra/*.json, aparecem com ✦): Aurora Ilha,
   Aurora Vidro, Aurora Faixa. Ao trocar para outro visual ou Desfazer tudo, voltam os estilos que a pessoa tinha.
 - [feito] Papel animado visível de verdade no Windows 11 26300: só aparece se a imagem for entregue por Direct3D
   (swap chain "blt", DXGI_SCALING_STRETCH) E com SetLayeredWindowAttributes(255) DEPOIS do SetParent no Progman.
@@ -68,7 +68,7 @@
 - [feito] Alt+Tab: estilos Círculo (mouse vai para o meio, aponta para escolher) e Círculo central (a escolhida vai
   para o meio). Fundo do Alt+Tab: Escuro, Fosco, Desfocado, Transparente, Cor de destaque (AltTabFundo).
 - [feito] Aurora no tom da cor de destaque (faixas e céu) e troca sozinha quando a cor do Windows muda.
-- [feito] Tema "Aurora Boreal" para a barra e temas do Aurora para o Menu Iniciar (Temas\Iniciar: Vidro, Boreal,
+- [feito] Tema "Aurora Boreal" para a barra e temas da Aurora para o Menu Iniciar (Temas\Iniciar: Vidro, Boreal,
   Faixa), por cima do visual TranslucentStartMenu da extensão. A pessoa achou o papel animado pouco útil: fica como
   opção, mas não é prioridade.
 - [feito] v0.4 (ideias escolhidas pela pessoa: 1, 2, 3, 5, 6, 7; a 8 "pronto para lançar" fica para o fim):
@@ -77,16 +77,16 @@
   - Área de Trabalho: sem setinha nos atalhos (Shell Icons 29, com administrador), menu completo do botão direito
     (CLSID 86ca1aa0 em HKCU), esconder ícones (HideIcons + WM_COMMAND 0x7402). Pergunta antes de reiniciar o Explorador.
   - Prévia desenhada antes de aplicar (aba Visual).
-  - (Sons do Aurora existiram na v0.4 e foram tirados a pedido: a pessoa não vai usar.)
+  - (Sons da Aurora existiram na v0.4 e foram tirados a pedido: a pessoa não vai usar.)
 - [feito] Menu lateral + procurar opções; textos legíveis; setinha sem quadrado preto (máscara do ícone vazio).
-- [feito] Iniciar: 6 temas do Aurora que repetem Rosé/Verde suave em outras cores (scripts/temas/variar-iniciar.py)
+- [feito] Iniciar: 6 temas da Aurora que repetem Rosé/Verde suave em outras cores (scripts/temas/variar-iniciar.py)
   e os lançadores "embaixo" na lista curta.
 - [feito] Cursores: 6 cópias do "Purple Glowing" (Diamond, domínio público) em outras cores
   (scripts/cursores/recolorir.py), em src/Aurora/Cursores.
   - Busca rápida Alt+Espaço (no ajudante, linha própria STA): apps do shell:AppsFolder, configurações, pastas, contas.
   - Lista do Iniciar só com os visuais escolhidos (OnlySearch, RosePine, Everblush, lançador escuro/claro) + "Mostrar todos".
-- [feito] Ícone próprio do Aurora (docs/icone.png; desenhado por scripts/icone/desenhar-icone.py).
-- [corrigido] "Instalar com 1 clique" travava para sempre (o download esperava a tela do Aurora, parada esperando ele).
+- [feito] Ícone próprio da Aurora (docs/icone.png; desenhado por scripts/icone/desenhar-icone.py).
+- [corrigido] "Instalar com 1 clique" travava para sempre (o download esperava a tela da Aurora, parada esperando ele).
 - Meta: menos de 30 MB e perto de 0% de processador parado.
 - Religar as animações oficiais de janelas (abrir, minimizar e maximizar) como opção.
 
@@ -95,7 +95,7 @@
   janelas (dwm.exe). Se falhar, a tela pode ficar preta. Não fazer.
 
 ## Depois
-- Deixar o painel mais leve quando aberto; cursor original do Aurora; temas salvos pelo usuário
+- Deixar o painel mais leve quando aberto; cursor original da Aurora; temas salvos pelo usuário
 
 ## Não fazer
 - Trocar arquivos do sistema (ícones do sistema inteiro) e usar ExplorerPatcher

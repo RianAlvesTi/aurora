@@ -4,7 +4,7 @@ using static AuroraAjudante.Win;
 namespace AuroraAjudante;
 
 /// <summary>
-/// O Alt+Tab do Aurora. Escuta só o Alt+Tab (e Esc/setas/Enter enquanto ele está aberto) com o gancho
+/// O Alt+Tab da Aurora. Escuta só o Alt+Tab (e Esc/setas/Enter enquanto ele está aberto) com o gancho
 /// de teclado oficial do Windows: nada é injetado em outros programas e nenhuma tecla é guardada.
 /// As janelas aparecem "ao vivo" com as miniaturas do próprio Windows (DWM).
 /// Parado, não gasta processador nenhum: só acorda quando você aperta Alt+Tab.

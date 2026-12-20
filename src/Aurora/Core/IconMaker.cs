@@ -19,7 +19,7 @@ public enum FolderStyle { Moderna, Suave, Plana }
 public enum SymbolTint { Automatica, Branca, Escura, DaCor }
 
 /// <summary>
-/// Desenha ícones de pasta originais do Aurora: formato de pasta moderno, na cor escolhida,
+/// Desenha ícones de pasta originais da Aurora: formato de pasta moderno, na cor escolhida,
 /// com um símbolo opcional, e salva como arquivo .ico em vários tamanhos.
 /// </summary>
 public static class IconMaker

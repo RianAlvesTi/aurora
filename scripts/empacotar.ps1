@@ -1,4 +1,4 @@
-# Gera o pacote completo do Aurora (o mesmo do download): uma pasta que roda em qualquer Windows 11 de 64 bits
+# Gera o pacote completo da Aurora (o mesmo do download): uma pasta que roda em qualquer Windows 11 de 64 bits
 # sem instalar nada, o Aurora.zip dela e o "Instalar-Aurora.exe". Rodar na pasta do projeto:  .\scripts\empacotar.ps1
 param([string]$Saida = (Join-Path $PSScriptRoot '..\publish'))
 
@@ -6,7 +6,7 @@ $ErrorActionPreference = 'Stop'
 $raiz = Resolve-Path (Join-Path $PSScriptRoot '..')
 $Saida = [IO.Path]::GetFullPath($Saida)
 $pasta = Join-Path $Saida 'Aurora'
-$obra = Join-Path $Saida 'obj'   # compilação à parte, para não mexer no Aurora que já está em uso
+$obra = Join-Path $Saida 'obj'   # compilação à parte, para não mexer na Aurora que já está em uso
 foreach ($d in $pasta, $obra) { if (Test-Path $d) { Remove-Item $d -Recurse -Force } }
 
 # O ajudante primeiro: o painel procura os arquivos dele na mesma pasta de compilação.

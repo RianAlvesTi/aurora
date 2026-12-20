@@ -31,11 +31,11 @@ public static class Cursors
 
     public const string WindowsName = "Padrão do Windows";
 
-    /// <summary>Pasta onde o Aurora procura conjuntos de cursores (uma subpasta por conjunto).</summary>
+    /// <summary>Pasta onde a Aurora procura conjuntos de cursores (uma subpasta por conjunto).</summary>
     public static string UserFolder { get; } = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "ICONS", "cursors");
 
-    /// <summary>Cursores que vêm com o Aurora (cópias do "Purple Glowing" em outras cores, de domínio público).</summary>
+    /// <summary>Cursores que vêm com a Aurora (cópias do "Purple Glowing" em outras cores, de domínio público).</summary>
     public static string AuroraFolder { get; } = Path.Combine(AppContext.BaseDirectory, "Cursores");
 
     public static List<CursorSet> List()

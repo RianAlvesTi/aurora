@@ -7,8 +7,8 @@ namespace Aurora.Core;
 
 /// <summary>
 /// Ponte com o Windhawk (extensões "Windows 11 Taskbar Styler" e "Windows 11 Start Menu Styler").
-/// O Aurora não coloca código em nenhum processo: quem faz isso é o Windhawk.
-/// O Aurora só escolhe qual visual cada extensão usa. Essa configuração fica numa área
+/// A Aurora não coloca código em nenhum processo: quem faz isso é o Windhawk.
+/// A Aurora só escolhe qual visual cada extensão usa. Essa configuração fica numa área
 /// protegida do Windows, por isso o Windows pede permissão (tela do "Sim/Não") ao trocar.
 /// </summary>
 public static class Windhawk
@@ -72,7 +72,7 @@ public static class Windhawk
         return k != null && (k.GetValue("Disabled") is not int d || d == 0);
     }
 
-    /// <summary>Visual ligado agora. Se for um tema do Aurora, devolve o nome dele (ex.: Aurora_Ilha).</summary>
+    /// <summary>Visual ligado agora. Se for um tema da Aurora, devolve o nome dele (ex.: Aurora_Ilha).</summary>
     public static string? CurrentTheme(string mod)
     {
         using var k = Registry.LocalMachine.OpenSubKey(ModsKey + mod + @"\Settings");
@@ -105,7 +105,7 @@ public static class Windhawk
 
     /// <summary>
     /// Roda só no modo com permissão de administrador. Grava o nome de um visual nas duas extensões
-    /// conhecidas. Um tema do Aurora também grava os estilos dele, lidos da pasta Temas\Barra ou Temas\Iniciar.
+    /// conhecidas. Um tema da Aurora também grava os estilos dele, lidos da pasta Temas\Barra ou Temas\Iniciar.
     /// </summary>
     public static int ApplyElevated(IEnumerable<string> args)
     {
@@ -127,7 +127,7 @@ public static class Windhawk
                 }
                 else
                 {
-                    AuroraThemes.Remove(settings, parts[0]); // volta os estilos de antes, se havia tema do Aurora
+                    AuroraThemes.Remove(settings, parts[0]); // volta os estilos de antes, se havia tema da Aurora
                     settings.SetValue("theme", parts[1], RegistryValueKind.String);
                 }
                 // O Windhawk vê esse horário mudar e recarrega o visual na hora.

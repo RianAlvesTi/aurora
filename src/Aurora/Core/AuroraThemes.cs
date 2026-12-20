@@ -5,7 +5,7 @@ using Microsoft.Win32;
 namespace Aurora.Core;
 
 /// <summary>
-/// Temas próprios do Aurora para a barra (pasta Temas\Barra) e para o Menu Iniciar (pasta Temas\Iniciar),
+/// Temas próprios da Aurora para a barra (pasta Temas\Barra) e para o Menu Iniciar (pasta Temas\Iniciar),
 /// um .json por tema. Por baixo continuam sendo as extensões "Windows 11 Taskbar Styler" e "Windows 11 Start
 /// Menu Styler" do Windhawk que desenham: o tema só escolhe um visual base delas e acrescenta estilos.
 /// Para quem quiser criar um, ver o LEIA-ME.md de cada pasta.
@@ -13,7 +13,7 @@ namespace Aurora.Core;
 public static class AuroraThemes
 {
     public const string Prefix = "Aurora_";
-    /// <summary>Valor gravado nas configurações da extensão para lembrar qual tema do Aurora está ligado.</summary>
+    /// <summary>Valor gravado nas configurações da extensão para lembrar qual tema da Aurora está ligado.</summary>
     public const string Marker = "auroraTema";
 
     static string Folder(string mod) =>
@@ -72,7 +72,7 @@ public static class AuroraThemes
 
     static string BackupFile(string mod) => Path.Combine(Snapshot.DataDir, $"windhawk-{mod}-antes.json");
 
-    /// <summary>Liga um tema do Aurora. Na primeira vez guarda os estilos que a pessoa já tinha, para poder voltar.</summary>
+    /// <summary>Liga um tema da Aurora. Na primeira vez guarda os estilos que a pessoa já tinha, para poder voltar.</summary>
     public static void Write(RegistryKey settings, string mod, Theme t)
     {
         if (settings.GetValue(Marker) == null) SaveBackup(settings, mod);
@@ -94,7 +94,7 @@ public static class AuroraThemes
         settings.SetValue(Marker, t.Key, RegistryValueKind.String);
     }
 
-    /// <summary>Se um tema do Aurora estava ligado, devolve os estilos que a pessoa tinha antes.</summary>
+    /// <summary>Se um tema da Aurora estava ligado, devolve os estilos que a pessoa tinha antes.</summary>
     public static void Remove(RegistryKey settings, string mod)
     {
         if (settings.GetValue(Marker) == null) return;

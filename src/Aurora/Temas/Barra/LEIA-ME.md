@@ -1,4 +1,4 @@
-# Temas da barra do Aurora
+# Temas da barra da Aurora
 
 Cada arquivo `.json` desta pasta é um tema da barra de tarefas. O nome do arquivo
 precisa começar com `Aurora_` (só letras, números e `_`). O painel mostra todos com ✦.
@@ -19,4 +19,4 @@ só diz o que ela deve mudar:
 A linguagem dos alvos e estilos é a da extensão:
 https://github.com/ramensoftware/windows-11-taskbar-styling-guide
 
-Dica: `{ThemeResource SystemAccentColorDark3}` usa a cor de destaque escolhida no Aurora.
+Dica: `{ThemeResource SystemAccentColorDark3}` usa a cor de destaque escolhida na Aurora.

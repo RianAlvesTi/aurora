@@ -1,4 +1,4 @@
-"""Cria temas do Aurora para o Menu Iniciar que repetem o jeito de um visual da extensão (Rosé, Verde suave)
+"""Cria temas da Aurora para o Menu Iniciar que repetem o jeito de um visual da extensão (Rosé, Verde suave)
 trocando só as cores. Lê as regras do visual original no código da extensão instalada e grava um .json por tema
 em src/Aurora/Temas/Iniciar. Rodar: python -I scripts/temas/variar-iniciar.py <arquivo .wh.cpp da extensão>"""
 import json, re, sys, pathlib
@@ -50,7 +50,7 @@ temas = {
                          variar("Everblush", VERDE, ["15161e", "1f2233", "7aa2f7", "c0caf5", "7dcfff", "bb9af7", "7aa2f7"])),
     "Aurora_Cereja": ("Cereja", "Como o Verde suave, em vinho escuro com detalhes rosa e pêssego.", "Everblush",
                       variar("Everblush", VERDE, ["1a1113", "27191c", "f38ba8", "dccbcf", "f5a97f", "fab387", "f5c2e7"])),
-    "Aurora_Noturno": ("Aurora escura", "Como o Verde suave, nas cores do Aurora: verde-água, azul e lilás.", "Everblush",
+    "Aurora_Noturno": ("Aurora escura", "Como o Verde suave, nas cores da Aurora: verde-água, azul e lilás.", "Everblush",
                        variar("Everblush", VERDE, ["0e1016", "1a1d27", "34d3b0", "c9d1d9", "8ab4ff", "c86be0", "34d3b0"])),
 }
 for chave, (nome, desc, base, estilos) in temas.items():

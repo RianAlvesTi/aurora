@@ -4,7 +4,7 @@ using System.Text.Json;
 
 namespace Aurora.Core;
 
-/// <summary>O que o Aurora mudou numa pasta, para poder desfazer.</summary>
+/// <summary>O que a Aurora mudou numa pasta, para poder desfazer.</summary>
 public sealed class FolderIconChange
 {
     public string Folder { get; set; } = "";
@@ -52,7 +52,7 @@ public static class FolderIcons
         ];
         if (Path.GetPathRoot(full)?.TrimEnd('\\') == full) return "não dá para mudar o ícone de um disco inteiro";
         if (blocked.Any(b => b.Length > 0 && full.StartsWith(b, StringComparison.OrdinalIgnoreCase)))
-            return "essa é uma pasta do sistema; o Aurora não mexe nela";
+            return "essa é uma pasta do sistema; a Aurora não mexe nela";
         return null;
     }
 
@@ -61,7 +61,7 @@ public static class FolderIcons
         folder = Path.GetFullPath(folder).TrimEnd('\\');
         var list = Changes();
 
-        // Guarda como era só na primeira vez que o Aurora mexe nesta pasta.
+        // Guarda como era só na primeira vez que a Aurora mexe nesta pasta.
         if (!list.Any(c => c.Folder.Equals(folder, StringComparison.OrdinalIgnoreCase)))
         {
             var ini = Path.Combine(folder, "desktop.ini");
@@ -74,7 +74,7 @@ public static class FolderIcons
             });
         }
 
-        // O ícone fica guardado na pasta do Aurora, para não sumir se o arquivo de origem mudar de lugar.
+        // O ícone fica guardado na pasta da Aurora, para não sumir se o arquivo de origem mudar de lugar.
         Directory.CreateDirectory(IconStore);
         var copy = Path.Combine(IconStore, Path.GetFileName(icon));
         if (!copy.Equals(icon, StringComparison.OrdinalIgnoreCase)) File.Copy(icon, copy, true);
@@ -94,7 +94,7 @@ public static class FolderIcons
         Refresh(folder);
     }
 
-    /// <summary>Tira o ícone de uma pasta, voltando ao que era antes do Aurora.</summary>
+    /// <summary>Tira o ícone de uma pasta, voltando ao que era antes da Aurora.</summary>
     public static string? Restore(string folder)
     {
         var list = Changes();

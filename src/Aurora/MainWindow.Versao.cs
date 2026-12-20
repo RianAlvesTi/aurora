@@ -17,13 +17,13 @@ public partial class MainWindow
         switch (App.Inicio)
         {
             case "instalado":
-                Status("Aurora instalado! Ele está no Menu Iniciar e na Área de Trabalho, e dá para desinstalar em Configurações → Aplicativos.");
+                Status("Aurora instalada! Ela está no Menu Iniciar e na Área de Trabalho, e dá para desinstalar em Configurações → Aplicativos.");
                 break;
             case "atualizado":
-                Status($"Aurora atualizado para a versão {Instalacao.VersaoTexto}. Tudo o que você tinha escolhido continua igual.");
+                Status($"Aurora atualizada para a versão {Instalacao.VersaoTexto}. Tudo o que você tinha escolhido continua igual.");
                 break;
             case { Length: > 0 } outro:
-                Status("O Aurora foi instalado, mas algo falhou ao criar os atalhos (" + outro + ").");
+                Status("A Aurora foi instalada, mas algo falhou ao criar os atalhos (" + outro + ").");
                 break;
         }
         if (Instalacao.Desenvolvimento)
@@ -45,17 +45,17 @@ public partial class MainWindow
             if (_novidade is { } n)
             {
                 TxtVersao.Text = $"Aurora {Instalacao.VersaoTexto} · versão {n.Texto} disponível";
-                TxtAtualizar.Text = "Tem uma versão nova do Aurora. Clique em Atualizar agora: ele baixa (cerca de 60 MB), fecha, troca os arquivos e abre de novo em uns segundos. Tudo o que você escolheu continua igual.";
+                TxtAtualizar.Text = "Tem uma versão nova da Aurora. Clique em Atualizar agora: ela baixa (cerca de 60 MB), fecha, troca os arquivos e abre de novo em uns segundos. Tudo o que você escolheu continua igual.";
                 BtnAtualizar.Content = "Atualizar agora";
                 BtnAtualizar.Style = (Style)FindResource("AccentButtonStyle");
                 TxtNovaVersao.Text = $"Versão {n.Texto} disponível";
                 BtnNovaVersao.Visibility = Visibility.Visible;
             }
-            else if (!silencioso) TxtAtualizar.Text = "Você já está na versão mais nova do Aurora.";
+            else if (!silencioso) TxtAtualizar.Text = "Você já está na versão mais nova da Aurora.";
         }
         catch (Exception)
         {
-            if (!silencioso) TxtAtualizar.Text = "Não deu para falar com o site do Aurora. Confira a internet e tente de novo.";
+            if (!silencioso) TxtAtualizar.Text = "Não deu para falar com o site da Aurora. Confira a internet e tente de novo.";
         }
         finally { BtnAtualizar.IsEnabled = true; }
     }
@@ -77,7 +77,7 @@ public partial class MainWindow
                 BarraAtualizar.Value = p;
                 TxtAtualizar.Text = $"Baixando a versão nova... {p}%";
             }));
-            TxtAtualizar.Text = "Pronto. O Aurora vai fechar e abrir de novo já atualizado.";
+            TxtAtualizar.Text = "Pronto. A Aurora vai fechar e abrir de novo já atualizada.";
             PararAoVivo(voltar: true);
             Instalacao.IniciarTroca(exe);
             Application.Current.Shutdown();

@@ -98,7 +98,7 @@
                                 <StackPanel Margin="0,0,16,0">
                                     <TextBlock x:Name="TxtInstalarTitulo" Text="Falta uma peça para mudar a barra e o Iniciar" FontWeight="SemiBold" FontSize="15" />
                                     <TextBlock x:Name="TxtInstalarExplica" TextWrapping="Wrap" Opacity="0.8" Margin="0,4,0,0"
-                                               Text="Para redesenhar a barra e o Iniciar, o Aurora usa o Windhawk: um programa gratuito e de código aberto, usado por milhões de pessoas, que entra no Explorador do Windows para trocar o desenho. O Aurora instala ele e as 2 extensões (Taskbar Styler e Start Menu Styler) direto das fontes oficiais. O Windows vai pedir permissão uma vez." />
+                                               Text="Para redesenhar a barra e o Iniciar, a Aurora usa o Windhawk: um programa gratuito e de código aberto, usado por milhões de pessoas, que entra no Explorador do Windows para trocar o desenho. A Aurora instala ele e as 2 extensões (Taskbar Styler e Start Menu Styler) direto das fontes oficiais. O Windows vai pedir permissão uma vez." />
                                     <TextBlock TextWrapping="Wrap" Opacity="0.6" FontSize="12" Margin="0,4,0,0"
                                                Text="Alguns antivírus estranham programas que mexem por dentro de outros, como o Windhawk. Se a barra travar um dia, reinicie o PC ou use Desfazer tudo." />
                                     <TextBlock x:Name="TxtInstalar" TextWrapping="Wrap" FontSize="12" Margin="0,6,0,0" />
@@ -199,7 +199,7 @@
                         <TextBlock Style="{StaticResource Secao}" Text="Atalhos do painel" />
                         <Border Style="{StaticResource Cartao}" Margin="0,0,0,8">
                             <TextBlock TextWrapping="Wrap" LineHeight="22" Opacity="0.85"
-                                       Text="Ctrl+F: procurar qualquer opção  •  Ctrl+S: aplicar  •  Ctrl+Tab: próxima parte  •  Ctrl+Shift+Tab: parte anterior  •  Desfazer tudo: volta o Windows como era antes do Aurora" />
+                                       Text="Ctrl+F: procurar qualquer opção  •  Ctrl+S: aplicar  •  Ctrl+Tab: próxima parte  •  Ctrl+Shift+Tab: parte anterior  •  Desfazer tudo: volta o Windows como era antes da Aurora" />
                         </Border>
 
                         <TextBlock Style="{StaticResource Secao}" Text="Versão e ajuda" />
@@ -211,7 +211,7 @@
                                     <StackPanel Margin="0,0,16,0">
                                         <TextBlock x:Name="TxtVersao" Text="Aurora" FontWeight="SemiBold" FontSize="15" />
                                         <TextBlock x:Name="TxtAtualizar" TextWrapping="Wrap" Opacity="0.8" Margin="0,4,0,0"
-                                                   Text="O Aurora confere sozinho se tem versão nova quando abre. A atualização baixa do site do Aurora, troca os arquivos e abre de novo, sem perder nada do que você escolheu." />
+                                                   Text="A Aurora confere sozinha se tem versão nova quando abre. A atualização baixa do site da Aurora, troca os arquivos e abre de novo, sem perder nada do que você escolheu." />
                                     </StackPanel>
                                 </DockPanel>
                                 <ProgressBar x:Name="BarraAtualizar" Height="4" Margin="0,10,0,0" Maximum="100" Visibility="Collapsed" />
@@ -222,7 +222,7 @@
                                     <StackPanel Margin="0,0,16,0">
                                         <TextBlock Text="Algo não funcionou?" FontWeight="SemiBold" FontSize="15" />
                                         <TextBlock x:Name="TxtRelatorio" TextWrapping="Wrap" Opacity="0.8" Margin="0,4,0,0"
-                                                   Text="Clique em Copiar relatório e cole o texto (Ctrl+V) na conversa com quem está te ajudando. Ele mostra a versão do Aurora e do Windows e se o Windhawk, as extensões e o ajudante estão funcionando. Não leva nada pessoal: nem o seu nome de usuário, nem fotos, nem arquivos." />
+                                                   Text="Clique em Copiar relatório e cole o texto (Ctrl+V) na conversa com quem está te ajudando. Ele mostra a versão da Aurora e do Windows e se o Windhawk, as extensões e o ajudante estão funcionando. Não leva nada pessoal: nem o seu nome de usuário, nem fotos, nem arquivos." />
                                     </StackPanel>
                                 </DockPanel>
                             </StackPanel>
@@ -357,7 +357,7 @@
                                 <CheckBox x:Name="ChkMenuCompleto" Content="Menu completo no botão direito (sem o &quot;Mostrar mais opções&quot;)" Margin="0,6,0,0" />
                                 <CheckBox x:Name="ChkEsconderIcones" Content="Esconder os ícones da Área de Trabalho (fica só o papel de parede)" Margin="0,6,0,0" />
                                 <TextBlock TextWrapping="Wrap" Opacity="0.6" FontSize="12" Margin="0,8,0,0"
-                                           Text="A setinha pede permissão do Windows. A setinha e o menu só aparecem depois que o Explorador reinicia: o Aurora pergunta antes de reiniciar (a barra pisca e as janelas de pastas fecham)." />
+                                           Text="A setinha pede permissão do Windows. A setinha e o menu só aparecem depois que o Explorador reinicia: a Aurora pergunta antes de reiniciar (a barra pisca e as janelas de pastas fecham)." />
                             </StackPanel>
                         </Border>
                     </StackPanel>
@@ -466,10 +466,10 @@
             <TabItem x:Name="PgAltTab" Header="Alt+Tab">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,10,0">
                     <StackPanel>
-                        <TextBlock Style="{StaticResource Secao}" Text="Alt+Tab do Aurora" />
+                        <TextBlock Style="{StaticResource Secao}" Text="Alt+Tab da Aurora" />
                         <Border Style="{StaticResource Cartao}">
                             <StackPanel>
-                                <CheckBox x:Name="ChkAltTab" FontSize="15" Content="Usar o Alt+Tab do Aurora"
+                                <CheckBox x:Name="ChkAltTab" FontSize="15" Content="Usar o Alt+Tab da Aurora"
                                           Checked="AltTab_Ligar" Unchecked="AltTab_Desligar" />
                                 <TextBlock TextWrapping="Wrap" Opacity="0.75" Margin="0,8,0,0"
                                            Text="Segure Alt e aperte Tab, como sempre: as janelas aparecem ao vivo, no estilo escolhido. Um ajudante bem pequeno fica ligado (cerca de 2 MB e nada de processador parado). Ele só presta atenção no Alt+Tab e não guarda nenhuma tecla." />
@@ -674,7 +674,7 @@
                         <Button x:Name="BtnColocar" Content="3. Colocar o ícone" Margin="0,14,0,0" Padding="20,9" FontSize="15" HorizontalAlignment="Left"
                                 Click="ColocarIcone_Click" Style="{DynamicResource AccentButtonStyle}" />
 
-                        <TextBlock Style="{StaticResource Secao}" Text="Pastas com ícone do Aurora" />
+                        <TextBlock Style="{StaticResource Secao}" Text="Pastas com ícone da Aurora" />
                         <ItemsControl x:Name="LstPastasMudadas" Margin="0,0,0,8">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>

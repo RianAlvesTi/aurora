@@ -16,7 +16,7 @@ public partial class App : Application
             WindowStartupLocation = WindowStartupLocation.CenterScreen, Topmost = true,
             Content = new System.Windows.Controls.TextBlock
             {
-                Text = $"Atualizando o Aurora para a versão {Core.Instalacao.VersaoTexto}...\nSó uns segundos.",
+                Text = $"Atualizando a Aurora para a versão {Core.Instalacao.VersaoTexto}...\nSó uns segundos.",
                 Margin = new Thickness(22), FontSize = 14, TextWrapping = TextWrapping.Wrap,
             },
         };
@@ -30,8 +30,8 @@ public partial class App : Application
             {
                 janela.Close();
                 if (codigo != 0)
-                    MessageBox.Show("Não deu para terminar a atualização. Feche o Aurora (e o ícone dele, se houver) e tente de novo, " +
-                                    "ou baixe a versão nova pelo site do Aurora.", "Aurora", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    MessageBox.Show("Não deu para terminar a atualização. Feche a Aurora (e o ícone dela, se houver) e tente de novo, " +
+                                    "ou baixe a versão nova pelo site da Aurora.", "Aurora", MessageBoxButton.OK, MessageBoxImage.Warning);
                 Shutdown(codigo);
             });
         });
@@ -40,7 +40,7 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
-        // Modo usado pelo próprio Aurora, com permissão de administrador, só para o Windhawk.
+        // Modo usado pela própria Aurora, com permissão de administrador, só para o Windhawk.
         if (e.Args.Length >= 2 && e.Args[0] == "--windhawk")
         {
             Shutdown(Core.Windhawk.ApplyElevated(e.Args.Skip(1)));
@@ -64,7 +64,7 @@ public partial class App : Application
             Shutdown(Core.Limpeza.RunElevated(e.Args[1]));
             return;
         }
-        // Atualizar: roda no Aurora novo, de dentro da pasta temporária, e troca os arquivos da pasta antiga.
+        // Atualizar: roda na Aurora nova, de dentro da pasta temporária, e troca os arquivos da pasta antiga.
         if (e.Args.Length == 3 && e.Args[0] == "--atualizar" && int.TryParse(e.Args[2], out var pid))
         {
             Atualizar(e.Args[1], pid);
@@ -75,7 +75,7 @@ public partial class App : Application
         {
             ShutdownMode = ShutdownMode.OnExplicitShutdown;
             Core.Instalacao.Desinstalar(
-                texto => MessageBox.Show(texto, "Desinstalar o Aurora", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes,
+                texto => MessageBox.Show(texto, "Desinstalar a Aurora", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes,
                 texto => MessageBox.Show(texto, "Aurora", MessageBoxButton.OK, MessageBoxImage.Information));
             Shutdown(0);
             return;

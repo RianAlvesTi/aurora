@@ -1,9 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!--
-    Instalador do Aurora ("Instalar-Aurora.exe"): um arquivo só, pequeno, que baixa a versão mais nova
-    do Aurora da página de versões do projeto, coloca na pasta de programas do usuário (sem administrador)
-    e abre o Aurora, que cria os atalhos e aparece em Configurações → Aplicativos.
+    Instalador da Aurora ("Instalar-Aurora.exe"): um arquivo só, pequeno, que baixa a versão mais nova
+    da Aurora da página de versões do projeto, coloca na pasta de programas do usuário (sem administrador)
+    e abre a Aurora, que cria os atalhos e aparece em Configurações → Aplicativos.
     Sem WPF nem WinForms (só janelas do próprio Windows) para o arquivo ficar pequeno.
   -->
   <PropertyGroup>
@@ -16,7 +16,7 @@
     <ApplicationIcon>aurora.ico</ApplicationIcon>
     <AssemblyName>Instalar-Aurora</AssemblyName>
     <RootNamespace>AuroraInstalar</RootNamespace>
-    <Version>0.6.0</Version>
+    <Version>0.6.1</Version>
     <InvariantGlobalization>true</InvariantGlobalization>
     <UseSystemResourceKeys>true</UseSystemResourceKeys>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>

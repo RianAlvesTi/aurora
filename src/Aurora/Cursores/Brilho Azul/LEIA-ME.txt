@@ -1,2 +1,2 @@
 Brilho Azul: cópia recolorida do conjunto "Purple Glowing", de Diamond (http://www.rw-designer.com/cursor-set/purple-glowing),
-liberado em domínio público pelo autor. Recolorido pelo Aurora (scripts/cursores/recolorir.py).
+liberado em domínio público pelo autor. Recolorido pela Aurora (scripts/cursores/recolorir.py).

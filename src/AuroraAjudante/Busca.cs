@@ -6,7 +6,7 @@ using static AuroraAjudante.Win;
 namespace AuroraAjudante;
 
 /// <summary>
-/// Busca rápida do Aurora (Alt+Espaço): uma caixinha no meio da tela para abrir apps, configurações,
+/// Busca rápida da Aurora (Alt+Espaço): uma caixinha no meio da tela para abrir apps, configurações,
 /// pastas e arquivos digitando, e para fazer contas. Roda numa linha de execução própria, com a sua janela.
 /// Parada, não gasta processador: só acorda com o atalho. Nada do que você digita é guardado ou enviado;
 /// só fica, neste PC, quantas vezes cada item foi aberto (para os mais usados aparecerem primeiro).
@@ -78,7 +78,7 @@ sealed unsafe class Busca
             };
             RegisterClassExW(ref wc);
         }
-        _hwnd = CreateWindowExW(WS_EX_TOOLWINDOW | WS_EX_TOPMOST, Classe, "Busca do Aurora", WS_POPUP, 0, 0, 10, 10, 0, 0, inst, 0);
+        _hwnd = CreateWindowExW(WS_EX_TOOLWINDOW | WS_EX_TOPMOST, Classe, "Busca da Aurora", WS_POPUP, 0, 0, 10, 10, 0, 0, inst, 0);
         int round = 2; // cantos arredondados
         DwmSetWindowAttribute(_hwnd, 33, ref round, 4);
         CarregarUso();

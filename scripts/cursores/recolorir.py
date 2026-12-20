@@ -68,5 +68,5 @@ for nome, (tom, sat) in CORES.items():
         elif f.suffix.lower() == ".crs": shutil.copy(f, pasta / f.name)
     (pasta / "LEIA-ME.txt").write_text(
         f"{nome}: cópia recolorida do conjunto \"Purple Glowing\", de Diamond (http://www.rw-designer.com/cursor-set/purple-glowing),\n"
-        "liberado em domínio público pelo autor. Recolorido pelo Aurora (scripts/cursores/recolorir.py).\n", encoding="utf-8")
+        "liberado em domínio público pelo autor. Recolorido pela Aurora (scripts/cursores/recolorir.py).\n", encoding="utf-8")
     print(nome, len(list(pasta.glob("*.ani"))), "cursores")

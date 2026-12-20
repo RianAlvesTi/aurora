@@ -11,7 +11,7 @@ public sealed record AccentChoice(string Name, Color Color)
 }
 
 /// <summary>
-/// Um visual pronto: cores, papel de parede em degradê gerado pelo próprio Aurora e, se tiver,
+/// Um visual pronto: cores, papel de parede em degradê gerado pela própria Aurora e, se tiver,
 /// barra, Iniciar e Alt+Tab (null = não mexe naquela parte).
 /// </summary>
 public sealed record Preset(string Name, string Description, bool Dark, Color Accent, bool Transparency,

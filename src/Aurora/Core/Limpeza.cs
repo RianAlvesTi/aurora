@@ -187,7 +187,7 @@ public static class Limpeza
 
     // ------------------------------------------------------------------ desfazer
 
-    /// <summary>Volta menu, setinha e ícones ao que eram antes do Aurora. Devolve o que não deu.</summary>
+    /// <summary>Volta menu, setinha e ícones ao que eram antes da Aurora. Devolve o que não deu.</summary>
     public static List<string> Restore(Snapshot snap)
     {
         var problemas = new List<string>();

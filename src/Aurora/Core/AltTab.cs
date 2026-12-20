@@ -6,7 +6,7 @@ using Microsoft.Win32;
 namespace Aurora.Core;
 
 /// <summary>
-/// O ajudante do Aurora (AuroraAjudante.exe, na mesma pasta): um programa pequeno que fica ligado só
+/// O ajudante da Aurora (AuroraAjudante.exe, na mesma pasta): um programa pequeno que fica ligado só
 /// quando alguma parte dele está em uso: o Alt+Tab, o papel de parede animado e/ou o tema claro/escuro por horário.
 /// Ligado = abre junto com o Windows (entrada "Aurora" em Inicializar do usuário).
 /// As escolhas ficam em HKCU\Software\Aurora e o ajudante relê quando o painel avisa.
@@ -62,7 +62,7 @@ public static class Ajudante
             Notify();
             return null;
         }
-        catch (Exception ex) { return "ajudante do Aurora (" + ex.Message + ")"; }
+        catch (Exception ex) { return "ajudante da Aurora (" + ex.Message + ")"; }
     }
 
     /// <summary>Avisa o ajudante que algo mudou (ou abre ele, se precisar e não estiver aberto).</summary>
@@ -110,7 +110,7 @@ public static class Ajudante
     [DllImport("user32.dll")] static extern int PostMessageW(nint h, uint m, nint w, nint l);
 }
 
-/// <summary>Alt+Tab do Aurora (parte do ajudante).</summary>
+/// <summary>Alt+Tab da Aurora (parte do ajudante).</summary>
 public static class AltTab
 {
     public static readonly string[] Styles = ["Fileira", "Carrossel", "Pilha", "Grade", "Arco", "Roda", "Icones", "Destaque", "Circulo", "CirculoCentro"];

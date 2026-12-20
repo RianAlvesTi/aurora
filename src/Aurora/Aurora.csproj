@@ -9,7 +9,7 @@
     <AssemblyName>Aurora</AssemblyName>
     <ApplicationIcon>Assets\aurora.ico</ApplicationIcon>
     <RootNamespace>Aurora</RootNamespace>
-    <Version>0.6.0</Version>
+    <Version>0.6.1</Version>
     <!-- O tema Fluent (visual do Windows 11) do WPF ainda é marcado como experimental -->
     <NoWarn>$(NoWarn);WPF0001</NoWarn>
     <!-- Menos memória parada: o coletor de lixo do modo "estação de trabalho" sem modo concorrente -->
@@ -18,10 +18,10 @@
     <SatelliteResourceLanguages>pt-BR</SatelliteResourceLanguages>
   </PropertyGroup>
 
-  <!-- Temas próprios do Aurora para a barra: ficam como arquivos ao lado do Aurora.exe para qualquer um mudar -->
+  <!-- Temas próprios da Aurora para a barra: ficam como arquivos ao lado do Aurora.exe para qualquer um mudar -->
   <ItemGroup>
     <None Include="Temas\**\*.json;Temas\**\*.md" CopyToOutputDirectory="PreserveNewest" />
-    <!-- Cursores que vêm com o Aurora (scripts/cursores/recolorir.py) -->
+    <!-- Cursores que vêm com a Aurora (scripts/cursores/recolorir.py) -->
     <None Include="Cursores\**\*.*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

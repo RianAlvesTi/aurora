@@ -7,15 +7,15 @@ namespace AuroraInstalar;
 
 /// <summary>
 /// Instalar Aurora: pergunta, baixa o Aurora.zip mais novo do GitHub do projeto, copia para
-/// %LOCALAPPDATA%\Programs\Aurora e abre o Aurora com "--instalado" (ele cria os atalhos e o
+/// %LOCALAPPDATA%\Programs\Aurora e abre a Aurora com "--instalado" (ela cria os atalhos e o
 /// "Desinstalar" de Configurações → Aplicativos). Para testar sem mexer na instalação de verdade:
 ///   Instalar-Aurora.exe --zip C:\caminho\Aurora.zip --pasta C:\outra\pasta
-/// (com --pasta o Aurora abre normal, sem criar atalhos nem registro).
+/// (com --pasta a Aurora abre normal, sem criar atalhos nem registro).
 /// </summary>
 static unsafe class Program
 {
     const string Repo = "RianAlvesTi/aurora";
-    const string Titulo = "Instalar o Aurora";
+    const string Titulo = "Instalar a Aurora";
     const uint WM_DESTROY = 0x0002, WM_CLOSE = 0x0010, WM_SETFONT = 0x0030, WM_APP = 0x8000;
     const uint MsgProgresso = WM_APP + 1, MsgFim = WM_APP + 2;
     const uint PBM_SETPOS = 0x0402, PBM_SETRANGE32 = 0x0406, PBM_SETMARQUEE = 0x040A;
@@ -36,14 +36,14 @@ static unsafe class Program
 
         bool jaTem = File.Exists(Path.Combine(destino, "Aurora.exe"));
         var pergunta = jaTem
-            ? "O Aurora já está instalado neste PC.\n\nInstalar a versão mais nova por cima? Tudo o que você escolheu continua igual."
-            : "Instalar o Aurora?\n\nEle vai para a pasta de programas do seu usuário, ganha atalhos no Menu Iniciar e na Área de Trabalho " +
+            ? "A Aurora já está instalada neste PC.\n\nInstalar a versão mais nova por cima? Tudo o que você escolheu continua igual."
+            : "Instalar a Aurora?\n\nEle vai para a pasta de programas do seu usuário, ganha atalhos no Menu Iniciar e na Área de Trabalho " +
               "e aparece em Configurações → Aplicativos, para desinstalar quando quiser.\n\nNão precisa de administrador. O download tem cerca de 60 MB.";
         if (MessageBoxW(0, pergunta, Titulo, 0x4 /*YESNO*/ | 0x20 /*QUESTION*/) != 6 /*IDYES*/) return 1;
 
-        // O painel do Aurora aberto desta pasta trava os arquivos.
+        // O painel da Aurora aberto desta pasta trava os arquivos.
         while (Abertos("Aurora", destino).Count > 0)
-            if (MessageBoxW(0, "Feche o Aurora (a janela do painel) para continuar e clique em Repetir.", Titulo,
+            if (MessageBoxW(0, "Feche a Aurora (a janela do painel) para continuar e clique em Repetir.", Titulo,
                     0x5 /*RETRYCANCEL*/ | 0x30 /*WARNING*/) != 4 /*IDRETRY*/) return 1;
 
         CriarJanela();
@@ -63,7 +63,7 @@ static unsafe class Program
 
         if (_codigo != 0)
         {
-            MessageBoxW(0, "Não deu para instalar o Aurora.\n\n" + _erro + "\n\nConfira a internet e tente de novo.", Titulo, 0x10 /*ERROR*/);
+            MessageBoxW(0, "Não deu para instalar a Aurora.\n\n" + _erro + "\n\nConfira a internet e tente de novo.", Titulo, 0x10 /*ERROR*/);
             return _codigo;
         }
         var exe = Path.Combine(destino, "Aurora.exe");
@@ -105,7 +105,7 @@ static unsafe class Program
             var novo = Path.Combine(temp, "novo");
             ZipFile.ExtractToDirectory(zip, novo);
             var origem = Path.Combine(novo, "Aurora");
-            if (!File.Exists(Path.Combine(origem, "Aurora.exe"))) throw new InvalidDataException("O arquivo baixado não tem o Aurora dentro.");
+            if (!File.Exists(Path.Combine(origem, "Aurora.exe"))) throw new InvalidDataException("O arquivo baixado não tem a Aurora dentro.");
 
             Etapa("Instalando...", -1);
             FecharAjudante(destino);
@@ -137,7 +137,7 @@ static unsafe class Program
             if (a.GetProperty("name").GetString() == "Aurora.zip" && a.GetProperty("browser_download_url").GetString() is { } url
                 && url.StartsWith($"https://github.com/{Repo}/releases/download/", StringComparison.Ordinal))
                 return url;
-        throw new InvalidDataException("A página do Aurora não tem o arquivo para baixar.");
+        throw new InvalidDataException("A página da Aurora não tem o arquivo para baixar.");
     }
 
     static void Baixar(HttpClient http, string url, string para)
@@ -154,7 +154,7 @@ static unsafe class Program
             arq.Write(buf, 0, lido);
             feito += lido;
             int pct = total > 0 ? (int)(feito * 100 / total) : 0;
-            if (pct != ultimo) Etapa($"Baixando o Aurora... {pct}%  ({feito / 1048576} de {total / 1048576} MB)", ultimo = pct);
+            if (pct != ultimo) Etapa($"Baixando a Aurora... {pct}%  ({feito / 1048576} de {total / 1048576} MB)", ultimo = pct);
         }
     }
 
@@ -170,7 +170,7 @@ static unsafe class Program
         catch (Exception) { return false; }
     }).ToList();
 
-    /// <summary>O ajudante (Alt+Tab, busca) desta pasta trava os arquivos: pede para ele fechar. O Aurora abre ele de novo.</summary>
+    /// <summary>O ajudante (Alt+Tab, busca) desta pasta trava os arquivos: pede para ele fechar. A Aurora abre ele de novo.</summary>
     static void FecharAjudante(string pasta)
     {
         var meus = Abertos("AuroraAjudante", pasta);

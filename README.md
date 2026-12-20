@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/icone.png" width="96" alt="Ícone do Aurora">
+  <img src="docs/icone.png" width="96" alt="Ícone da Aurora">
 </p>
 
 <h1 align="center">Aurora</h1>
@@ -9,25 +9,25 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/RianAlvesTi/aurora/releases/latest/download/Instalar-Aurora.exe"><b>⬇️ Baixar o instalador do Aurora (Windows 11, 64 bits)</b></a>
+  <a href="https://github.com/RianAlvesTi/aurora/releases/latest/download/Instalar-Aurora.exe"><b>⬇️ Baixar o instalador da Aurora (Windows 11, 64 bits)</b></a>
 </p>
 
-![O painel do Aurora](docs/painel-alttab.png)
+![O painel da Aurora](docs/painel-alttab.png)
 
 ## Como instalar (1 minuto)
 
 1. **Baixe** o [Instalar-Aurora.exe](https://github.com/RianAlvesTi/aurora/releases/latest/download/Instalar-Aurora.exe) (11 MB).
-2. **Abra** o arquivo e clique em **Sim**. Ele baixa a versão mais nova do Aurora (cerca de 60 MB), instala e já abre.
-3. Pronto: o Aurora fica no **Menu Iniciar** e na **Área de Trabalho**.
+2. **Abra** o arquivo e clique em **Sim**. Ele baixa a versão mais nova da Aurora (cerca de 60 MB), instala e já abre.
+3. Pronto: a Aurora fica no **Menu Iniciar** e na **Área de Trabalho**.
 
-Não precisa de administrador nem de mais nada: tudo o que o Aurora precisa vem junto.
+Não precisa de administrador nem de mais nada: tudo o que a Aurora precisa vem junto.
 
 > **Apareceu "O Windows protegeu o computador"?**
 > Isso acontece com programas novos que ainda não têm uma assinatura paga. Clique em **Mais informações** e
-> depois em **Executar assim mesmo**. O código do Aurora está todo aqui nesta página, aberto para quem quiser ver.
+> depois em **Executar assim mesmo**. O código da Aurora está todo aqui nesta página, aberto para quem quiser ver.
 
-**Atualizações:** o Aurora confere sozinho se tem versão nova quando você abre. Se tiver, aparece o botão
-**Versão nova disponível** no menu do lado: um clique e ele baixa, troca os arquivos e abre de novo, sem perder nada do que você escolheu.
+**Atualizações:** a Aurora confere sozinha se tem versão nova quando você abre. Se tiver, aparece o botão
+**Versão nova disponível** no menu do lado: um clique e ela baixa, troca os arquivos e abre de novo, sem perder nada do que você escolheu.
 
 <details>
 <summary>Prefere sem instalador? (versão em .zip)</summary>
@@ -48,14 +48,14 @@ depois de usar: o cursor e o Alt+Tab ficam ligados a ela. Para instalar mais tar
 | **Barra de tarefas e Menu Iniciar** | Ícones no centro ou à esquerda e mais de 15 visuais: vidro, aurora, só a busca, lançador grande no meio da tela... Com o botão **Testar ao vivo** você vê antes de escolher. |
 | **Alt+Tab** | 10 estilos (fileira, carrossel, círculo, grade...) com as janelas ao vivo e 5 tipos de fundo. |
 | **Busca rápida** | Aperte **Alt+Espaço** e digite: abre programas, configurações e pastas, e faz contas. |
-| **Cursor** | Cursores que vêm com o Aurora, em 6 cores, no tamanho que você quiser. |
+| **Cursor** | Cursores que vêm com a Aurora, em 6 cores, no tamanho que você quiser. |
 | **Ícones de pastas** | Pastas coloridas com símbolos, no estilo do Windows 11. |
 
 Dica: no painel, aperte **Ctrl+F** para procurar qualquer opção pelo nome.
 
 ## Seguro e sempre com volta
 
-- Na primeira vez que abre, o Aurora **guarda como o seu Windows estava**. O botão **Desfazer tudo** volta exatamente a isso.
+- Na primeira vez que abre, a Aurora **guarda como o seu Windows estava**. O botão **Desfazer tudo** volta exatamente a isso.
 - **Nunca** mexe no Windows Defender, no Windows Update nem na segurança do PC.
 - Sempre que dá, usa as opções oficiais do próprio Windows.
 - Quer ainda mais segurança? Antes de começar, crie um ponto de restauração do Windows:
@@ -63,7 +63,7 @@ Dica: no painel, aperte **Ctrl+F** para procurar qualquer opção pelo nome.
 
 ### Sobre a barra e o Menu Iniciar
 
-Para redesenhar a barra e o Iniciar, o Aurora usa o [Windhawk](https://windhawk.net), um programa gratuito e de
+Para redesenhar a barra e o Iniciar, a Aurora usa o [Windhawk](https://windhawk.net), um programa gratuito e de
 código aberto usado por milhões de pessoas. Na primeira vez, o painel mostra o botão **Instalar com 1 clique**,
 que baixa o Windhawk e as extensões das fontes oficiais. O Windows pede permissão uma vez.
 Alguns antivírus estranham programas como o Windhawk, porque eles entram no Explorador do Windows para mudar o desenho.
@@ -75,13 +75,13 @@ Se um dia a barra travar, reinicie o PC ou use **Desfazer tudo**.
 - O ajudante do Alt+Tab, da busca e do papel animado só liga se você ligar uma dessas opções.
   Ele fica em segundo plano usando poucos MB de memória e nada de processador enquanto está parado.
 
-## Como tirar o Aurora do PC
+## Como tirar a Aurora do PC
 
 Abra *Configurações → Aplicativos → Aplicativos instalados*, procure **Aurora** e clique em **Desinstalar**.
-Antes de sair, ele volta o Windows exatamente como era (cores, barra, Iniciar, cursor, papel de parede, ícones, Alt+Tab e o resto)
+Antes de sair, ela volta o Windows exatamente como era (cores, barra, Iniciar, cursor, papel de parede, ícones, Alt+Tab e o resto)
 e tira os atalhos. O Windhawk continua instalado: se não quiser mais, desinstale ele também pela mesma tela.
 
-Usando a versão em .zip: abra o Aurora, clique em **Desfazer tudo**, feche e apague a pasta.
+Usando a versão em .zip: abra a Aurora, clique em **Desfazer tudo**, feche e apague a pasta.
 
 ## Problemas comuns
 
@@ -89,7 +89,7 @@ Usando a versão em .zip: abra o Aurora, clique em **Desfazer tudo**, feche e ap
   com quem está te ajudando. Ele mostra as versões e se o Windhawk e as extensões estão funcionando, sem nada pessoal.
 - **A barra ou o Iniciar não mudaram:** abra a parte *Barra de tarefas*. Se aparecer **Ligar o Windhawk** ou **Instalar com 1 clique**, clique nele. Depois aplique o visual de novo e espere uns segundos.
 - **Alt+Espaço não abre a busca:** outro programa já usa esse atalho. A parte *Busca rápida* do painel avisa quando isso acontece.
-- **A setinha dos atalhos não sumiu:** o Aurora pergunta se pode reiniciar o Explorador. Sem isso, a mudança só aparece depois de reiniciar o PC.
+- **A setinha dos atalhos não sumiu:** a Aurora pergunta se pode reiniciar o Explorador. Sem isso, a mudança só aparece depois de reiniciar o PC.
 
 ## Para quem programa
 
@@ -111,4 +111,4 @@ Plano e histórico: [docs/PLANO.md](docs/PLANO.md).
 
 - Barra e Menu Iniciar: extensões *Windows 11 Taskbar Styler* e *Windows 11 Start Menu Styler* do [Windhawk](https://windhawk.net), de m417z e colaboradores, com os visuais criados pela comunidade.
 - Cursores: cópias recoloridas do conjunto *Purple Glowing*, de Diamond ([rw-designer.com](http://www.rw-designer.com/cursor-set/purple-glowing)), liberado em domínio público.
-- Ícone, temas do Aurora, Alt+Tab, busca e papel animado: feitos para o Aurora.
+- Ícone, temas da Aurora, Alt+Tab, busca e papel animado: feitos para a Aurora.

@@ -96,7 +96,7 @@ public partial class MainWindow : Window
         _carregandoBusca = true;
         ChkBusca.IsChecked = BuscaRapida.Enabled;
         ChkBusca.IsEnabled = BtnVerBusca.IsEnabled = Ajudante.Available;
-        TxtBusca.Text = !Ajudante.Available ? "O ajudante (AuroraAjudante.exe) não está na pasta do Aurora."
+        TxtBusca.Text = !Ajudante.Available ? "O ajudante (AuroraAjudante.exe) não está na pasta da Aurora."
             : BuscaRapida.Enabled ? (BuscaRapida.Erro ?? "Ligada: aperte Alt+Espaço para abrir. Também liga sozinha quando o Windows abre.")
             : "Desligada.";
         _carregandoBusca = false;
@@ -208,7 +208,7 @@ public partial class MainWindow : Window
         RbVelCalma.IsChecked = vel == "Calma";
         RbVelNormal.IsChecked = vel == "Normal";
         RbVelViva.IsChecked = vel == "Viva";
-        TxtPapelAnimado.Text = !Ajudante.Available ? "O ajudante (AuroraAjudante.exe) não está na pasta do Aurora."
+        TxtPapelAnimado.Text = !Ajudante.Available ? "O ajudante (AuroraAjudante.exe) não está na pasta da Aurora."
             : PapelAnimado.Enabled ? "Ligado. Também liga sozinho quando o Windows abre." : "Desligado: fica a imagem normal.";
         _carregandoPapel = false;
     }
@@ -286,7 +286,7 @@ public partial class MainWindow : Window
         ChkAltTab.IsChecked = AltTab.Enabled;
         bool tem = AltTab.Available;
         ChkAltTab.IsEnabled = BtnVerAltTab.IsEnabled = tem;
-        TxtAltTab.Text = !tem ? "O ajudante (AuroraAjudante.exe) não está na pasta do Aurora."
+        TxtAltTab.Text = !tem ? "O ajudante (AuroraAjudante.exe) não está na pasta da Aurora."
             : AltTab.Enabled ? (AltTab.Running ? "Ligado. Também abre sozinho quando o Windows liga." : "Ligado, mas o ajudante não está aberto agora.")
             : "Desligado: o Alt+Tab é o normal do Windows.";
         _carregandoAltTab = false;
@@ -388,7 +388,7 @@ public partial class MainWindow : Window
     void AltTab_Ligar(object sender, RoutedEventArgs e)
     {
         if (_carregandoAltTab) return;
-        try { AltTab.Enable(); Status("Alt+Tab do Aurora ligado. Segure Alt e aperte Tab para ver."); }
+        try { AltTab.Enable(); Status("Alt+Tab da Aurora ligado. Segure Alt e aperte Tab para ver."); }
         catch (Exception ex) { Status("Não deu para ligar o Alt+Tab: " + ex.Message); }
         CarregarAltTab();
     }
@@ -397,7 +397,7 @@ public partial class MainWindow : Window
     {
         if (_carregandoAltTab) return;
         var problema = AltTab.Disable();
-        Status(problema == null ? "Alt+Tab do Aurora desligado: voltou o normal do Windows." : "Não deu para desligar: " + problema);
+        Status(problema == null ? "Alt+Tab da Aurora desligado: voltou o normal do Windows." : "Não deu para desligar: " + problema);
         CarregarAltTab();
     }
 
@@ -437,7 +437,7 @@ public partial class MainWindow : Window
         else
         {
             TxtInstalarTitulo.Text = "Falta uma peça para mudar a barra e o Iniciar";
-            TxtInstalarExplica.Text = "Para redesenhar a barra e o Iniciar, o Aurora usa o Windhawk: um programa gratuito e de código aberto, usado por milhões de pessoas, que entra no Explorador do Windows para trocar o desenho. O Aurora instala ele e as 2 extensões (Taskbar Styler e Start Menu Styler) direto das fontes oficiais. O Windows vai pedir permissão uma vez.";
+            TxtInstalarExplica.Text = "Para redesenhar a barra e o Iniciar, a Aurora usa o Windhawk: um programa gratuito e de código aberto, usado por milhões de pessoas, que entra no Explorador do Windows para trocar o desenho. A Aurora instala ele e as 2 extensões (Taskbar Styler e Start Menu Styler) direto das fontes oficiais. O Windows vai pedir permissão uma vez.";
             BtnInstalar.Content = "Instalar com 1 clique";
         }
         CarregarCombo(CmbBarra, TxtBarra, Windhawk.TaskbarMod, SugeridosBarra, "Windows 11 Taskbar Styler");
@@ -452,7 +452,7 @@ public partial class MainWindow : Window
     async void Instalar_Click(object sender, RoutedEventArgs e)
     {
         BtnInstalar.IsEnabled = false;
-        TxtInstalar.Text = "Instalando... pode levar alguns minutos. Deixe o Aurora aberto.";
+        TxtInstalar.Text = "Instalando... pode levar alguns minutos. Deixe a Aurora aberta.";
         Status("Instalando o Windhawk e as extensões...");
         var code = await WindhawkInstaller.RequestAsync();
         BtnInstalar.IsEnabled = true;
@@ -466,11 +466,11 @@ public partial class MainWindow : Window
         if (code == 0 && !WindhawkInstaller.Missing)
         {
             TxtInstalar.Text = "";
-            Status("Pronto! O Windhawk está ligado. Escolha um visual abaixo (os com ✦ são do Aurora) e clique em Aplicar.");
+            Status("Pronto! O Windhawk está ligado. Escolha um visual abaixo (os com ✦ são da Aurora) e clique em Aplicar.");
         }
         else
         {
-            TxtInstalar.Text = code == 0 ? "Instalou, mas o Aurora ainda não encontrou tudo. Feche e abra o Aurora." : WindhawkInstaller.Message(code);
+            TxtInstalar.Text = code == 0 ? "Instalou, mas a Aurora ainda não encontrou tudo. Feche e abra a Aurora." : WindhawkInstaller.Message(code);
             Status("A instalação não terminou.");
         }
     }
@@ -502,7 +502,7 @@ public partial class MainWindow : Window
         info.Text = !pronto
             ? $"Falta instalar o Windhawk e a extensão \"{nomeExtensao}\": use o botão \"Instalar com 1 clique\" lá em cima."
             : (Windhawk.ModEnabled(mod) ? "" : "A extensão está desligada no Windhawk. ") +
-              (doAurora.Count > 0 ? "✦ = temas do próprio Aurora. " : "") +
+              (doAurora.Count > 0 ? "✦ = temas da própria Aurora. " : "") +
               (soEscolhidos ? "Os outros visuais da extensão ficam escondidos: marque \"Mostrar todos\" para ver. "
                             : $"{temas.Count} visuais da extensão. ★ = combinam com o estilo limpo. ") +
               "Use \"Testar ao vivo\" para ver cada um na hora. " +
@@ -692,7 +692,7 @@ public partial class MainWindow : Window
         var item = itens.FirstOrDefault(i => i.Key == key);
         if (item == null)
         {
-            if (key.StartsWith(AuroraThemes.Prefix)) return false; // tema do Aurora que esta versão não tem
+            if (key.StartsWith(AuroraThemes.Prefix)) return false; // tema da Aurora que esta versão não tem
             item = new ThemeItem(key, key);
             itens.Add(item);
             lista.Items.Refresh();
@@ -707,7 +707,7 @@ public partial class MainWindow : Window
         var dlg = new SaveFileDialog
         {
             Title = "Salvar meu visual", FileName = "Meu visual" + Visuais.Extensao,
-            Filter = "Visual do Aurora|*" + Visuais.Extensao, DefaultExt = Visuais.Extensao,
+            Filter = "Visual da Aurora|*" + Visuais.Extensao, DefaultExt = Visuais.Extensao,
         };
         if (dlg.ShowDialog(this) != true) return;
         var v = new Visuais.Arquivo
@@ -732,10 +732,10 @@ public partial class MainWindow : Window
 
     void AbrirVisual_Click(object sender, RoutedEventArgs e)
     {
-        var dlg = new OpenFileDialog { Title = "Abrir um visual do Aurora", Filter = "Visual do Aurora|*" + Visuais.Extensao };
+        var dlg = new OpenFileDialog { Title = "Abrir um visual da Aurora", Filter = "Visual da Aurora|*" + Visuais.Extensao };
         if (dlg.ShowDialog(this) != true) return;
         if (Visuais.Abrir(dlg.FileName) is { } p) EscolherVisual(p);
-        else Status("Esse arquivo não é um visual do Aurora válido.");
+        else Status("Esse arquivo não é um visual da Aurora válido.");
     }
 
     void EscolherImagem_Click(object sender, RoutedEventArgs e)
@@ -1074,7 +1074,7 @@ public partial class MainWindow : Window
             {
                 bool tirar = ChkSemSeta.IsChecked == true;
                 var original = _snapshot.SetaAntes;
-                // Para voltar, devolve exatamente o que havia antes do Aurora (normalmente nada).
+                // Para voltar, devolve exatamente o que havia antes da Aurora (normalmente nada).
                 var valor = tirar ? "tirar" : string.IsNullOrEmpty(original) || original.Contains("seta-vazia") ? "voltar" : original;
                 if (!Limpeza.RequestSeta(valor)) problemas.Add("setinha dos atalhos (a permissão foi negada)");
             }
@@ -1108,7 +1108,7 @@ public partial class MainWindow : Window
     void Desfazer_Click(object sender, RoutedEventArgs e)
     {
         var ok = MessageBox.Show(this,
-            "Voltar o Windows exatamente como estava antes do Aurora?\n\n" +
+            "Voltar o Windows exatamente como estava antes da Aurora?\n\n" +
             "Volta: cores, tema, barra, Menu Iniciar, cursor, papel de parede (e o animado), ícones de pastas, Alt+Tab e Área de Trabalho.",
             "Desfazer tudo", MessageBoxButton.YesNo, MessageBoxImage.Question);
         if (ok != MessageBoxResult.Yes) return;

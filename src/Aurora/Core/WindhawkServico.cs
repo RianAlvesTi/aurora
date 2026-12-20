@@ -5,7 +5,7 @@ namespace Aurora.Core;
 /// <summary>
 /// O Windhawk só muda a barra e o Iniciar enquanto o serviço dele ("Windhawk") está ligado.
 /// Se ele parar (por exemplo, alguém clicou em "Sair" no ícone dele), as extensões param de carregar
-/// e o visual volta ao normal mesmo com tudo instalado. Aqui o Aurora confere e liga de novo.
+/// e o visual volta ao normal mesmo com tudo instalado. Aqui a Aurora confere e liga de novo.
 /// </summary>
 public static class WindhawkServico
 {

@@ -6,7 +6,7 @@ using Microsoft.Win32;
 namespace Aurora.Core;
 
 /// <summary>
-/// "Copiar relatório": um resumo do estado do Aurora para mandar a quem está ajudando.
+/// "Copiar relatório": um resumo do estado da Aurora para mandar a quem está ajudando.
 /// Não leva nada pessoal: sem nome de usuário (as pastas aparecem como %USERPROFILE%), sem fotos, sem arquivos.
 /// </summary>
 public static class Relatorio
@@ -17,8 +17,8 @@ public static class Relatorio
         void Linha(string s) => l.Add(s);
         string Tenta(Func<string> f) { try { return f(); } catch (Exception ex) { return "(não deu para ler: " + ex.GetType().Name + ")"; } }
 
-        Linha($"Relatório do Aurora · {DateTime.Now:dd/MM/yyyy HH:mm}");
-        Linha($"Aurora {Instalacao.VersaoTexto} · " + (Instalacao.Instalado ? "instalado" : Instalacao.Desenvolvimento ? "cópia do projeto" : "pasta própria")
+        Linha($"Relatório da Aurora · {DateTime.Now:dd/MM/yyyy HH:mm}");
+        Linha($"Aurora {Instalacao.VersaoTexto} · " + (Instalacao.Instalado ? "instalada" : Instalacao.Desenvolvimento ? "cópia do projeto" : "pasta própria")
               + $" · {Anonimo(Instalacao.Pasta)}");
         Linha("Windows: " + Tenta(() =>
         {

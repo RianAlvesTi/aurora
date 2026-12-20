@@ -10,7 +10,7 @@ namespace Aurora.Core;
 
 /// <summary>
 /// "Instalar com 1 clique": instala o Windhawk (pelo winget, o instalador oficial de programas do
-/// Windows) e as duas extensões que o Aurora usa, baixadas do site oficial de extensões do Windhawk
+/// Windows) e as duas extensões que a Aurora usa, baixadas do site oficial de extensões do Windhawk
 /// (mods.windhawk.net). Faz o mesmo que o botão "Instalar" do próprio Windhawk: põe o arquivo
 /// pronto da extensão na pasta dele e registra a extensão com as opções iniciais.
 /// </summary>
@@ -115,7 +115,7 @@ public static class WindhawkInstaller
             using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(3) };
             http.DefaultRequestHeaders.UserAgent.ParseAdd("Aurora/0.5 (+https://github.com/RianAlvesTi/aurora)");
             foreach (var mod in Windhawk.Mods)
-                // Task.Run: sem isso o download espera pela tela do próprio Aurora, que está parada esperando ele (travava).
+                // Task.Run: sem isso o download espera pela tela da própria Aurora, que está parada esperando ele (travava).
                 if (!Windhawk.ModInstalled(mod)) Task.Run(() => InstallMod(http, mod)).GetAwaiter().GetResult();
 
             if (!WindhawkServico.LigarElevado()) return 14;

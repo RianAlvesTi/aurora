@@ -16,7 +16,7 @@ public sealed record Novidade(Version Versao, string ZipUrl, string Notas)
 }
 
 /// <summary>
-/// Instalar, atualizar e desinstalar o Aurora. Fica na pasta de programas do usuário
+/// Instalar, atualizar e desinstalar a Aurora. Fica na pasta de programas do usuário
 /// (%LOCALAPPDATA%\Programs\Aurora), que não precisa de administrador, e aparece em
 /// Configurações → Aplicativos. As versões novas vêm só da página de versões do próprio projeto no GitHub.
 /// </summary>
@@ -97,14 +97,14 @@ public static class Instalacao
         var novo = Path.Combine(temp, "novo");
         await Task.Run(() => ZipFile.ExtractToDirectory(zip, novo));
         var exe = Path.Combine(novo, "Aurora", "Aurora.exe");
-        if (!File.Exists(exe)) throw new InvalidDataException("O arquivo baixado não tem o Aurora dentro.");
+        if (!File.Exists(exe)) throw new InvalidDataException("O arquivo baixado não tem a Aurora dentro.");
         var v = FileVersionInfo.GetVersionInfo(Path.Combine(novo, "Aurora", "Aurora.dll"));
         if (new Version(v.FileMajorPart, v.FileMinorPart, v.FileBuildPart) != Normal(n.Versao))
             throw new InvalidDataException("O arquivo baixado não é da versão esperada.");
         return exe;
     }
 
-    /// <summary>Abre o Aurora novo (da pasta temporária) para trocar os arquivos desta pasta. O painel deve fechar logo depois.</summary>
+    /// <summary>Abre a Aurora nova (da pasta temporária) para trocar os arquivos desta pasta. O painel deve fechar logo depois.</summary>
     public static void IniciarTroca(string exeNovo)
     {
         var psi = new ProcessStartInfo(exeNovo) { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(exeNovo)! };
@@ -115,13 +115,13 @@ public static class Instalacao
     }
 
     /// <summary>
-    /// Roda no Aurora novo, de dentro da pasta temporária: espera o painel antigo fechar, fecha o ajudante,
-    /// copia os arquivos novos por cima e abre o Aurora de novo. Devolve 0 se deu certo.
+    /// Roda na Aurora nova, de dentro da pasta temporária: espera o painel antigo fechar, fecha o ajudante,
+    /// copia os arquivos novos por cima e abre a Aurora de novo. Devolve 0 se deu certo.
     /// </summary>
     public static int TrocarArquivos(string destino, int pidAntigo)
     {
         destino = Path.GetFullPath(destino).TrimEnd('\\');
-        // Só troca uma pasta que é mesmo do Aurora, e nunca a cópia do projeto.
+        // Só troca uma pasta que é mesmo da Aurora, e nunca a cópia do projeto.
         if (!File.Exists(Path.Combine(destino, "Aurora.exe")) || (destino + "\\").Contains(@"\bin\", StringComparison.OrdinalIgnoreCase)) return 2;
         try { using var p = Process.GetProcessById(pidAntigo); p.WaitForExit(30_000); } catch (ArgumentException) { }
         FecharAjudante(destino);
@@ -147,7 +147,7 @@ public static class Instalacao
 
     static bool EhPastaPadrao(string pasta) => string.Equals(pasta, PastaPadrao, StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>Apaga a pasta temporária da atualização (quando o Aurora já abriu da pasta certa).</summary>
+    /// <summary>Apaga a pasta temporária da atualização (quando a Aurora já abriu da pasta certa).</summary>
     public static void LimparTemporarios()
     {
         if (Pasta.StartsWith(PastaTemporaria, StringComparison.OrdinalIgnoreCase)) return;
@@ -165,7 +165,7 @@ public static class Instalacao
 
     /// <summary>
     /// Chamado pelo instalador depois de copiar os arquivos: cria os atalhos, aparece em Aplicativos
-    /// e muda para cá o que apontava para uma pasta antiga do Aurora (o ajudante e o cursor).
+    /// e muda para cá o que apontava para uma pasta antiga da Aurora (o ajudante e o cursor).
     /// </summary>
     public static void Registrar()
     {
@@ -179,7 +179,7 @@ public static class Instalacao
             FecharAjudante(null);
             Ajudante.Set(); // grava o caminho novo para abrir com o Windows e abre o ajudante daqui
         }
-        // Cursor do Aurora vindo de outra pasta: usa as cópias desta.
+        // Cursor da Aurora vindo de outra pasta: usa as cópias desta.
         var nome = Cursors.CurrentName();
         var atual = Reg.Get(Reg.CursorsKey, "Arrow") as string ?? "";
         if (atual.Contains(@"\Cursores\", StringComparison.OrdinalIgnoreCase) && !atual.StartsWith(Pasta, StringComparison.OrdinalIgnoreCase)
@@ -227,7 +227,7 @@ public static class Instalacao
         finally { Marshal.FinalReleaseComObject(shell); }
     }
 
-    /// <summary>O atalho aponta para este Aurora? (para nunca apagar um atalho que é de outra coisa)</summary>
+    /// <summary>O atalho aponta para esta Aurora? (para nunca apagar um atalho que é de outra coisa)</summary>
     static bool AtalhoNosso(string caminho)
     {
         if (!File.Exists(caminho)) return false;
@@ -250,7 +250,7 @@ public static class Instalacao
     /// </summary>
     public static void Desinstalar(Func<string, bool> perguntar, Action<string> avisar)
     {
-        if (!perguntar("Desinstalar o Aurora?\n\nAntes de sair, ele volta o Windows exatamente como era antes do Aurora " +
+        if (!perguntar("Desinstalar a Aurora?\n\nAntes de sair, ela volta o Windows exatamente como era antes da Aurora " +
                        "(cores, barra, Menu Iniciar, cursor, papel de parede, ícones, Alt+Tab e Área de Trabalho).")) return;
 
         var problemas = Snapshot.EnsureCaptured().Restore();
@@ -270,18 +270,18 @@ public static class Instalacao
             try { Directory.Delete(Snapshot.DataDir, true); } catch (Exception) { }
         }
 
-        var fim = problemas.Count == 0 ? "O Aurora foi desinstalado e o Windows voltou a ser como era."
-            : "O Aurora foi desinstalado. Só não deu para voltar: " + string.Join(", ", problemas) + ".";
+        var fim = problemas.Count == 0 ? "A Aurora foi desinstalado e o Windows voltou a ser como era."
+            : "A Aurora foi desinstalado. Só não deu para voltar: " + string.Join(", ", problemas) + ".";
         fim += "\n\nO Windhawk continua instalado. Se não quiser mais, desinstale ele também em Configurações → Aplicativos.";
         if (Instalado)
         {
-            // A pasta só some depois que este Aurora fechar.
+            // A pasta só some depois que esta Aurora fechar.
             var psi = new ProcessStartInfo("cmd.exe") { UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = Path.GetTempPath() };
             psi.ArgumentList.Add("/c");
             psi.ArgumentList.Add($"ping -n 4 127.0.0.1 >nul & rmdir /s /q \"{Pasta}\"");
             Process.Start(psi)?.Dispose();
         }
-        else fim += "\n\nPode apagar a pasta do Aurora quando quiser.";
+        else fim += "\n\nPode apagar a pasta da Aurora quando quiser.";
         avisar(fim);
     }
 

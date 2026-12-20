@@ -8,8 +8,8 @@ namespace Aurora.Core;
 public sealed record RegEntry(string Path, string Name, bool Exists, string Kind, string? Data);
 
 /// <summary>
-/// "Foto" de como o Windows estava antes do Aurora mexer.
-/// Cada configuração é fotografada uma única vez, na primeira vez que o Aurora passa a cuidar dela
+/// "Foto" de como o Windows estava antes da Aurora mexer.
+/// Cada configuração é fotografada uma única vez, na primeira vez que a Aurora passa a cuidar dela
 /// (assim, recursos novos de versões futuras também entram no "Desfazer tudo"). Nunca é sobrescrita.
 /// </summary>
 public sealed class Snapshot
@@ -19,9 +19,9 @@ public sealed class Snapshot
     public bool DropShadow { get; set; }
     public string Wallpaper { get; set; } = "";
     public string? WallpaperBackup { get; set; }
-    /// <summary>Versão 0.1: visual da barra no Windhawk antes do Aurora.</summary>
+    /// <summary>Versão 0.1: visual da barra no Windhawk antes da Aurora.</summary>
     public string? WindhawkTheme { get; set; }
-    /// <summary>Visual de cada extensão do Windhawk antes do Aurora ("" = normal).</summary>
+    /// <summary>Visual de cada extensão do Windhawk antes da Aurora ("" = normal).</summary>
     public Dictionary<string, string> WindhawkThemes { get; set; } = [];
     /// <summary>Versão 0.4: limpeza da Área de Trabalho (menu do botão direito e setinha dos atalhos).</summary>
     public bool LimpezaGuardada { get; set; }
@@ -67,7 +67,7 @@ public sealed class Snapshot
         System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Aurora");
 
     /// <summary>
-    /// Quando o Aurora é aberto de dentro de outro app (por exemplo, o app do Claude), o Windows pode guardar
+    /// Quando a Aurora é aberta de dentro de outro app (por exemplo, o app do Claude), o Windows pode guardar
     /// os arquivos dele numa área isolada desse app, que o Explorador não enxerga. Ao abrir normalmente,
     /// trazemos de volta o que faltar. Nunca apaga nem substitui nada. Devolve quantos arquivos trouxe.
     /// </summary>

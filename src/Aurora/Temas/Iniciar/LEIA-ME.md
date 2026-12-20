@@ -1,4 +1,4 @@
-# Temas do Menu Iniciar do Aurora
+# Temas do Menu Iniciar da Aurora
 
 Funcionam igual aos temas da barra (veja `Temas/Barra/LEIA-ME.md`), mas quem desenha
 é a extensão **Windows 11 Start Menu Styler** do Windhawk. O nome do arquivo precisa
