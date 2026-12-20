@@ -45,6 +45,8 @@ public partial class MainWindow : Window
         ("Everblush", "Verde suave: escuro esverdeado, com tudo à mostra"),
         ("OS26 Tahoe App Launcher_variant_DarkCenter", "Lançador escuro: ícones grandes no meio da tela"),
         ("OS26 Tahoe App Launcher_variant_ClearCenter", "Lançador de vidro: ícones grandes no meio, vidro claro"),
+        ("OS26 Tahoe App Launcher_variant_DarkBottom", "Lançador escuro embaixo: ícones grandes, perto da barra"),
+        ("OS26 Tahoe App Launcher_variant_ClearBottom", "Lançador de vidro embaixo: ícones grandes, vidro claro, perto da barra"),
     ];
     static string[] SugeridosIniciar => EscolhidosIniciar.Select(e => e.Key).ToArray();
 

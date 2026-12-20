@@ -78,6 +78,11 @@
     (CLSID 86ca1aa0 em HKCU), esconder ícones (HideIcons + WM_COMMAND 0x7402). Pergunta antes de reiniciar o Explorador.
   - Prévia desenhada antes de aplicar (aba Visual).
   - (Sons do Aurora existiram na v0.4 e foram tirados a pedido: a pessoa não vai usar.)
+- [feito] Menu lateral + procurar opções; textos legíveis; setinha sem quadrado preto (máscara do ícone vazio).
+- [feito] Iniciar: 6 temas do Aurora que repetem Rosé/Verde suave em outras cores (scripts/temas/variar-iniciar.py)
+  e os lançadores "embaixo" na lista curta.
+- [feito] Cursores: 6 cópias do "Purple Glowing" (Diamond, domínio público) em outras cores
+  (scripts/cursores/recolorir.py), em src/Aurora/Cursores.
   - Busca rápida Alt+Espaço (no ajudante, linha própria STA): apps do shell:AppsFolder, configurações, pastas, contas.
   - Lista do Iniciar só com os visuais escolhidos (OnlySearch, RosePine, Everblush, lançador escuro/claro) + "Mostrar todos".
 - [feito] Ícone próprio do Aurora (docs/icone.png; desenhado por scripts/icone/desenhar-icone.py).

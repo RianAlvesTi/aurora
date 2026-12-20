@@ -35,6 +35,9 @@ public static class Cursors
     public static string UserFolder { get; } = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "ICONS", "cursors");
 
+    /// <summary>Cursores que vêm com o Aurora (cópias do "Purple Glowing" em outras cores, de domínio público).</summary>
+    public static string AuroraFolder { get; } = Path.Combine(AppContext.BaseDirectory, "Cursores");
+
     public static List<CursorSet> List()
     {
         var sysDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "Cursors");
@@ -43,12 +46,15 @@ public static class Cursors
             new(WindowsName, null, WindowsFiles.ToDictionary(kv => kv.Key,
                 kv => kv.Value == "" ? "" : @"%SystemRoot%\cursors\" + kv.Value)),
         };
-        if (Directory.Exists(UserFolder))
-            foreach (var dir in Directory.GetDirectories(UserFolder).Order())
+        foreach (var pasta in new[] { UserFolder, AuroraFolder })
+        {
+            if (!Directory.Exists(pasta)) continue;
+            foreach (var dir in Directory.GetDirectories(pasta).Order())
             {
                 var set = FromFolder(dir);
-                if (set != null) list.Add(set);
+                if (set != null && !list.Any(s => s.Name.Equals(set.Name, StringComparison.OrdinalIgnoreCase))) list.Add(set);
             }
+        }
         return list;
     }
 

@@ -21,6 +21,8 @@
   <!-- Temas próprios do Aurora para a barra: ficam como arquivos ao lado do Aurora.exe para qualquer um mudar -->
   <ItemGroup>
     <None Include="Temas\**\*.json;Temas\**\*.md" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Cursores que vêm com o Aurora (scripts/cursores/recolorir.py) -->
+    <None Include="Cursores\**\*.*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <!-- O ajudante do Alt+Tab é compilado junto e fica na mesma pasta do Aurora.exe -->

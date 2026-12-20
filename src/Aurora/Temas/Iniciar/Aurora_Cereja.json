@@ -1,0 +1,165 @@
+{
+  "nome": "Cereja",
+  "descricao": "Como o Verde suave, em vinho escuro com detalhes rosa e pêssego.",
+  "base": "Everblush",
+  "estilos": [
+    {
+      "alvo": "Border#AcrylicBorder",
+      "estilos": [
+        "Background=#1a1113",
+        "BorderBrush=#26f38ba8"
+      ]
+    },
+    {
+      "alvo": "Border#AcrylicOverlay",
+      "estilos": [
+        "Background=#1a1113"
+      ]
+    },
+    {
+      "alvo": "StartMenu.SearchBoxToggleButton > Grid > Border",
+      "estilos": [
+        "Background=#27191c"
+      ]
+    },
+    {
+      "alvo": "StartMenu.ExpandedFolderList > Grid > Border",
+      "estilos": [
+        "Background=#27191c"
+      ]
+    },
+    {
+      "alvo": "TextBlock#PlaceholderText",
+      "estilos": [
+        "Foreground=#80dccbcf"
+      ]
+    },
+    {
+      "alvo": "Windows.UI.Xaml.Controls.Button > Grid@CommonStates",
+      "estilos": [
+        "Background=#d2f38ba8"
+      ]
+    },
+    {
+      "alvo": "TextBlock#DisplayName",
+      "estilos": [
+        "Foreground=#dccbcf"
+      ]
+    },
+    {
+      "alvo": "TextBlock#Title",
+      "estilos": [
+        "Foreground=#dccbcf"
+      ]
+    },
+    {
+      "alvo": "TextBlock#Subtitle",
+      "estilos": [
+        "Foreground=#f5a97f"
+      ]
+    },
+    {
+      "alvo": "TextBlock#PinnedListHeaderText",
+      "estilos": [
+        "Foreground=#f38ba8"
+      ]
+    },
+    {
+      "alvo": "TextBlock#TopLevelSuggestionsListHeaderText",
+      "estilos": [
+        "Foreground=#f38ba8"
+      ]
+    },
+    {
+      "alvo": "TextBlock#AllAppsHeading",
+      "estilos": [
+        "Foreground=#f38ba8"
+      ]
+    },
+    {
+      "alvo": "TextBlock#MoreSuggestionsListHeaderText",
+      "estilos": [
+        "Foreground=#f38ba8"
+      ]
+    },
+    {
+      "alvo": "TextBlock#AppDisplayName",
+      "estilos": [
+        "Foreground=#dccbcf"
+      ]
+    },
+    {
+      "alvo": "TextBlock#Text",
+      "estilos": [
+        "Foreground=#fab387"
+      ]
+    },
+    {
+      "alvo": "TextBlock#FolderGlyph",
+      "estilos": [
+        "Foreground=#fab387"
+      ]
+    },
+    {
+      "alvo": "TextBlock#StatusMessage",
+      "estilos": [
+        "Foreground=#f38ba8"
+      ]
+    },
+    {
+      "alvo": "Windows.UI.Xaml.Controls.Border#ContentBorder > Windows.UI.Xaml.Controls.Grid#DroppedFlickerWorkaroundWrapper > Border@CommonStates",
+      "estilos": [
+        "Background:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0,0.5\"> <GradientStop Color=\"#26f38ba8\" Offset=\"0\" /><GradientStop Color=\"#26fab387\" Offset=\"1\" /></LinearGradientBrush>",
+        "BorderBrush:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0,0.5\"> <GradientStop Color=\"#82f38ba8\" Offset=\"0\" /><GradientStop Color=\"#82fab387\" Offset=\"1\" /></LinearGradientBrush>"
+      ]
+    },
+    {
+      "alvo": "Border#AppBorder, Border#AccentAppBorder",
+      "estilos": [
+        "Background=#1a1113"
+      ]
+    },
+    {
+      "alvo": "Border#TaskbarSearchBackground",
+      "estilos": [
+        "Background=#27191c"
+      ]
+    },
+    {
+      "alvo": "TextBlock#UserTileNameText",
+      "estilos": [
+        "Foreground=#f5c2e7"
+      ]
+    },
+    {
+      "alvo": "Windows.UI.Xaml.Controls.ContentPresenter > Windows.UI.Xaml.Controls.FontIcon > Windows.UI.Xaml.Controls.Grid > Windows.UI.Xaml.Controls.TextBlock",
+      "estilos": [
+        "Foreground=#f5a97f"
+      ]
+    },
+    {
+      "alvo": "Windows.UI.Xaml.Controls.Grid > Windows.UI.Xaml.Controls.FontIcon > Windows.UI.Xaml.Controls.Grid > Windows.UI.Xaml.Controls.TextBlock",
+      "estilos": [
+        "Foreground=#fab387"
+      ]
+    },
+    {
+      "alvo": "MenuFlyoutPresenter",
+      "estilos": [
+        "Background=#27191c"
+      ]
+    },
+    {
+      "alvo": "Windows.UI.Xaml.Controls.FontIcon#SearchGlyph > Windows.UI.Xaml.Controls.Grid > Windows.UI.Xaml.Controls.TextBlock",
+      "estilos": [
+        "Foreground=#27191c"
+      ]
+    },
+    {
+      "alvo": "Microsoft.UI.Xaml.Controls.DropDownButton > Grid",
+      "estilos": [
+        "Background=#d2f38ba8"
+      ]
+    }
+  ]
+}

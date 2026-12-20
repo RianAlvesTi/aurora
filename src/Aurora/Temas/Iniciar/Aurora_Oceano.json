@@ -1,0 +1,88 @@
+{
+  "nome": "Oceano",
+  "descricao": "Como o Rosé (redondo, ícones grandes), em azul profundo com borda azul-clara.",
+  "base": "RosePine",
+  "estilos": [
+    {
+      "alvo": "StartMenu.SearchBoxToggleButton",
+      "estilos": [
+        "Background=#16213a"
+      ]
+    },
+    {
+      "alvo": "Windows.UI.Xaml.Controls.Border#AcrylicBorder",
+      "estilos": [
+        "BorderBrush=#8cc8ff",
+        "Background=#0e1624"
+      ]
+    },
+    {
+      "alvo": "Windows.UI.Xaml.Controls.FontIcon > Windows.UI.Xaml.Controls.Grid > Windows.UI.Xaml.Controls.TextBlock",
+      "estilos": [
+        "Foreground=#4fa3ff"
+      ]
+    },
+    {
+      "alvo": "Windows.UI.Xaml.Controls.TextBlock#AppDisplayName",
+      "estilos": [
+        "Foreground=#dde8f6"
+      ]
+    },
+    {
+      "alvo": "Windows.UI.Xaml.Controls.Grid#DroppedFlickerWorkaroundWrapper > Windows.UI.Xaml.Controls.Border#BackgroundBorder",
+      "estilos": [
+        "BorderBrush=#0e1624",
+        "Background=#16213a"
+      ]
+    },
+    {
+      "alvo": "StartDocked.NavigationPaneButton#PowerButton > Windows.UI.Xaml.Controls.Grid > Windows.UI.Xaml.Controls.Border#BackgroundBorder",
+      "estilos": [
+        "Background=#16213a"
+      ]
+    },
+    {
+      "alvo": "Windows.UI.Xaml.Controls.TextBlock#PlaceholderText",
+      "estilos": [
+        "Foreground=#4b5d7a"
+      ]
+    },
+    {
+      "alvo": "Windows.UI.Xaml.Controls.TextBlock[Text=]",
+      "estilos": [
+        "Foreground=#7fd4ff"
+      ]
+    },
+    {
+      "alvo": "Windows.UI.Xaml.Controls.Grid#ContentBorder > Windows.UI.Xaml.Controls.Border#BackgroundBorder",
+      "estilos": [
+        "Background=#16213a"
+      ]
+    },
+    {
+      "alvo": "Windows.UI.Xaml.Controls.TextBlock[Text=]",
+      "estilos": [
+        "Foreground=#7fd4ff"
+      ]
+    },
+    {
+      "alvo": "Windows.UI.Xaml.Controls.Border#AppBorder, Windows.UI.Xaml.Controls.Border#AccentAppBorder",
+      "estilos": [
+        "Background=#0e1624",
+        "BorderBrush=#8cc8ff"
+      ]
+    },
+    {
+      "alvo": "Windows.UI.Xaml.Controls.Border#TaskbarSearchBackground",
+      "estilos": [
+        "BorderBrush=#8cc8ff"
+      ]
+    },
+    {
+      "alvo": "Windows.UI.Xaml.Controls.TextBlock#PlaceholderText",
+      "estilos": [
+        "Text=Pesquisar"
+      ]
+    }
+  ]
+}

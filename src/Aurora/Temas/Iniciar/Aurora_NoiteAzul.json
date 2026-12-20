@@ -1,0 +1,165 @@
+{
+  "nome": "Noite azul",
+  "descricao": "Como o Verde suave (tudo à mostra), em azul-noite com detalhes azuis e lilás.",
+  "base": "Everblush",
+  "estilos": [
+    {
+      "alvo": "Border#AcrylicBorder",
+      "estilos": [
+        "Background=#15161e",
+        "BorderBrush=#267aa2f7"
+      ]
+    },
+    {
+      "alvo": "Border#AcrylicOverlay",
+      "estilos": [
+        "Background=#15161e"
+      ]
+    },
+    {
+      "alvo": "StartMenu.SearchBoxToggleButton > Grid > Border",
+      "estilos": [
+        "Background=#1f2233"
+      ]
+    },
+    {
+      "alvo": "StartMenu.ExpandedFolderList > Grid > Border",
+      "estilos": [
+        "Background=#1f2233"
+      ]
+    },
+    {
+      "alvo": "TextBlock#PlaceholderText",
+      "estilos": [
+        "Foreground=#80c0caf5"
+      ]
+    },
+    {
+      "alvo": "Windows.UI.Xaml.Controls.Button > Grid@CommonStates",
+      "estilos": [
+        "Background=#d27aa2f7"
+      ]
+    },
+    {
+      "alvo": "TextBlock#DisplayName",
+      "estilos": [
+        "Foreground=#c0caf5"
+      ]
+    },
+    {
+      "alvo": "TextBlock#Title",
+      "estilos": [
+        "Foreground=#c0caf5"
+      ]
+    },
+    {
+      "alvo": "TextBlock#Subtitle",
+      "estilos": [
+        "Foreground=#7dcfff"
+      ]
+    },
+    {
+      "alvo": "TextBlock#PinnedListHeaderText",
+      "estilos": [
+        "Foreground=#7aa2f7"
+      ]
+    },
+    {
+      "alvo": "TextBlock#TopLevelSuggestionsListHeaderText",
+      "estilos": [
+        "Foreground=#7aa2f7"
+      ]
+    },
+    {
+      "alvo": "TextBlock#AllAppsHeading",
+      "estilos": [
+        "Foreground=#7aa2f7"
+      ]
+    },
+    {
+      "alvo": "TextBlock#MoreSuggestionsListHeaderText",
+      "estilos": [
+        "Foreground=#7aa2f7"
+      ]
+    },
+    {
+      "alvo": "TextBlock#AppDisplayName",
+      "estilos": [
+        "Foreground=#c0caf5"
+      ]
+    },
+    {
+      "alvo": "TextBlock#Text",
+      "estilos": [
+        "Foreground=#bb9af7"
+      ]
+    },
+    {
+      "alvo": "TextBlock#FolderGlyph",
+      "estilos": [
+        "Foreground=#bb9af7"
+      ]
+    },
+    {
+      "alvo": "TextBlock#StatusMessage",
+      "estilos": [
+        "Foreground=#7aa2f7"
+      ]
+    },
+    {
+      "alvo": "Windows.UI.Xaml.Controls.Border#ContentBorder > Windows.UI.Xaml.Controls.Grid#DroppedFlickerWorkaroundWrapper > Border@CommonStates",
+      "estilos": [
+        "Background:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0,0.5\"> <GradientStop Color=\"#267aa2f7\" Offset=\"0\" /><GradientStop Color=\"#26bb9af7\" Offset=\"1\" /></LinearGradientBrush>",
+        "BorderBrush:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0,0.5\"> <GradientStop Color=\"#827aa2f7\" Offset=\"0\" /><GradientStop Color=\"#82bb9af7\" Offset=\"1\" /></LinearGradientBrush>"
+      ]
+    },
+    {
+      "alvo": "Border#AppBorder, Border#AccentAppBorder",
+      "estilos": [
+        "Background=#15161e"
+      ]
+    },
+    {
+      "alvo": "Border#TaskbarSearchBackground",
+      "estilos": [
+        "Background=#1f2233"
+      ]
+    },
+    {
+      "alvo": "TextBlock#UserTileNameText",
+      "estilos": [
+        "Foreground=#7aa2f7"
+      ]
+    },
+    {
+      "alvo": "Windows.UI.Xaml.Controls.ContentPresenter > Windows.UI.Xaml.Controls.FontIcon > Windows.UI.Xaml.Controls.Grid > Windows.UI.Xaml.Controls.TextBlock",
+      "estilos": [
+        "Foreground=#7dcfff"
+      ]
+    },
+    {
+      "alvo": "Windows.UI.Xaml.Controls.Grid > Windows.UI.Xaml.Controls.FontIcon > Windows.UI.Xaml.Controls.Grid > Windows.UI.Xaml.Controls.TextBlock",
+      "estilos": [
+        "Foreground=#bb9af7"
+      ]
+    },
+    {
+      "alvo": "MenuFlyoutPresenter",
+      "estilos": [
+        "Background=#1f2233"
+      ]
+    },
+    {
+      "alvo": "Windows.UI.Xaml.Controls.FontIcon#SearchGlyph > Windows.UI.Xaml.Controls.Grid > Windows.UI.Xaml.Controls.TextBlock",
+      "estilos": [
+        "Foreground=#1f2233"
+      ]
+    },
+    {
+      "alvo": "Microsoft.UI.Xaml.Controls.DropDownButton > Grid",
+      "estilos": [
+        "Background=#d27aa2f7"
+      ]
+    }
+  ]
+}

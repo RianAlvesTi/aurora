@@ -1,0 +1,51 @@
+﻿[Arrow]
+Path=Purple Glow Cursor.ani
+
+[Help]
+Path=Purple Glow CursorHelp.ani
+
+[AppStarting]
+Path=Purple Glow CursorWIB.ani
+
+[Wait]
+Path=Purple Glow CursorBusy.ani
+
+[Crosshair]
+Path=Purple Glow CursorPreSel.ani
+
+[IBeam]
+Path=Purple Glow CursorTextSel.ani
+
+[NWPen]
+Path=Purple Glow CursorHandWriting.ani
+
+[No]
+Path=Purple Glow CursorUnavaliable.ani
+
+[SizeNS]
+Path=Purple Glow CursorVerticalResize.ani
+
+[SizeWE]
+Path=Purple Glow CursorHorizontalResize.ani
+
+[SizeNWSE]
+Path=Purple Glow CursorDiagonalResize1.ani
+
+[SizeNESW]
+Path=Purple Glow CursorDiagonalResize2.ani
+
+[SizeAll]
+Path=Purple Glow CursorMove.ani
+
+[UpArrow]
+Path=Purple Glow CursorAltSel.ani
+
+[Hand]
+Path=Purple Glow CursorLinkSel.ani
+
+[Pin]
+Path=Purple Glow CursorLocationSel.ani
+
+[Person]
+Path=Purple Glow CursorPersonSel.ani
+
