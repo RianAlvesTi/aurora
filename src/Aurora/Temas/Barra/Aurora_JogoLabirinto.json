@@ -9,7 +9,7 @@
     "#2A3CFF"
   ],
   "base": "DockLike",
-  "clicarAtraves": true,
+  "clicarAtraves": false,
   "constantes": [
     "DockBackground=<SolidColorBrush Color=\"#FF000008\" />",
     "DockTopGap=2",
@@ -114,6 +114,13 @@
       "alvo": "TextBlock#LabelControl, TextBlock#SearchBoxTextBlock",
       "estilos": [
         "Foreground=#FFFFFF"
+      ]
+    },
+    {
+      "alvo": "Grid#IconPanel > Image#Icon, Taskbar.TaskListLabeledButtonPanel#IconPanel > Image#Icon, Taskbar.TaskListButtonPanel > Grid > Microsoft.UI.Xaml.Controls.AnimatedVisualPlayer#Icon, Taskbar.TaskListButtonPanel > Microsoft.UI.Xaml.Controls.AnimatedVisualPlayer#Icon, SearchUx.SearchUI.SearchButtonRootGrid#SearchBoxButtonRootPanel > Grid > Microsoft.UI.Xaml.Controls.AnimatedVisualPlayer#Icon, SearchUx.SearchUI.SearchButtonRootGrid#SearchBoxButtonRootPanel > Microsoft.UI.Xaml.Controls.AnimatedVisualPlayer#Icon",
+      "estilos": [
+        "Width=18",
+        "Height=18"
       ]
     },
     {

@@ -1,17 +1,17 @@
 {
   "nome": "Blocos (Minecraft)",
-  "descricao": "Grama de pixels em cima, pedra escura e botão verde no programa em uso.",
+  "descricao": "A hotbar do jogo: espaços colados de pedra, transparentes, e moldura branca no programa em uso.",
   "jogo": "Minecraft",
   "cores": [
-    "#313233",
-    "#5C5D5F",
-    "#3C8527",
-    "#52A535"
+    "#70101010",
+    "#B0707070",
+    "#FFF2F2F2",
+    "#FF000000"
   ],
   "base": "DockLike",
-  "clicarAtraves": true,
+  "clicarAtraves": false,
   "constantes": [
-    "DockBackground=<SolidColorBrush Color=\"#F0313233\" />",
+    "DockBackground=<SolidColorBrush Color=\"#00000000\" />",
     "DockTopGap=2",
     "DockBottomGap=2"
   ],
@@ -19,79 +19,92 @@
     {
       "alvo": "Taskbar.TaskbarFrame > Grid#RootGrid > Taskbar.TaskbarBackground > Grid",
       "estilos": [
-        "BorderBrush:=<LinearGradientBrush StartPoint=\"0,0\" EndPoint=\"40,0\" MappingMode=\"Absolute\" SpreadMethod=\"Repeat\"><GradientStop Color=\"#6CC349\" Offset=\"0\" /><GradientStop Color=\"#6CC349\" Offset=\"0.125\" /><GradientStop Color=\"#52A535\" Offset=\"0.125\" /><GradientStop Color=\"#52A535\" Offset=\"0.25\" /><GradientStop Color=\"#7BD458\" Offset=\"0.25\" /><GradientStop Color=\"#7BD458\" Offset=\"0.375\" /><GradientStop Color=\"#3C8527\" Offset=\"0.375\" /><GradientStop Color=\"#3C8527\" Offset=\"0.5\" /><GradientStop Color=\"#5DB53C\" Offset=\"0.5\" /><GradientStop Color=\"#5DB53C\" Offset=\"0.625\" /><GradientStop Color=\"#52A535\" Offset=\"0.625\" /><GradientStop Color=\"#52A535\" Offset=\"0.75\" /><GradientStop Color=\"#86DB62\" Offset=\"0.75\" /><GradientStop Color=\"#86DB62\" Offset=\"0.875\" /><GradientStop Color=\"#458F2C\" Offset=\"0.875\" /><GradientStop Color=\"#458F2C\" Offset=\"1\" /></LinearGradientBrush>",
-        "BorderThickness=0,5,0,0",
-        "CornerRadius=0"
+        "BorderBrush:=<SolidColorBrush Color=\"#FF000000\" />",
+        "BorderThickness=2",
+        "CornerRadius=0",
+        "Margin={{$TrayInFrame?$DockOffset+4:-2}},{{$TrayInFrame?$DockTopGap:0}},{{$TrayInFrame?max(TrayInFrameWidth-6-$DockOffset,0)+4:-2}},{{$TrayInFrame?$DockBottomGap:0}}"
       ]
     },
     {
       "alvo": "StackPanel#SystemTrayFrameGrid, Grid#SystemTrayFrameGrid",
       "estilos": [
-        "BorderBrush:=<LinearGradientBrush StartPoint=\"0,0\" EndPoint=\"40,0\" MappingMode=\"Absolute\" SpreadMethod=\"Repeat\"><GradientStop Color=\"#6CC349\" Offset=\"0\" /><GradientStop Color=\"#6CC349\" Offset=\"0.125\" /><GradientStop Color=\"#52A535\" Offset=\"0.125\" /><GradientStop Color=\"#52A535\" Offset=\"0.25\" /><GradientStop Color=\"#7BD458\" Offset=\"0.25\" /><GradientStop Color=\"#7BD458\" Offset=\"0.375\" /><GradientStop Color=\"#3C8527\" Offset=\"0.375\" /><GradientStop Color=\"#3C8527\" Offset=\"0.5\" /><GradientStop Color=\"#5DB53C\" Offset=\"0.5\" /><GradientStop Color=\"#5DB53C\" Offset=\"0.625\" /><GradientStop Color=\"#52A535\" Offset=\"0.625\" /><GradientStop Color=\"#52A535\" Offset=\"0.75\" /><GradientStop Color=\"#86DB62\" Offset=\"0.75\" /><GradientStop Color=\"#86DB62\" Offset=\"0.875\" /><GradientStop Color=\"#458F2C\" Offset=\"0.875\" /><GradientStop Color=\"#458F2C\" Offset=\"1\" /></LinearGradientBrush>",
-        "BorderThickness=0,5,0,0",
+        "BorderBrush:=<SolidColorBrush Color=\"#FF000000\" />",
+        "BorderThickness=2",
         "CornerRadius=0",
         "Margin=0,2,4,2",
-        "Padding=8,0,8,0"
+        "Padding=0"
       ]
     },
     {
       "alvo": "Taskbar.TaskListButtonPanel@CommonStates > Grid > Border#BackgroundElement, Taskbar.TaskListButtonPanel@CommonStates > Border#BackgroundElement, SearchUx.SearchUI.SearchButtonRootGrid#SearchBoxButtonRootPanel@CommonStates > Grid > Border#BackgroundElement, SearchUx.SearchUI.SearchButtonRootGrid#SearchBoxButtonRootPanel@CommonStates > Border#BackgroundElement",
       "estilos": [
         "CornerRadius=0",
-        "Margin=2,3,2,0",
-        "BorderThickness=2",
-        "Background:=<SolidColorBrush Color=\"#48494A\" />",
-        "BorderBrush:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#77797B\" Offset=\"0\" /><GradientStop Color=\"#77797B\" Offset=\"0.12\" /><GradientStop Color=\"#1E1E1F\" Offset=\"0.88\" /><GradientStop Color=\"#1E1E1F\" Offset=\"1\" /></LinearGradientBrush>",
-        "Background@InactivePointerOver:=<SolidColorBrush Color=\"#5C5D5F\" />",
-        "BorderBrush@InactivePointerOver:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#A3A5A8\" Offset=\"0\" /><GradientStop Color=\"#A3A5A8\" Offset=\"0.12\" /><GradientStop Color=\"#2A2A2B\" Offset=\"0.88\" /><GradientStop Color=\"#2A2A2B\" Offset=\"1\" /></LinearGradientBrush>",
-        "Background@InactivePressed:=<SolidColorBrush Color=\"#5C5D5F\" />",
-        "BorderBrush@InactivePressed:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#A3A5A8\" Offset=\"0\" /><GradientStop Color=\"#A3A5A8\" Offset=\"0.12\" /><GradientStop Color=\"#2A2A2B\" Offset=\"0.88\" /><GradientStop Color=\"#2A2A2B\" Offset=\"1\" /></LinearGradientBrush>",
-        "Background@MultiWindowPointerOver:=<SolidColorBrush Color=\"#5C5D5F\" />",
-        "BorderBrush@MultiWindowPointerOver:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#A3A5A8\" Offset=\"0\" /><GradientStop Color=\"#A3A5A8\" Offset=\"0.12\" /><GradientStop Color=\"#2A2A2B\" Offset=\"0.88\" /><GradientStop Color=\"#2A2A2B\" Offset=\"1\" /></LinearGradientBrush>",
-        "Background@MultiWindowPressed:=<SolidColorBrush Color=\"#5C5D5F\" />",
-        "BorderBrush@MultiWindowPressed:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#A3A5A8\" Offset=\"0\" /><GradientStop Color=\"#A3A5A8\" Offset=\"0.12\" /><GradientStop Color=\"#2A2A2B\" Offset=\"0.88\" /><GradientStop Color=\"#2A2A2B\" Offset=\"1\" /></LinearGradientBrush>",
-        "Background@ActiveNormal:=<SolidColorBrush Color=\"#3C8527\" />",
-        "BorderBrush@ActiveNormal:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#8FE06B\" Offset=\"0\" /><GradientStop Color=\"#8FE06B\" Offset=\"0.12\" /><GradientStop Color=\"#1D4D13\" Offset=\"0.88\" /><GradientStop Color=\"#1D4D13\" Offset=\"1\" /></LinearGradientBrush>",
-        "Background@ActivePointerOver:=<SolidColorBrush Color=\"#3C8527\" />",
-        "BorderBrush@ActivePointerOver:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#8FE06B\" Offset=\"0\" /><GradientStop Color=\"#8FE06B\" Offset=\"0.12\" /><GradientStop Color=\"#1D4D13\" Offset=\"0.88\" /><GradientStop Color=\"#1D4D13\" Offset=\"1\" /></LinearGradientBrush>",
-        "Background@ActivePressed:=<SolidColorBrush Color=\"#3C8527\" />",
-        "BorderBrush@ActivePressed:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#8FE06B\" Offset=\"0\" /><GradientStop Color=\"#8FE06B\" Offset=\"0.12\" /><GradientStop Color=\"#1D4D13\" Offset=\"0.88\" /><GradientStop Color=\"#1D4D13\" Offset=\"1\" /></LinearGradientBrush>"
+        "Margin=-2,-2,-2,-2",
+        "BorderThickness=3",
+        "Background:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#B8101010\" Offset=\"0\" /><GradientStop Color=\"#B8101010\" Offset=\"0.09\" /><GradientStop Color=\"#80181818\" Offset=\"0.09\" /><GradientStop Color=\"#80181818\" Offset=\"1\" /></LinearGradientBrush>",
+        "BorderBrush:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#FFA3A3A3\" Offset=\"0\" /><GradientStop Color=\"#FF8B8B8B\" Offset=\"0.1\" /><GradientStop Color=\"#FF6E6E6E\" Offset=\"0.9\" /><GradientStop Color=\"#FF565656\" Offset=\"1\" /></LinearGradientBrush>",
+        "Background@InactivePointerOver:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#90303030\" Offset=\"0\" /><GradientStop Color=\"#90303030\" Offset=\"0.09\" /><GradientStop Color=\"#70585858\" Offset=\"0.09\" /><GradientStop Color=\"#70585858\" Offset=\"1\" /></LinearGradientBrush>",
+        "BorderBrush@InactivePointerOver:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#FFA3A3A3\" Offset=\"0\" /><GradientStop Color=\"#FF8B8B8B\" Offset=\"0.1\" /><GradientStop Color=\"#FF6E6E6E\" Offset=\"0.9\" /><GradientStop Color=\"#FF565656\" Offset=\"1\" /></LinearGradientBrush>",
+        "Background@InactivePressed:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#90303030\" Offset=\"0\" /><GradientStop Color=\"#90303030\" Offset=\"0.09\" /><GradientStop Color=\"#70585858\" Offset=\"0.09\" /><GradientStop Color=\"#70585858\" Offset=\"1\" /></LinearGradientBrush>",
+        "BorderBrush@InactivePressed:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#FFA3A3A3\" Offset=\"0\" /><GradientStop Color=\"#FF8B8B8B\" Offset=\"0.1\" /><GradientStop Color=\"#FF6E6E6E\" Offset=\"0.9\" /><GradientStop Color=\"#FF565656\" Offset=\"1\" /></LinearGradientBrush>",
+        "Background@MultiWindowPointerOver:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#90303030\" Offset=\"0\" /><GradientStop Color=\"#90303030\" Offset=\"0.09\" /><GradientStop Color=\"#70585858\" Offset=\"0.09\" /><GradientStop Color=\"#70585858\" Offset=\"1\" /></LinearGradientBrush>",
+        "BorderBrush@MultiWindowPointerOver:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#FFA3A3A3\" Offset=\"0\" /><GradientStop Color=\"#FF8B8B8B\" Offset=\"0.1\" /><GradientStop Color=\"#FF6E6E6E\" Offset=\"0.9\" /><GradientStop Color=\"#FF565656\" Offset=\"1\" /></LinearGradientBrush>",
+        "Background@MultiWindowPressed:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#90303030\" Offset=\"0\" /><GradientStop Color=\"#90303030\" Offset=\"0.09\" /><GradientStop Color=\"#70585858\" Offset=\"0.09\" /><GradientStop Color=\"#70585858\" Offset=\"1\" /></LinearGradientBrush>",
+        "BorderBrush@MultiWindowPressed:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#FFA3A3A3\" Offset=\"0\" /><GradientStop Color=\"#FF8B8B8B\" Offset=\"0.1\" /><GradientStop Color=\"#FF6E6E6E\" Offset=\"0.9\" /><GradientStop Color=\"#FF565656\" Offset=\"1\" /></LinearGradientBrush>",
+        "Background@ActiveNormal:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#90303030\" Offset=\"0\" /><GradientStop Color=\"#90303030\" Offset=\"0.09\" /><GradientStop Color=\"#70585858\" Offset=\"0.09\" /><GradientStop Color=\"#70585858\" Offset=\"1\" /></LinearGradientBrush>",
+        "BorderBrush@ActiveNormal:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#FFFFFFFF\" Offset=\"0\" /><GradientStop Color=\"#FFE2E2E2\" Offset=\"0.5\" /><GradientStop Color=\"#FFA8A8A8\" Offset=\"1\" /></LinearGradientBrush>",
+        "BorderThickness@ActiveNormal=5",
+        "Margin@ActiveNormal=-2,-4,-2,-4",
+        "Background@ActivePointerOver:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#90303030\" Offset=\"0\" /><GradientStop Color=\"#90303030\" Offset=\"0.09\" /><GradientStop Color=\"#70585858\" Offset=\"0.09\" /><GradientStop Color=\"#70585858\" Offset=\"1\" /></LinearGradientBrush>",
+        "BorderBrush@ActivePointerOver:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#FFFFFFFF\" Offset=\"0\" /><GradientStop Color=\"#FFE2E2E2\" Offset=\"0.5\" /><GradientStop Color=\"#FFA8A8A8\" Offset=\"1\" /></LinearGradientBrush>",
+        "BorderThickness@ActivePointerOver=5",
+        "Margin@ActivePointerOver=-2,-4,-2,-4",
+        "Background@ActivePressed:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#90303030\" Offset=\"0\" /><GradientStop Color=\"#90303030\" Offset=\"0.09\" /><GradientStop Color=\"#70585858\" Offset=\"0.09\" /><GradientStop Color=\"#70585858\" Offset=\"1\" /></LinearGradientBrush>",
+        "BorderBrush@ActivePressed:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#FFFFFFFF\" Offset=\"0\" /><GradientStop Color=\"#FFE2E2E2\" Offset=\"0.5\" /><GradientStop Color=\"#FFA8A8A8\" Offset=\"1\" /></LinearGradientBrush>",
+        "BorderThickness@ActivePressed=5",
+        "Margin@ActivePressed=-2,-4,-2,-4"
       ]
     },
     {
       "alvo": "Grid#IconPanel@CommonStates > Border#BackgroundElement, Taskbar.TaskListLabeledButtonPanel@CommonStates > Border#BackgroundElement",
       "estilos": [
         "CornerRadius=0",
-        "Margin=2,3,2,0",
-        "BorderThickness=2",
-        "Background:=<SolidColorBrush Color=\"#48494A\" />",
-        "BorderBrush:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#77797B\" Offset=\"0\" /><GradientStop Color=\"#77797B\" Offset=\"0.12\" /><GradientStop Color=\"#1E1E1F\" Offset=\"0.88\" /><GradientStop Color=\"#1E1E1F\" Offset=\"1\" /></LinearGradientBrush>",
-        "Background@InactivePointerOver:=<SolidColorBrush Color=\"#5C5D5F\" />",
-        "BorderBrush@InactivePointerOver:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#A3A5A8\" Offset=\"0\" /><GradientStop Color=\"#A3A5A8\" Offset=\"0.12\" /><GradientStop Color=\"#2A2A2B\" Offset=\"0.88\" /><GradientStop Color=\"#2A2A2B\" Offset=\"1\" /></LinearGradientBrush>",
-        "Background@InactivePressed:=<SolidColorBrush Color=\"#5C5D5F\" />",
-        "BorderBrush@InactivePressed:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#A3A5A8\" Offset=\"0\" /><GradientStop Color=\"#A3A5A8\" Offset=\"0.12\" /><GradientStop Color=\"#2A2A2B\" Offset=\"0.88\" /><GradientStop Color=\"#2A2A2B\" Offset=\"1\" /></LinearGradientBrush>",
-        "Background@MultiWindowPointerOver:=<SolidColorBrush Color=\"#5C5D5F\" />",
-        "BorderBrush@MultiWindowPointerOver:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#A3A5A8\" Offset=\"0\" /><GradientStop Color=\"#A3A5A8\" Offset=\"0.12\" /><GradientStop Color=\"#2A2A2B\" Offset=\"0.88\" /><GradientStop Color=\"#2A2A2B\" Offset=\"1\" /></LinearGradientBrush>",
-        "Background@MultiWindowPressed:=<SolidColorBrush Color=\"#5C5D5F\" />",
-        "BorderBrush@MultiWindowPressed:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#A3A5A8\" Offset=\"0\" /><GradientStop Color=\"#A3A5A8\" Offset=\"0.12\" /><GradientStop Color=\"#2A2A2B\" Offset=\"0.88\" /><GradientStop Color=\"#2A2A2B\" Offset=\"1\" /></LinearGradientBrush>",
-        "Background@ActiveNormal:=<SolidColorBrush Color=\"#3C8527\" />",
-        "BorderBrush@ActiveNormal:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#8FE06B\" Offset=\"0\" /><GradientStop Color=\"#8FE06B\" Offset=\"0.12\" /><GradientStop Color=\"#1D4D13\" Offset=\"0.88\" /><GradientStop Color=\"#1D4D13\" Offset=\"1\" /></LinearGradientBrush>",
-        "Background@ActivePointerOver:=<SolidColorBrush Color=\"#3C8527\" />",
-        "BorderBrush@ActivePointerOver:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#8FE06B\" Offset=\"0\" /><GradientStop Color=\"#8FE06B\" Offset=\"0.12\" /><GradientStop Color=\"#1D4D13\" Offset=\"0.88\" /><GradientStop Color=\"#1D4D13\" Offset=\"1\" /></LinearGradientBrush>",
-        "Background@ActivePressed:=<SolidColorBrush Color=\"#3C8527\" />",
-        "BorderBrush@ActivePressed:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#8FE06B\" Offset=\"0\" /><GradientStop Color=\"#8FE06B\" Offset=\"0.12\" /><GradientStop Color=\"#1D4D13\" Offset=\"0.88\" /><GradientStop Color=\"#1D4D13\" Offset=\"1\" /></LinearGradientBrush>"
+        "Margin=-2,-2,-2,-2",
+        "BorderThickness=3",
+        "Background:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#B8101010\" Offset=\"0\" /><GradientStop Color=\"#B8101010\" Offset=\"0.09\" /><GradientStop Color=\"#80181818\" Offset=\"0.09\" /><GradientStop Color=\"#80181818\" Offset=\"1\" /></LinearGradientBrush>",
+        "BorderBrush:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#FFA3A3A3\" Offset=\"0\" /><GradientStop Color=\"#FF8B8B8B\" Offset=\"0.1\" /><GradientStop Color=\"#FF6E6E6E\" Offset=\"0.9\" /><GradientStop Color=\"#FF565656\" Offset=\"1\" /></LinearGradientBrush>",
+        "Background@InactivePointerOver:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#90303030\" Offset=\"0\" /><GradientStop Color=\"#90303030\" Offset=\"0.09\" /><GradientStop Color=\"#70585858\" Offset=\"0.09\" /><GradientStop Color=\"#70585858\" Offset=\"1\" /></LinearGradientBrush>",
+        "BorderBrush@InactivePointerOver:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#FFA3A3A3\" Offset=\"0\" /><GradientStop Color=\"#FF8B8B8B\" Offset=\"0.1\" /><GradientStop Color=\"#FF6E6E6E\" Offset=\"0.9\" /><GradientStop Color=\"#FF565656\" Offset=\"1\" /></LinearGradientBrush>",
+        "Background@InactivePressed:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#90303030\" Offset=\"0\" /><GradientStop Color=\"#90303030\" Offset=\"0.09\" /><GradientStop Color=\"#70585858\" Offset=\"0.09\" /><GradientStop Color=\"#70585858\" Offset=\"1\" /></LinearGradientBrush>",
+        "BorderBrush@InactivePressed:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#FFA3A3A3\" Offset=\"0\" /><GradientStop Color=\"#FF8B8B8B\" Offset=\"0.1\" /><GradientStop Color=\"#FF6E6E6E\" Offset=\"0.9\" /><GradientStop Color=\"#FF565656\" Offset=\"1\" /></LinearGradientBrush>",
+        "Background@MultiWindowPointerOver:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#90303030\" Offset=\"0\" /><GradientStop Color=\"#90303030\" Offset=\"0.09\" /><GradientStop Color=\"#70585858\" Offset=\"0.09\" /><GradientStop Color=\"#70585858\" Offset=\"1\" /></LinearGradientBrush>",
+        "BorderBrush@MultiWindowPointerOver:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#FFA3A3A3\" Offset=\"0\" /><GradientStop Color=\"#FF8B8B8B\" Offset=\"0.1\" /><GradientStop Color=\"#FF6E6E6E\" Offset=\"0.9\" /><GradientStop Color=\"#FF565656\" Offset=\"1\" /></LinearGradientBrush>",
+        "Background@MultiWindowPressed:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#90303030\" Offset=\"0\" /><GradientStop Color=\"#90303030\" Offset=\"0.09\" /><GradientStop Color=\"#70585858\" Offset=\"0.09\" /><GradientStop Color=\"#70585858\" Offset=\"1\" /></LinearGradientBrush>",
+        "BorderBrush@MultiWindowPressed:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#FFA3A3A3\" Offset=\"0\" /><GradientStop Color=\"#FF8B8B8B\" Offset=\"0.1\" /><GradientStop Color=\"#FF6E6E6E\" Offset=\"0.9\" /><GradientStop Color=\"#FF565656\" Offset=\"1\" /></LinearGradientBrush>",
+        "Background@ActiveNormal:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#90303030\" Offset=\"0\" /><GradientStop Color=\"#90303030\" Offset=\"0.09\" /><GradientStop Color=\"#70585858\" Offset=\"0.09\" /><GradientStop Color=\"#70585858\" Offset=\"1\" /></LinearGradientBrush>",
+        "BorderBrush@ActiveNormal:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#FFFFFFFF\" Offset=\"0\" /><GradientStop Color=\"#FFE2E2E2\" Offset=\"0.5\" /><GradientStop Color=\"#FFA8A8A8\" Offset=\"1\" /></LinearGradientBrush>",
+        "BorderThickness@ActiveNormal=5",
+        "Margin@ActiveNormal=-2,-4,-2,-4",
+        "Background@ActivePointerOver:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#90303030\" Offset=\"0\" /><GradientStop Color=\"#90303030\" Offset=\"0.09\" /><GradientStop Color=\"#70585858\" Offset=\"0.09\" /><GradientStop Color=\"#70585858\" Offset=\"1\" /></LinearGradientBrush>",
+        "BorderBrush@ActivePointerOver:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#FFFFFFFF\" Offset=\"0\" /><GradientStop Color=\"#FFE2E2E2\" Offset=\"0.5\" /><GradientStop Color=\"#FFA8A8A8\" Offset=\"1\" /></LinearGradientBrush>",
+        "BorderThickness@ActivePointerOver=5",
+        "Margin@ActivePointerOver=-2,-4,-2,-4",
+        "Background@ActivePressed:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#90303030\" Offset=\"0\" /><GradientStop Color=\"#90303030\" Offset=\"0.09\" /><GradientStop Color=\"#70585858\" Offset=\"0.09\" /><GradientStop Color=\"#70585858\" Offset=\"1\" /></LinearGradientBrush>",
+        "BorderBrush@ActivePressed:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#FFFFFFFF\" Offset=\"0\" /><GradientStop Color=\"#FFE2E2E2\" Offset=\"0.5\" /><GradientStop Color=\"#FFA8A8A8\" Offset=\"1\" /></LinearGradientBrush>",
+        "BorderThickness@ActivePressed=5",
+        "Margin@ActivePressed=-2,-4,-2,-4"
       ]
     },
     {
       "alvo": "Grid#IconPanel@RunningIndicatorStates > Rectangle#RunningIndicator, Taskbar.TaskListLabeledButtonPanel@RunningIndicatorStates > Rectangle#RunningIndicator",
       "estilos": [
-        "Fill=#B1B2B5",
-        "Width=8",
-        "Height=3",
+        "Fill=#FF3CE03C",
+        "Width=14",
+        "Height=2",
         "RadiusX=0",
         "RadiusY=0",
-        "Fill@ActiveRunningIndicator=#FFFFFF",
-        "Width@ActiveRunningIndicator=16"
+        "Fill@ActiveRunningIndicator=#FF3CE03C",
+        "Width@ActiveRunningIndicator=20"
       ]
     },
     {
@@ -111,6 +124,23 @@
       "alvo": "TextBlock#LabelControl, TextBlock#SearchBoxTextBlock",
       "estilos": [
         "Foreground=#FFFFFF"
+      ]
+    },
+    {
+      "alvo": "Grid#IconPanel > Image#Icon, Taskbar.TaskListLabeledButtonPanel#IconPanel > Image#Icon, Taskbar.TaskListButtonPanel > Grid > Microsoft.UI.Xaml.Controls.AnimatedVisualPlayer#Icon, Taskbar.TaskListButtonPanel > Microsoft.UI.Xaml.Controls.AnimatedVisualPlayer#Icon, SearchUx.SearchUI.SearchButtonRootGrid#SearchBoxButtonRootPanel > Grid > Microsoft.UI.Xaml.Controls.AnimatedVisualPlayer#Icon, SearchUx.SearchUI.SearchButtonRootGrid#SearchBoxButtonRootPanel > Microsoft.UI.Xaml.Controls.AnimatedVisualPlayer#Icon",
+      "estilos": [
+        "Width=20",
+        "Height=20"
+      ]
+    },
+    {
+      "alvo": "Border#BackgroundBorder",
+      "estilos": [
+        "Background:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#B8101010\" Offset=\"0\" /><GradientStop Color=\"#B8101010\" Offset=\"0.09\" /><GradientStop Color=\"#80181818\" Offset=\"0.09\" /><GradientStop Color=\"#80181818\" Offset=\"1\" /></LinearGradientBrush>",
+        "BorderBrush:=<LinearGradientBrush StartPoint=\"0.5,0\" EndPoint=\"0.5,1\"><GradientStop Color=\"#FFA3A3A3\" Offset=\"0\" /><GradientStop Color=\"#FF8B8B8B\" Offset=\"0.1\" /><GradientStop Color=\"#FF6E6E6E\" Offset=\"0.9\" /><GradientStop Color=\"#FF565656\" Offset=\"1\" /></LinearGradientBrush>",
+        "BorderThickness=3",
+        "CornerRadius=0",
+        "Margin=0"
       ]
     }
   ]

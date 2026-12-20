@@ -18,12 +18,19 @@ def pixels(cores, lado):
     for i, c in enumerate(cores): pts += [(i / n, c), ((i + 1) / n, c)]
     return degrade(pts, "0,0", f"{n * lado},0", ' MappingMode="Absolute" SpreadMethod="Repeat"')
 
+# Pedra da hotbar: luz em cima, sombra embaixo, sem brilho no meio. O espaço é escuro e transparente, com sombra no alto.
+PEDRA = degrade([(0, "#FFA3A3A3"), (.1, "#FF8B8B8B"), (.9, "#FF6E6E6E"), (1, "#FF565656")])
+SLOT = degrade([(0, "#B8101010"), (.09, "#B8101010"), (.09, "#80181818"), (1, "#80181818")])
+SLOT_CLARO = degrade([(0, "#90303030"), (.09, "#90303030"), (.09, "#70585858"), (1, "#70585858")])
+
 # fundo/borda = a barra; b, bb = botão e borda dele; s = mouse em cima; a = programa em uso; pt = pontinho de programa aberto
 JOGOS = {
- "Blocos": dict(nome="Blocos", jogo="Minecraft", desc="Grama de pixels em cima, pedra escura e botão verde no programa em uso.",
-    fundo=liso("#F0313233"), borda=pixels(["#6CC349", "#52A535", "#7BD458", "#3C8527", "#5DB53C", "#52A535", "#86DB62", "#458F2C"], 5), grossura="0,5,0,0", raio="0", slot_margem="2,3,2,0",
-    b=liso("#48494A"), bb=chanfro("#77797B", "#1E1E1F"), s=liso("#5C5D5F"), sb=chanfro("#A3A5A8", "#2A2A2B"), a=liso("#3C8527"), ab=chanfro("#8FE06B", "#1D4D13"),
-    bg=2, braio="0", pt="#B1B2B5", pta="#FFFFFF", ptw=8, pth=3, ptr=0, texto="#FFFFFF", fonte="Bahnschrift", mini=["#313233", "#5C5D5F", "#3C8527", "#52A535"]),
+ # Como a hotbar do jogo hoje: contorno preto, moldura cinza de pedra, espaços colados e transparentes, moldura branca no escolhido.
+ "Blocos": dict(nome="Blocos", jogo="Minecraft", desc="A hotbar do jogo: espaços colados de pedra, transparentes, e moldura branca no programa em uso.",
+    fundo=liso("#00000000"), borda=liso("#FF000000"), grossura="2", raio="0", slot_margem="-2,-2,-2,-2", barra_margem=-2,
+    b=SLOT, bb=PEDRA, s=SLOT_CLARO, sb=PEDRA, a=SLOT_CLARO, ab=degrade([(0, "#FFFFFFFF"), (.5, "#FFE2E2E2"), (1, "#FFA8A8A8")]),
+    bg=3, braio="0", a_margem="-2,-4,-2,-4", a_bg=5, pt="#FF3CE03C", pta="#FF3CE03C", ptw=14, ptwl=20, pth=2, ptr=0, icone=20, caixinhas=True,
+    texto="#FFFFFF", fonte="Bahnschrift", mini=["#70101010", "#B0707070", "#FFF2F2F2", "#FF000000"]),
  "Aventura": dict(nome="Aventura", jogo="Terraria", desc="Espaços azuis de inventário, um por programa, e dourado no que está em uso.",
     fundo=liso("#8C1B2350"), borda=liso("#FF0E1436"), grossura="2", raio="10", slot_margem="2,1,2,1",
     b=degrade([(0, "#E65A6CC4"), (1, "#E63A4794")]), bb=liso("#FF141B47"), s=degrade([(0, "#F27D90E8"), (1, "#F25263BD")]), sb=liso("#FFB9C6FF"), a=degrade([(0, "#FFFFE680"), (1, "#FFDDA22B")]), ab=liso("#FF6E4508"),
@@ -56,6 +63,9 @@ BOTOES = ", ".join(f"{p}@CommonStates > {m}Border#BackgroundElement" for p in ("
 APPS = "Grid#IconPanel@CommonStates > Border#BackgroundElement, Taskbar.TaskListLabeledButtonPanel@CommonStates > Border#BackgroundElement"
 PONTO = "Grid#IconPanel@RunningIndicatorStates > Rectangle#RunningIndicator, Taskbar.TaskListLabeledButtonPanel@RunningIndicatorStates > Rectangle#RunningIndicator"
 
+ICONES = ", ".join(["Grid#IconPanel > Image#Icon", "Taskbar.TaskListLabeledButtonPanel#IconPanel > Image#Icon"]
+    + [f"{p} > {m}Microsoft.UI.Xaml.Controls.AnimatedVisualPlayer#Icon" for p in ("Taskbar.TaskListButtonPanel", "SearchUx.SearchUI.SearchButtonRootGrid#SearchBoxButtonRootPanel") for m in ("Grid > ", "")])
+
 def tema(j):
     def botao(estados_ativos):
         r = [f"CornerRadius={j['braio']}", f"Margin={j['slot_margem']}", f"BorderThickness={j['bg']}", f"Background:={j['b']}", f"BorderBrush:={j['bb']}"]
@@ -63,6 +73,7 @@ def tema(j):
             r += [f"Background@{e}:={j['s']}", f"BorderBrush@{e}:={j['sb']}"]
         for e in estados_ativos:
             r += [f"Background@{e}:={j['a']}", f"BorderBrush@{e}:={j['ab']}"]
+            if "a_bg" in j: r += [f"BorderThickness@{e}={j['a_bg']}", f"Margin@{e}={j['a_margem']}"]
         return r
     ativos = ("ActiveNormal", "ActivePointerOver", "ActivePressed")
     est = [
@@ -72,15 +83,25 @@ def tema(j):
         dict(alvo=BOTOES, estilos=botao(ativos)),
         dict(alvo=APPS, estilos=botao(ativos)),
         dict(alvo=PONTO, estilos=[f"Fill={j['pt']}", f"Width={j['ptw']}", f"Height={j['pth']}", f"RadiusX={j['ptr']}", f"RadiusY={j['ptr']}",
-            f"Fill@ActiveRunningIndicator={j['pta']}", f"Width@ActiveRunningIndicator={j.get('ptwa', j['ptw'] * 2)}"]
+            f"Fill@ActiveRunningIndicator={j['pta']}", f"Width@ActiveRunningIndicator={j.get('ptwa', j.get('ptwl', j['ptw'] * 2))}"]
             + ([f"Height@ActiveRunningIndicator={j['ptwa']}", f"RadiusX@ActiveRunningIndicator={j['ptwa'] / 2}", f"RadiusY@ActiveRunningIndicator={j['ptwa'] / 2}"] if "ptwa" in j else [])),
         dict(alvo="TextBlock#TimeInnerTextBlock, TextBlock#DateInnerTextBlock", estilos=[f"Foreground={j['texto']}", f"FontFamily={j['fonte']}"]),
         dict(alvo="SystemTray.TextIconContent > Grid > SystemTray.AdaptiveTextBlock#Base > TextBlock, SystemTray.LanguageTextIconContent > Grid > SystemTray.AdaptiveTextBlock > TextBlock, SystemTray.BatteryIconContent > Grid#ContainerGrid > StackPanel > Grid > TextBlock, SystemTray.BatteryIconContent > Grid#ContainerGrid > StackPanel > TextBlock", estilos=[f"Foreground={j['texto']}"]),
         dict(alvo="TextBlock#LabelControl, TextBlock#SearchBoxTextBlock", estilos=["Foreground=" + ("#4A1A08" if j["nome"] == "Fazenda" else "#FFFFFF")]),
     ]
+    i = j.get("icone", 18)  # o normal do Windows é 24: menor, o ícone fica dentro do quadrado
+    est.append(dict(alvo=ICONES, estilos=[f"Width={i}", f"Height={i}"]))
+    if "barra_margem" in j:     # igual ao DockLike (que usa -6), para a moldura encostar no primeiro e no último espaço
+        m = j["barra_margem"]
+        est[0]["estilos"].append(f"Margin={{{{$TrayInFrame?$DockOffset+{6 + m}:{m}}}}},{{{{$TrayInFrame?$DockTopGap:0}}}},{{{{$TrayInFrame?max(TrayInFrameWidth-6-$DockOffset,0)+{6 + m}:{m}}}}},{{{{$TrayInFrame?$DockBottomGap:0}}}}")
+    if "caixinhas" in j:        # relógio, rede e setinha também viram espaços de pedra
+        est[1]["estilos"][-1] = "Padding=0"
+        est.append(dict(alvo="Border#BackgroundBorder", estilos=[f"Background:={j['b']}", f"BorderBrush:={j['bb']}", f"BorderThickness={j['bg']}", "CornerRadius=0", "Margin=0"]))
     if "linha" in j:
         est.append(dict(alvo=BARRA + " > Rectangle#BackgroundFill", estilos=["Visibility=Visible", "Fill=Transparent", f"Stroke={j['linha']}", "StrokeThickness=1.5", "Margin=3", "RadiusX=7", "RadiusY=7"]))
-    return dict(nome=f'{j["nome"]} ({j["jogo"]})', descricao=j["desc"], jogo=j["jogo"], cores=j["mini"], base="DockLike", clicarAtraves=True,
+    return dict(nome=f'{j["nome"]} ({j["jogo"]})', descricao=j["desc"], jogo=j["jogo"], cores=j["mini"], base="DockLike",
+                # Desligado: às vezes a extensão mede a área antes da hora e corta as pontas da barra.
+                clicarAtraves=False,
                 constantes=[f"DockBackground={j['fundo']}", "DockTopGap=2", "DockBottomGap=2"], estilos=est)
 
 def modelo():
@@ -90,6 +111,9 @@ def modelo():
     def caixa(fundo, borda, g, r, dentro, extra=""):
         r4 = r if "," in str(r) else str(r)
         return f'<Border BorderThickness="{g}" CornerRadius="{r4}" SnapsToDevicePixels="True" {extra}><Border.Background>{wpf(fundo)}</Border.Background><Border.BorderBrush>{wpf(borda)}</Border.BorderBrush>{dentro}</Border>'
+    def margem(m):  # o botão de verdade já tem uns 2 pontos de folga de cada lado
+        e, c, d, b = map(float, m.split(","))
+        return f'Margin="{e + 2},{c},{d + 2},{b}"'
     icones = ["#0A84FF", "#F2F2F7", "#FFD60A", "#34C759", "#FF375F", "#BF5AF2", "#64D2FF"]
     linhas = ""
     for j in JOGOS.values():
@@ -98,14 +122,15 @@ def modelo():
             est = "a" if i == 3 else "s" if i == 5 else "b"
             pt = ""
             if i in (2, 3, 4):
-                ativo = i == 3; w = j.get("ptwa", j["ptw"] * 2) if ativo else j["ptw"]; h = j.get("ptwa", j["pth"]) if ativo else j["pth"]
+                ativo = i == 3; w = j.get("ptwa", j.get("ptwl", j["ptw"] * 2)) if ativo else j["ptw"]; h = j.get("ptwa", j["pth"]) if ativo else j["pth"]
                 pt = f'<Rectangle Width="{w}" Height="{h}" RadiusX="{h/2 if j["ptr"] else 0}" RadiusY="{h/2 if j["ptr"] else 0}" Fill="{j["pta"] if ativo else j["pt"]}" VerticalAlignment="Bottom" Margin="0,0,0,{float(j["slot_margem"].split(",")[3]) + 1}" />'
-            slots += (f'<Grid Width="44" Height="36">{caixa(j[est], j[est + "b"], j["bg"], j["braio"], "", "Margin=" + chr(34) + j["slot_margem"] + chr(34))}'
-                      f'<Rectangle Width="22" Height="22" RadiusX="5" RadiusY="5" Fill="{c}" />{pt}</Grid>')
+            slots += (f'<Grid Width="44" Height="36">{caixa(j[est], j[est + "b"], j.get("a_bg", j["bg"]) if est == "a" else j["bg"], j["braio"], "", margem(j.get("a_margem", j["slot_margem"]) if est == "a" else j["slot_margem"]))}'
+                      f'<Rectangle Width="{j.get("icone", 18)}" Height="{j.get("icone", 18)}" RadiusX="4" RadiusY="4" Fill="{c}" />{pt}</Grid>')
         fundo2 = f'<Rectangle Margin="3" RadiusX="7" RadiusY="7" Stroke="{j["linha"]}" StrokeThickness="1.5" />' if "linha" in j else ""
         hora = f'<TextBlock Foreground="{j["texto"]}" FontFamily="{j["fonte"]}" FontSize="12" TextAlignment="Right" VerticalAlignment="Center" Margin="14,0">12:00<LineBreak/>20/12/2026</TextBlock>'
+        if "caixinhas" in j: hora = caixa(j["b"], j["bb"], j["bg"], 0, hora)
         linhas += (f'<TextBlock Foreground="White" FontSize="14" FontFamily="Segoe UI Semibold" Margin="0,10,0,4">{escape(j["nome"])}  ·  inspirada em {escape(j["jogo"])}</TextBlock>'
-                   f'<StackPanel Orientation="Horizontal"><Grid Height="44">{caixa(j["fundo"], j["borda"], j["grossura"], j["raio"], "")}{fundo2}<StackPanel Orientation="Horizontal" Margin="6,0">{slots}</StackPanel></Grid>'
+                   f'<StackPanel Orientation="Horizontal"><Grid Height="44">{caixa(j["fundo"], j["borda"], j["grossura"], j["raio"], "")}{fundo2}<StackPanel Orientation="Horizontal" Margin="{-j.get("barra_margem", -6)},0">{slots}</StackPanel></Grid>'
                    f'<Grid Height="44" Margin="90,0,0,0">{caixa(j["fundo"], j["borda"], j["grossura"], j["raio"], hora)}</Grid></StackPanel>')
     return ('<StackPanel xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Width="640"><StackPanel.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1">'
             '<GradientStop Color="#1D3B53" Offset="0"/><GradientStop Color="#5B4A7A" Offset="0.6"/><GradientStop Color="#A0617C" Offset="1"/></LinearGradientBrush></StackPanel.Background>'
