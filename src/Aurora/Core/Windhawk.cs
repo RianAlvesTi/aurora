@@ -111,6 +111,8 @@ public static class Windhawk
     {
         try
         {
+            // Sem o serviço do Windhawk ligado nada muda na tela, então aproveita a mesma permissão para ligar.
+            if (!WindhawkServico.Rodando) WindhawkServico.LigarElevado();
             foreach (var arg in args)
             {
                 var parts = arg.Split('=', 2);

@@ -21,7 +21,10 @@ public static class WindhawkInstaller
     const string ModsKey = @"SOFTWARE\Windhawk\Engine\Mods\";
 
     /// <summary>Falta alguma coisa (o Windhawk ou uma das extensões)?</summary>
-    public static bool Missing => !Windhawk.IsInstalled || Windhawk.Mods.Any(m => !Windhawk.ModInstalled(m)) || !SupportReady;
+    public static bool Missing => !Windhawk.IsInstalled || Windhawk.Mods.Any(m => !Windhawk.ModInstalled(m)) || !SupportReady || !WindhawkServico.Rodando;
+
+    /// <summary>Tudo instalado, só o Windhawk está desligado.</summary>
+    public static bool SoDesligado => Windhawk.IsInstalled && Windhawk.Mods.All(Windhawk.ModInstalled) && SupportReady && !WindhawkServico.Rodando;
 
     // As extensões precisam destes arquivos de apoio ao lado delas. O próprio Windhawk os copia da pasta
     // dele quando instala uma extensão pela primeira vez; sem eles a extensão não carrega e nada muda.
@@ -64,6 +67,7 @@ public static class WindhawkInstaller
         11 => "A instalação do Windhawk não terminou. Tente de novo ou instale pelo site windhawk.net.",
         12 => "Este Windhawk está no modo portátil; instale as extensões pelo próprio Windhawk.",
         13 => "Este computador não é de 64 bits comum (x64); instale as extensões pelo próprio Windhawk.",
+        14 => "O Windhawk está instalado, mas não quis ligar. Reinicie o PC e tente de novo.",
         20 => "Não deu para baixar as extensões. Confira a internet e tente de novo.",
         _ => "Algo deu errado na instalação (código " + code + ").",
     };
@@ -114,6 +118,7 @@ public static class WindhawkInstaller
                 // Task.Run: sem isso o download espera pela tela do próprio Aurora, que está parada esperando ele (travava).
                 if (!Windhawk.ModInstalled(mod)) Task.Run(() => InstallMod(http, mod)).GetAwaiter().GetResult();
 
+            if (!WindhawkServico.LigarElevado()) return 14;
             StartTray();
             return 0;
         }

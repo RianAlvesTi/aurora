@@ -427,6 +427,18 @@ public partial class MainWindow : Window
     void CarregarWindhawk()
     {
         CartaoInstalar.Visibility = WindhawkInstaller.Missing ? Visibility.Visible : Visibility.Collapsed;
+        if (WindhawkInstaller.SoDesligado)
+        {
+            TxtInstalarTitulo.Text = "O Windhawk está desligado";
+            TxtInstalarExplica.Text = "Tudo já está instalado, mas o Windhawk (o programa que redesenha a barra e o Iniciar) não está ligado, então a barra e o Iniciar ficam no visual normal. Clique para ligar de novo; ele também volta a ligar sozinho com o Windows. O Windows vai pedir permissão.";
+            BtnInstalar.Content = "Ligar o Windhawk";
+        }
+        else
+        {
+            TxtInstalarTitulo.Text = "Falta uma peça para mudar a barra e o Iniciar";
+            TxtInstalarExplica.Text = "Para redesenhar a barra e o Iniciar, o Aurora usa o Windhawk: um programa gratuito e de código aberto, usado por milhões de pessoas, que entra no Explorador do Windows para trocar o desenho. O Aurora instala ele e as 2 extensões (Taskbar Styler e Start Menu Styler) direto das fontes oficiais. O Windows vai pedir permissão uma vez.";
+            BtnInstalar.Content = "Instalar com 1 clique";
+        }
         CarregarCombo(CmbBarra, TxtBarra, Windhawk.TaskbarMod, SugeridosBarra, "Windows 11 Taskbar Styler");
         CarregarCombo(CmbIniciar, TxtIniciar, Windhawk.StartMod, SugeridosIniciar, "Windows 11 Start Menu Styler",
             ChkTodosIniciar.IsChecked != true);
@@ -453,7 +465,7 @@ public partial class MainWindow : Window
         if (code == 0 && !WindhawkInstaller.Missing)
         {
             TxtInstalar.Text = "";
-            Status("Pronto! Windhawk e extensões instalados. Escolha um visual abaixo (os com ✦ são do Aurora).");
+            Status("Pronto! O Windhawk está ligado. Escolha um visual abaixo (os com ✦ são do Aurora) e clique em Aplicar.");
         }
         else
         {
@@ -1032,9 +1044,11 @@ public partial class MainWindow : Window
                 if (CmbBarra.SelectedItem is ThemeItem pb) _aplicadoBarra = pb.Key;
                 if (CmbIniciar.SelectedItem is ThemeItem pi) _aplicadoIniciar = pi.Key;
             }
-            if (CmbBarra.IsEnabled && CmbBarra.SelectedItem is ThemeItem tb && tb.Key != (Windhawk.CurrentTheme(Windhawk.TaskbarMod) ?? ""))
+            // Windhawk desligado: manda os visuais mesmo sem mudança, para a mesma permissão ligar ele de novo.
+            var desligado = Windhawk.IsInstalled && !WindhawkServico.Rodando;
+            if (CmbBarra.IsEnabled && CmbBarra.SelectedItem is ThemeItem tb && (desligado || tb.Key != (Windhawk.CurrentTheme(Windhawk.TaskbarMod) ?? "")))
                 temas[Windhawk.TaskbarMod] = tb.Key;
-            if (CmbIniciar.IsEnabled && CmbIniciar.SelectedItem is ThemeItem ti && ti.Key != (Windhawk.CurrentTheme(Windhawk.StartMod) ?? ""))
+            if (CmbIniciar.IsEnabled && CmbIniciar.SelectedItem is ThemeItem ti && (desligado || ti.Key != (Windhawk.CurrentTheme(Windhawk.StartMod) ?? "")))
                 temas[Windhawk.StartMod] = ti.Key;
             if (!_previa.Running && temas.Count > 0 && !Windhawk.RequestThemes(temas))
                 problemas.Add("visual da barra/Iniciar (a permissão foi negada)");
