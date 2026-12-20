@@ -71,8 +71,8 @@ public static class Conferencia
         if (p.MenuCompleto is { } menu) Igual("menu do botão direito", menu, Limpeza.MenuCompleto);
         if (p.IconesEscondidos is { } icones) Igual("ícones da Área de Trabalho", icones, Limpeza.IconesEscondidos);
 
-        if ((Ajudante.AltTabOn || Ajudante.PapelOn || Ajudante.TemaOn || Ajudante.BuscaOn) && Ajudante.Available && !Ajudante.Running)
-            f.Add(new("ajudante da Aurora", "está fechado, e é ele que cuida do Alt+Tab, da busca e da aurora animada"));
+        if ((Ajudante.AltTabOn || Ajudante.TemaOn || Ajudante.BuscaOn) && Ajudante.Available && !Ajudante.Running)
+            f.Add(new("ajudante da Aurora", "está fechado, e é ele que cuida do Alt+Tab, da busca e do tema por horário"));
 
         Ultima = f.Count == 0 ? "tudo certo" : string.Join("; ", f);
         return f;

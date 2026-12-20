@@ -29,7 +29,6 @@ public sealed record Preset(string Name, string Description, bool Dark, Color Ac
     public bool Sombras { get; init; } = true;
     /// <summary>Papel de parede guardado junto com o visual (só em "Meus visuais").</summary>
     public string? Imagem { get; init; }
-    public bool? PapelAnimado { get; init; }
 
     public Brush Preview
     {

@@ -5,8 +5,6 @@ Win.SetProcessDpiAwarenessContext(-4); // nitidez certa em telas com zoom (por m
 
 // Demonstração (usada pelo painel no botão "Ver agora" e nos testes): abre sozinho, passa por algumas
 // janelas e fecha sem trocar de janela.
-if (args.Length >= 1 && args[0] == "--papel-teste")
-    return new Troca { PapelTeste = args.Length >= 2 && int.TryParse(args[1], out var s) ? s : 10 }.Run();
 // Abre a busca rápida com um texto já digitado e fecha depois de uns segundos (painel e testes).
 if (args.Length >= 1 && args[0] == "--busca-demo")
 {

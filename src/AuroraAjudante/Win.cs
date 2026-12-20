@@ -96,7 +96,6 @@ static unsafe class Win
     [DllImport(U)] public static extern int InvalidateRect(nint h, nint rect, int erase);
     [DllImport(U)] public static extern int ValidateRect(nint h, nint rect);
     [DllImport(U)] public static extern nint SetTimer(nint h, nint id, uint ms, nint proc);
-    [DllImport(U, CharSet = CharSet.Unicode)] public static extern uint RegisterWindowMessageW(string name);
     [DllImport(U)] public static extern int KillTimer(nint h, nint id);
     [DllImport(U)] public static extern nint SetWindowsHookExW(int id, HookProc proc, nint mod, uint thread);
     [DllImport(U)] public static extern nint CallNextHookEx(nint hook, int code, nint w, nint l);
@@ -126,7 +125,6 @@ static unsafe class Win
     /// <summary>Fundo fosco/desfocado/transparente atrás da janela (o mesmo que a barra e o Iniciar usam).</summary>
     [DllImport(U)] public static extern int SetWindowCompositionAttribute(nint h, ref WINCOMPATTRDATA d);
     [DllImport(U)] public static extern nint MonitorFromPoint(POINT p, uint flags);
-    [DllImport(U)] public static extern nint MonitorFromWindow(nint h, uint flags);
     [DllImport(U)] public static extern int GetMonitorInfoW(nint mon, ref MONITORINFO mi);
     [DllImport(U)] public static extern nint SendMessageTimeoutW(nint h, uint m, nint w, nint l, uint flags, uint ms, out nint result);
     [DllImport(U)] public static extern nint LoadIconW(nint inst, nint name);
@@ -136,7 +134,6 @@ static unsafe class Win
     [DllImport(U)] public static extern int ReleaseDC(nint h, nint dc);
     [DllImport(U)] public static extern int FillRect(nint dc, ref RECT r, nint brush);
     [DllImport(U, CharSet = CharSet.Unicode)] public static extern int DrawTextW(nint dc, string text, int len, ref RECT r, uint fmt);
-    [DllImport(U, SetLastError = true)] public static extern int SetLayeredWindowAttributes(nint h, uint key, byte alpha, uint flags);
     [DllImport(U)] public static extern nint SetProcessDpiAwarenessContext(nint ctx);
     [DllImport(U, CharSet = CharSet.Unicode)] public static extern nint FindWindowW(string cls, string? name);
     [DllImport(U)] public static extern uint GetWindowThreadProcessId(nint h, out uint pid);
@@ -167,16 +164,8 @@ static unsafe class Win
     [DllImport(D)] public static extern int DwmSetWindowAttribute(nint h, int attr, ref int value, int size);
 
     [DllImport(U)] public static extern int DestroyIcon(nint icon);
-    [DllImport(U, SetLastError = true)] public static extern nint SetParent(nint child, nint parent);
-    [DllImport(U)] public static extern nint SetWindowLongPtrW(nint h, int idx, nint value);
-    [DllImport(U)] public static extern int EnumChildWindows(nint parent, EnumProc proc, nint l);
-    [DllImport(U)] public static extern nint GetParent(nint h);
-    [DllImport(U)] public static extern int GetSystemMetrics(int idx);
-    [DllImport(U)] public static extern int IsZoomed(nint h);
     [DllImport(U)] public static extern int GetWindowRect(nint h, out RECT r);
     [DllImport(U, CharSet = CharSet.Unicode)] public static extern int SystemParametersInfoW(uint action, uint param, char* pv, uint flags);
-    [DllImport("shell32.dll")] public static extern int SHQueryUserNotificationState(out int state);
-    [DllImport(G)] public static extern int SetStretchBltMode(nint dc, int mode);
     [DllImport(G)] public static extern int SetBrushOrgEx(nint dc, int x, int y, nint old);
     [DllImport(G)] public static extern int StretchDIBits(nint dc, int xd, int yd, int wd, int hd, int xs, int ys, int ws, int hs,
         void* bits, ref BITMAPINFOHEADER bmi, uint usage, uint rop);

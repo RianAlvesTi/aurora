@@ -85,6 +85,7 @@ public partial class MainWindow : Window
         {
             // Primeira coisa: guardar como o Windows está (cada configuração só na primeira vez).
             _snapshot = Snapshot.EnsureCaptured();
+            Ajudante.LimparPapelAnimado();
             CarregarTudo();
             IlustrarOpcoes(); // antes do menu: "Procurar uma opção" usa os nomes
             MontarMenu();
@@ -104,7 +105,6 @@ public partial class MainWindow : Window
         CarregarMeusVisuais();
         CarregarIcones();
         CarregarAltTab();
-        CarregarPapelAnimado();
         CarregarTemaAuto();
         CarregarBusca();
     }
@@ -215,47 +215,6 @@ public partial class MainWindow : Window
     {
         TemaAuto.PapelDia = ""; TemaAuto.PapelNoite = "";
         CarregarTemaAuto();
-    }
-
-    // ------------------------------------------------------------------ Papel de parede animado
-
-    bool _carregandoPapel;
-
-    void CarregarPapelAnimado()
-    {
-        _carregandoPapel = true;
-        ChkPapelAnimado.IsChecked = PapelAnimado.Enabled;
-        ChkPapelAnimado.IsEnabled = Ajudante.Available;
-        var vel = PapelAnimado.Speed;
-        RbVelCalma.IsChecked = vel == "Calma";
-        RbVelNormal.IsChecked = vel == "Normal";
-        RbVelViva.IsChecked = vel == "Viva";
-        TxtPapelAnimado.Text = !Ajudante.Available ? "O ajudante (AuroraAjudante.exe) não está na pasta da Aurora."
-            : PapelAnimado.Enabled ? "Ligado. Também liga sozinho quando o Windows abre." : "Desligado: fica a imagem normal.";
-        _carregandoPapel = false;
-    }
-
-    void PapelAnimado_Ligar(object sender, RoutedEventArgs e)
-    {
-        if (_carregandoPapel) return;
-        var problema = PapelAnimado.Set(true);
-        Status(problema == null ? "Aurora animada ligada. Minimize as janelas para ver o papel de parede." : "Não deu para ligar: " + problema);
-        CarregarPapelAnimado();
-    }
-
-    void PapelAnimado_Desligar(object sender, RoutedEventArgs e)
-    {
-        if (_carregandoPapel) return;
-        var problema = PapelAnimado.Set(false);
-        Status(problema == null ? "Aurora animada desligada: voltou a imagem normal." : "Não deu para desligar: " + problema);
-        CarregarPapelAnimado();
-    }
-
-    void VelPapel_Checked(object sender, RoutedEventArgs e)
-    {
-        if (_carregandoPapel || sender is not RadioButton { Tag: string vel }) return;
-        PapelAnimado.Speed = vel;
-        Status($"Velocidade da aurora: {vel}.");
     }
 
     // ------------------------------------------------------------------ Alt+Tab
@@ -1156,8 +1115,6 @@ public partial class MainWindow : Window
             }
             if (!soVisual) PerguntarReiniciarExplorador();
 
-            PapelAnimado.Refresh(); // a aurora acompanha a nova cor de destaque
-
             // Ícones de pastas: se há pastas escolhidas na aba, o Aplicar também coloca o ícone nelas.
             var pastas = !soVisual && _pastas.Count > 0 ? " " + ColocarNasPastas() : "";
 
@@ -1194,7 +1151,7 @@ public partial class MainWindow : Window
     {
         var ok = MessageBox.Show(this,
             "Voltar o Windows exatamente como estava antes da Aurora?\n\n" +
-            "Volta: cores, tema, barra, Menu Iniciar, cursor, papel de parede (e o animado), ícones de pastas, Alt+Tab e Área de Trabalho.",
+            "Volta: cores, tema, barra, Menu Iniciar, cursor, papel de parede, ícones de pastas, Alt+Tab e Área de Trabalho.",
             "Desfazer tudo", MessageBoxButton.YesNo, MessageBoxImage.Question);
         if (ok != MessageBoxResult.Yes) return;
 

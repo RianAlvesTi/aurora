@@ -51,7 +51,7 @@ public static class Relatorio
         }).Split('\n'));
         Linha("");
 
-        Linha("Ajudante (Alt+Tab, busca, papel animado, tema automático):");
+        Linha("Ajudante (Alt+Tab, busca, tema automático):");
         Linha("  " + Tenta(() =>
         {
             var p = Process.GetProcessesByName("AuroraAjudante");
@@ -61,7 +61,7 @@ public static class Relatorio
         }));
         Linha($"  Alt+Tab: {Liga(AltTab.Enabled)} ({AltTab.Style}, fundo {AltTab.Fundo}) · Busca Alt+Espaço: {Liga(BuscaRapida.Enabled).Replace("ado", "ada")}"
               + (BuscaRapida.Erro is { } erro ? $" (aviso: {erro})" : "")
-              + $" · Papel animado: {Liga(PapelAnimado.Enabled)} · Tema automático: {Liga(TemaAuto.Enabled)}");
+              + $" · Tema automático: {Liga(TemaAuto.Enabled)}");
         Linha("  Abre com o Windows: " + Tenta(() =>
         {
             using var k = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run");

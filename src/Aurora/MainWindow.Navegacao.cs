@@ -34,8 +34,8 @@ public partial class MainWindow
             new("", "Início", PgInicio, "Visuais prontos e o resumo do que está ligado.", "", "inicio comeco resumo visual pronto salvar abrir compartilhar"),
             new("", "Cores", PgCores, "Tema claro ou escuro, cor de destaque e efeitos.", Aplicar,
                 "tema escuro claro modo noturno noite dia horario automatico destaque cor transparencia vidro sombra"),
-            new("", "Papel de parede", PgPapel, "A imagem de fundo e a aurora animada.", "Imagem: ao Aplicar  ·  Animado: na hora",
-                "fundo wallpaper imagem foto animado aurora degrade"),
+            new("", "Papel de parede", PgPapel, "A imagem que fica atrás dos ícones.", "Muda quando você clicar em Aplicar",
+                "fundo wallpaper imagem foto degrade"),
             new("", "Área de Trabalho", PgArea, "Deixa a Área de Trabalho mais limpa.", Aplicar,
                 "desktop icones setinha seta atalho menu botao direito mais opcoes limpeza esconder"),
             new("", "Barra de tarefas", PgBarra, "Posição dos ícones, botões e o visual da barra.", "Ao Aplicar, ou na hora com \"Testar ao vivo\"",
@@ -292,7 +292,6 @@ public partial class MainWindow
         {
             new("", "Tema", (RbEscuro.IsChecked == true ? "Escuro" : "Claro")
                 + (ChkTemaAuto.IsChecked == true ? $"  ·  troca sozinho ({CmbClaroAs.SelectedItem} / {CmbEscuroAs.SelectedItem})" : ""), Pg(PgCores)),
-            new("", "Aurora animada no fundo", ChkPapelAnimado.IsChecked == true ? "Ligada" : "Desligada", Pg(PgPapel)),
             new("", "Visual da barra", NomeTema(CmbBarra.SelectedItem), Pg(PgBarra)),
             new("", "Visual do Iniciar", NomeTema(CmbIniciar.SelectedItem), Pg(PgIniciar)),
             new("", "Alt+Tab da Aurora", ChkAltTab.IsChecked == true ? "Ligado  ·  " + estiloAltTab : "Desligado", Pg(PgAltTab)),

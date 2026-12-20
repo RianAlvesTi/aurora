@@ -8,7 +8,7 @@ namespace Aurora.Core;
 /// <summary>Um visual salvo pela pessoa: nome, escolhas, papel de parede próprio e uma miniatura.</summary>
 public sealed record MeuVisual(string Nome, string Pasta, Preset Visual, ImageSource? Previa)
 {
-    public string Resumo => (Visual.Dark ? "Escuro" : "Claro") + (Visual.PapelAnimado == true ? ", aurora animada" : "");
+    public string Resumo => (Visual.Dark ? "Escuro" : "Claro");
 }
 
 /// <summary>
@@ -104,7 +104,6 @@ public static class MeusVisuais
     {
         var v = Visuais.Ler(Path.Combine(m.Pasta, ArqVisual)) ?? throw new InvalidDataException("o visual está estragado");
         v.Papel = null;
-        v.PapelAnimado = null;
         Visuais.Salvar(destino, v);
     }
 

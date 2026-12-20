@@ -30,9 +30,8 @@ public static class Visuais
         /// <summary>5 cores do papel de parede em degradê (ou nenhuma: mantém o papel de parede).</summary>
         public string[]? Degrade { get; set; }
         public bool? Sombras { get; set; }
-        /// <summary>Só em "Meus visuais": a imagem guardada na pasta do próprio visual e a aurora animada. Num arquivo de amigo são ignorados.</summary>
+        /// <summary>Só em "Meus visuais": a imagem guardada na pasta do próprio visual. Num arquivo de amigo é ignorada.</summary>
         public string? Papel { get; set; }
-        public bool? PapelAnimado { get; set; }
     }
 
     static readonly JsonSerializerOptions Json = new() { WriteIndented = true, PropertyNameCaseInsensitive = true };
@@ -88,7 +87,6 @@ public static class Visuais
                 CursorSize = v.TamanhoCursor is >= 32 and <= 96 ? v.TamanhoCursor : null,
                 FromFile = true,
                 Sombras = v.Sombras ?? true,
-                PapelAnimado = meu ? v.PapelAnimado : null,
                 Imagem = meu ? PapelGuardado(arquivo, v.Papel) : null,
             };
         }

@@ -43,7 +43,7 @@ depois de usar: o cursor e o Alt+Tab ficam ligados a ela. Para instalar mais tar
 |---|---|
 | **Início** | Visuais prontos de 1 clique (Aurora Noite, Grafite, Névoa, Areia) com prévia antes de aplicar. **Meus visuais:** salve o seu com um nome ("Noite", "Trabalho") e troque entre eles com 1 clique. Dá também para mandar um visual para um amigo num arquivo `.aurora`. |
 | **Cores** | Tema claro ou escuro, cor de destaque, transparência e sombras. Pode trocar sozinho: claro de dia, escuro de noite. |
-| **Papel de parede** | Sua imagem, um degradê do visual pronto ou uma aurora animada atrás dos ícones (pausa sozinha em jogos e tela cheia). |
+| **Papel de parede** | Sua imagem ou um degradê do visual pronto. |
 | **Área de Trabalho** | Tirar a setinha dos atalhos, menu completo no botão direito e esconder os ícones. |
 | **Barra de tarefas e Menu Iniciar** | Ícones no centro ou à esquerda e mais de 30 visuais: vidro, aurora, só a busca, lançador grande no meio da tela e 7 barras inspiradas em jogos (Minecraft, Terraria, Stardew Valley, Cyberpunk, Pac-Man, Fortnite e Zelda). Com o botão **Testar ao vivo** você vê antes de escolher. |
 | **Alt+Tab** | 10 estilos (fileira, carrossel, círculo, grade...) com as janelas ao vivo e 5 tipos de fundo. |
@@ -76,7 +76,7 @@ Se um dia a barra travar, reinicie o PC ou use **Desfazer tudo**.
 ### Leve de verdade
 
 - O painel só fica aberto enquanto você escolhe o visual. Fechado, não gasta nada.
-- O ajudante do Alt+Tab, da busca e do papel animado só liga se você ligar uma dessas opções.
+- O ajudante do Alt+Tab, da busca e do tema por horário só liga se você ligar uma dessas opções.
   Ele fica em segundo plano usando poucos MB de memória e nada de processador enquanto está parado.
 
 ## Como tirar a Aurora do PC
@@ -117,4 +117,4 @@ Plano e histórico: [docs/PLANO.md](docs/PLANO.md).
 - Barras de jogos: desenhadas do zero para a Aurora, só com cores e formas. São homenagens de fã, sem ligação com as empresas donas dos jogos.
 - Cursores *Aurora* e *Aurora Noite*: desenhados do zero para ela ([desenhar-aurora.py](scripts/cursores/desenhar-aurora.py)).
 - Cursores *Brilho*: cópias recoloridas do conjunto *Purple Glowing*, de Diamond ([rw-designer.com](http://www.rw-designer.com/cursor-set/purple-glowing)), liberado em domínio público.
-- Ícone, temas da Aurora, Alt+Tab, busca e papel animado: feitos para a Aurora.
+- Ícone, temas da Aurora, Alt+Tab e busca: feitos para a Aurora.

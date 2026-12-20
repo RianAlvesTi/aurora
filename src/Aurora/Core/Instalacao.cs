@@ -173,8 +173,9 @@ public static class Instalacao
         CriarAtalho(AtalhoMesa);
         RegistrarDesinstalar(Pasta);
 
+        Ajudante.LimparPapelAnimado();
         // Ajudante ligado a partir de outra pasta (por exemplo, a do .zip): passa a abrir desta.
-        if (Ajudante.AltTabOn || Ajudante.PapelOn || Ajudante.TemaOn || Ajudante.BuscaOn)
+        if (Ajudante.AltTabOn || Ajudante.TemaOn || Ajudante.BuscaOn)
         {
             FecharAjudante(null);
             Ajudante.Set(); // grava o caminho novo para abrir com o Windows e abre o ajudante daqui
@@ -313,7 +314,7 @@ public static class Instalacao
 
     static void AbrirAjudanteSePreciso(string pasta)
     {
-        if (!(Ajudante.AltTabOn || Ajudante.PapelOn || Ajudante.TemaOn || Ajudante.BuscaOn)) return;
+        if (!(Ajudante.AltTabOn || Ajudante.TemaOn || Ajudante.BuscaOn)) return;
         var exe = Path.Combine(pasta, "AuroraAjudante.exe");
         if (File.Exists(exe)) Process.Start(new ProcessStartInfo(exe) { UseShellExecute = false, WorkingDirectory = pasta })?.Dispose();
     }

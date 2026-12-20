@@ -36,7 +36,6 @@ public partial class MainWindow
         AltTab = _altTabPendente?.Estilo ?? AltTab.Style,
         AltTabFundo = _altTabPendente?.Fundo ?? AltTab.Fundo,
         Degrade = RbPapelDegrade.IsChecked == true && _preset.Wallpaper.Length >= 5 ? Visuais.Cores(_preset.Wallpaper) : null,
-        PapelAnimado = PapelAnimado.Enabled,
     };
 
     void GuardarVisual(string nome, string? pasta)
@@ -79,11 +78,6 @@ public partial class MainWindow
     {
         if (_aplicando || sender is not FrameworkElement { Tag: MeuVisual m }) return;
         var faltou = EscolherVisual(m.Visual);
-        if (m.Visual.PapelAnimado is { } animado && animado != PapelAnimado.Enabled && Ajudante.Available)
-        {
-            if (PapelAnimado.Set(animado) is { } problema) faltou.Add(problema);
-            CarregarPapelAnimado();
-        }
         var certo = await Aplicar(soVisual: true);
         AtualizarInicio();
         Status((certo ? $"Pronto! Visual \"{m.Nome}\" aplicado e conferido. O Menu Iniciar muda na próxima vez que você abrir ele." : TxtStatus.Text)

@@ -7,7 +7,7 @@ namespace Aurora.Core;
 
 /// <summary>
 /// O ajudante da Aurora (AuroraAjudante.exe, na mesma pasta): um programa pequeno que fica ligado só
-/// quando alguma parte dele está em uso: o Alt+Tab, o papel de parede animado e/ou o tema claro/escuro por horário.
+/// quando alguma parte dele está em uso: o Alt+Tab, a busca rápida e/ou o tema claro/escuro por horário.
 /// Ligado = abre junto com o Windows (entrada "Aurora" em Inicializar do usuário).
 /// As escolhas ficam em HKCU\Software\Aurora e o ajudante relê quando o painel avisa.
 /// </summary>
@@ -24,7 +24,6 @@ public static class Ajudante
     public static bool Running => FindWindowW("AuroraAjudante", null) != 0;
 
     public static bool AltTabOn => Flag("AltTab") ?? HasRun(OldRunName) || HasRun(RunName);
-    public static bool PapelOn => Flag("PapelAnimado") ?? false;
     public static bool TemaOn => Flag("TemaAuto") ?? false;
     public static bool BuscaOn => Flag("Busca") ?? false;
 
@@ -41,22 +40,21 @@ public static class Ajudante
     }
 
     /// <summary>Liga ou desliga uma parte e deixa o ajudante do jeito certo. Devolve um texto se algo falhou.</summary>
-    public static string? Set(bool? altTab = null, bool? papel = null, bool? tema = null, bool? busca = null)
+    public static string? Set(bool? altTab = null, bool? tema = null, bool? busca = null)
     {
         try
         {
-            bool a = altTab ?? AltTabOn, p = papel ?? PapelOn, t = tema ?? TemaOn, b = busca ?? BuscaOn;
+            bool a = altTab ?? AltTabOn, t = tema ?? TemaOn, b = busca ?? BuscaOn;
             using (var k = Registry.CurrentUser.CreateSubKey(ConfigKey))
             {
                 k.SetValue("AltTab", a ? 1 : 0, RegistryValueKind.DWord);
-                k.SetValue("PapelAnimado", p ? 1 : 0, RegistryValueKind.DWord);
                 k.SetValue("TemaAuto", t ? 1 : 0, RegistryValueKind.DWord);
                 k.SetValue("Busca", b ? 1 : 0, RegistryValueKind.DWord);
             }
             using (var run = Registry.CurrentUser.CreateSubKey(RunKey))
             {
                 run.DeleteValue(OldRunName, false);
-                if (a || p || t || b) run.SetValue(RunName, $"\"{HelperPath}\"");
+                if (a || t || b) run.SetValue(RunName, $"\"{HelperPath}\"");
                 else run.DeleteValue(RunName, false);
             }
             Notify();
@@ -70,14 +68,37 @@ public static class Ajudante
     {
         var h = FindWindowW("AuroraAjudante", null);
         if (h != 0) PostMessageW(h, MsgReload, 0, 0);
-        else if ((AltTabOn || PapelOn || TemaOn || BuscaOn) && Available)
+        else if ((AltTabOn || TemaOn || BuscaOn) && Available)
             Process.Start(new ProcessStartInfo(HelperPath) { UseShellExecute = false })?.Dispose();
+    }
+
+    /// <summary>
+    /// A aurora animada (papel de parede) saiu da Aurora na v0.8.2. Quem usava fica sem nada sobrando: apaga as escolhas dela
+    /// e, se o ajudante só estava ligado por causa dela, ele deixa de abrir com o Windows.
+    /// </summary>
+    public static void LimparPapelAnimado()
+    {
+        try
+        {
+            using var k = Registry.CurrentUser.OpenSubKey(ConfigKey, true);
+            if (k == null || k.GetValue("PapelAnimado") == null && k.GetValue("PapelVelocidade") == null) return;
+            bool usado = AltTabOn || TemaOn || BuscaOn;
+            k.DeleteValue("PapelAnimado", false);
+            k.DeleteValue("PapelVelocidade", false);
+            if (!usado)
+            {
+                using var run = Registry.CurrentUser.OpenSubKey(RunKey, true);
+                run?.DeleteValue(RunName, false);
+            }
+            if (Running) Notify(); // sem mais nada ligado, ele fecha sozinho
+        }
+        catch (Exception) { }
     }
 
     /// <summary>Usado pelo "Desfazer tudo": desliga tudo e apaga as preferências do ajudante.</summary>
     public static string? RestoreOriginal()
     {
-        var problem = Set(false, false, false, false);
+        var problem = Set(false, false, false);
         try
         {
             using var k = Registry.CurrentUser.OpenSubKey(ConfigKey, true);
@@ -141,25 +162,6 @@ public static class AltTab
     public static string? Disable() => Ajudante.Set(altTab: false);
 
     public static void Demo(string style) => Ajudante.Demo(style);
-}
-
-/// <summary>Papel de parede animado "Aurora" (parte do ajudante).</summary>
-public static class PapelAnimado
-{
-    public static readonly string[] Speeds = ["Calma", "Normal", "Viva"];
-
-    public static bool Enabled => Ajudante.PapelOn;
-
-    public static string Speed
-    {
-        get => Ajudante.GetText("PapelVelocidade") is { } v && Speeds.Contains(v) ? v : "Normal";
-        set { Ajudante.SetText("PapelVelocidade", value); Ajudante.Notify(); }
-    }
-
-    public static string? Set(bool on) => Ajudante.Set(papel: on);
-
-    /// <summary>Quando a cor de destaque muda, o papel animado troca de cor junto.</summary>
-    public static void Refresh() { if (Enabled) Ajudante.Notify(); }
 }
 
 /// <summary>"Claro de dia, escuro de noite" (parte do ajudante, que confere o horário a cada minuto).</summary>

@@ -101,6 +101,8 @@
   (VisuaisExtras.cs, Miniaturas.Extras.cs); os que escondem o botão Iniciar avisam isso.
 - [feito] v0.8.1: o cursor que a pessoa já usava e não está na lista aparece no começo dela e não é mais trocado sem querer;
   quem usa um tamanho maior que 96 também não perde o tamanho ao aplicar.
+- [feito] v0.8.2: a aurora animada (papel de parede) saiu do programa a pedido: pouca utilidade. O código está no histórico (até a v0.8.1).
+  Quem usava: as escolhas dela são apagadas e o ajudante para de abrir com o Windows se só servia para ela.
 - Meta: menos de 30 MB e perto de 0% de processador parado.
 - Religar as animações oficiais de janelas (abrir, minimizar e maximizar) como opção.
 
