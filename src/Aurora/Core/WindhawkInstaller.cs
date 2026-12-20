@@ -32,7 +32,7 @@ public static class WindhawkInstaller
         [("libc++.dll", "libc++.whl"), ("libunwind.dll", "libunwind.whl"), ("windhawk-mod-shim.dll", "windhawk-mod-shim.dll")];
     static readonly (string Compiler, string Folder)[] SupportArch = [("x86_64-w64-mingw32", "64"), ("i686-w64-mingw32", "32")];
 
-    static bool SupportReady
+    internal static bool SupportReady
     {
         get
         {
@@ -213,7 +213,7 @@ public static class WindhawkInstaller
         catch (Exception) { } // só informativo
     }
 
-    static string AppDataPath()
+    internal static string AppDataPath()
     {
         var p = ReadIni("AppDataPath");
         return string.IsNullOrEmpty(p)

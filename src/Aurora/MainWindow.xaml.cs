@@ -70,6 +70,7 @@ public partial class MainWindow : Window
             MontarMenu();
             Dispatcher.BeginInvoke(() => Rolagem.ScrollToTop(), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
             Status($"Tudo pronto. O jeito original do seu Windows está guardado desde {_snapshot.Created:dd/MM/yyyy HH:mm}.");
+            IniciarVersao();
         };
     }
 

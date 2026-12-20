@@ -1,5 +1,5 @@
 # Gera o pacote completo do Aurora (o mesmo do download): uma pasta que roda em qualquer Windows 11 de 64 bits
-# sem instalar nada, e o Aurora.zip dela. Rodar na pasta do projeto:  .\scripts\empacotar.ps1
+# sem instalar nada, o Aurora.zip dela e o "Instalar-Aurora.exe". Rodar na pasta do projeto:  .\scripts\empacotar.ps1
 param([string]$Saida = (Join-Path $PSScriptRoot '..\publish'))
 
 $ErrorActionPreference = 'Stop'
@@ -17,4 +17,9 @@ $zip = Join-Path $Saida 'Aurora.zip'
 if (Test-Path $zip) { Remove-Item $zip -Force }
 Compress-Archive -Path $pasta -DestinationPath $zip -CompressionLevel Optimal
 Remove-Item $obra -Recurse -Force
+
+# O instalador: um arquivo só que baixa o Aurora.zip mais novo do GitHub e instala.
+dotnet publish "$raiz\src\AuroraInstalar\AuroraInstalar.csproj" -c Release "-p:OutDir=$obra\" -o $Saida -nologo -v q
+Remove-Item $obra -Recurse -Force
+'{0}  ({1:N0} MB)' -f (Join-Path $Saida 'Instalar-Aurora.exe'), ((Get-Item (Join-Path $Saida 'Instalar-Aurora.exe')).Length / 1MB)
 '{0}  ({1:N0} MB)' -f $zip, ((Get-Item $zip).Length / 1MB)

@@ -9,25 +9,33 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/RianAlvesTi/aurora/releases/latest/download/Aurora.zip"><b>⬇️ Baixar o Aurora (Windows 11, 64 bits)</b></a>
+  <a href="https://github.com/RianAlvesTi/aurora/releases/latest/download/Instalar-Aurora.exe"><b>⬇️ Baixar o instalador do Aurora (Windows 11, 64 bits)</b></a>
 </p>
 
 ![O painel do Aurora](docs/painel-alttab.png)
 
-## Como instalar (2 minutos)
+## Como instalar (1 minuto)
 
-1. **Baixe** o arquivo [Aurora.zip](https://github.com/RianAlvesTi/aurora/releases/latest/download/Aurora.zip).
-2. **Extraia** o arquivo: clique com o botão direito no `Aurora.zip` → **Extrair tudo...**.
-   Escolha uma pasta fixa, por exemplo `Documentos\Aurora`.
-   Não abra o Aurora de dentro do .zip e não mude a pasta de lugar depois de usar:
-   o cursor e o Alt+Tab ficam ligados a essa pasta.
-3. **Abra** o `Aurora.exe` que está dentro da pasta.
+1. **Baixe** o [Instalar-Aurora.exe](https://github.com/RianAlvesTi/aurora/releases/latest/download/Instalar-Aurora.exe) (11 MB).
+2. **Abra** o arquivo e clique em **Sim**. Ele baixa a versão mais nova do Aurora (cerca de 60 MB), instala e já abre.
+3. Pronto: o Aurora fica no **Menu Iniciar** e na **Área de Trabalho**.
+
+Não precisa de administrador nem de mais nada: tudo o que o Aurora precisa vem junto.
 
 > **Apareceu "O Windows protegeu o computador"?**
 > Isso acontece com programas novos que ainda não têm uma assinatura paga. Clique em **Mais informações** e
 > depois em **Executar assim mesmo**. O código do Aurora está todo aqui nesta página, aberto para quem quiser ver.
 
-Não precisa instalar mais nada: tudo o que o Aurora precisa já vem dentro da pasta.
+**Atualizações:** o Aurora confere sozinho se tem versão nova quando você abre. Se tiver, aparece o botão
+**Versão nova disponível** no menu do lado: um clique e ele baixa, troca os arquivos e abre de novo, sem perder nada do que você escolheu.
+
+<details>
+<summary>Prefere sem instalador? (versão em .zip)</summary>
+
+Baixe o [Aurora.zip](https://github.com/RianAlvesTi/aurora/releases/latest/download/Aurora.zip), clique com o botão direito →
+**Extrair tudo...** numa pasta fixa (por exemplo `Documentos\Aurora`) e abra o `Aurora.exe`. Não mude a pasta de lugar
+depois de usar: o cursor e o Alt+Tab ficam ligados a ela. Para instalar mais tarde, é só rodar o instalador.
+</details>
 
 ## O que dá para mudar
 
@@ -69,14 +77,18 @@ Se um dia a barra travar, reinicie o PC ou use **Desfazer tudo**.
 
 ## Como tirar o Aurora do PC
 
-1. Abra o Aurora e clique em **Desfazer tudo**. Isso volta cores, barra, Iniciar, cursor, papel de parede, ícones, Alt+Tab e o resto.
-2. Feche o painel e apague a pasta do Aurora.
-3. Se o Windhawk foi instalado pelo Aurora e você não quer mais, desinstale em *Configurações → Aplicativos*.
+Abra *Configurações → Aplicativos → Aplicativos instalados*, procure **Aurora** e clique em **Desinstalar**.
+Antes de sair, ele volta o Windows exatamente como era (cores, barra, Iniciar, cursor, papel de parede, ícones, Alt+Tab e o resto)
+e tira os atalhos. O Windhawk continua instalado: se não quiser mais, desinstale ele também pela mesma tela.
+
+Usando a versão em .zip: abra o Aurora, clique em **Desfazer tudo**, feche e apague a pasta.
 
 ## Problemas comuns
 
+- **Algo não funcionou?** Na página *Início* do painel, clique em **Copiar relatório** e cole o texto (Ctrl+V) na conversa
+  com quem está te ajudando. Ele mostra as versões e se o Windhawk e as extensões estão funcionando, sem nada pessoal.
+- **A barra ou o Iniciar não mudaram:** abra a parte *Barra de tarefas*. Se aparecer **Ligar o Windhawk** ou **Instalar com 1 clique**, clique nele. Depois aplique o visual de novo e espere uns segundos.
 - **Alt+Espaço não abre a busca:** outro programa já usa esse atalho. A parte *Busca rápida* do painel avisa quando isso acontece.
-- **A barra ou o Iniciar não mudaram:** use a versão 0.5.1 ou mais nova, abra a parte *Barra de tarefas* e, se aparecer o botão **Instalar com 1 clique**, clique nele de novo: ele completa o que faltava. Depois de aplicar, espere uns segundos.
 - **A setinha dos atalhos não sumiu:** o Aurora pergunta se pode reiniciar o Explorador. Sem isso, a mudança só aparece depois de reiniciar o PC.
 
 ## Para quem programa
@@ -87,7 +99,7 @@ Feito em C# com .NET 10. O painel usa WPF; o ajudante usa só janelas do própri
 dotnet build src\Aurora -c Release
 ```
 
-Para gerar o pacote completo, o mesmo do download (cria `publish\Aurora.zip`):
+Para gerar o pacote completo, o mesmo do download (cria `publish\Aurora.zip` e `publish\Instalar-Aurora.exe`):
 
 ```powershell
 .\scripts\empacotar.ps1
